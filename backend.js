@@ -11,12 +11,38 @@ window.blobUrl=function(id){return 'https://drive.google.com/thumbnail?id='+enco
 
 window.fetchPhotoB64=function(id){return api('?action=img&id='+encodeURIComponent(id)).then(function(r){if(!r||!r.ok)throw new Error('img');return {mime:r.mime,b64:r.b64}})};
 var data={},ver='',inflight=0,lastWrite=0,ls={},ds={},started=false,timer=null;
-function api(path,opt){return fetch(URL+path,opt).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})}
+function jsonp(qs){
+  return new Promise(function(res,rej){
+    var name='bkkcb'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+    var s=document.createElement('script'),done=false;
+    var to=setTimeout(function(){fin();rej(new Error('timeout'))},25000);
+    function fin(){done=true;clearTimeout(to);try{delete window[name]}catch(e){window[name]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
+    window[name]=function(r){if(done)return;fin();res(r)};
+    s.onerror=function(){if(done)return;fin();rej(new Error('network'))};
+    s.src=URL+'?'+qs+'&callback='+name;
+    document.head.appendChild(s);
+  });
+}
+function api(path){return jsonp(path.replace(/^\?/,''))}
 function post(body){
   inflight++;
-  return api('',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
-    .then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},
-          function(e){inflight--;throw e});
+  var q;
+  if(body.a==='set')q='action=set&c='+encodeURIComponent(body.c)+'&i='+encodeURIComponent(body.i)+'&d='+encodeURIComponent(JSON.stringify(body.d));
+  else q='action=del&c='+encodeURIComponent(body.c)+'&i='+encodeURIComponent(body.i);
+  return jsonp(q).then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},function(e){inflight--;throw e});
+}
+function upload(mime,b64){
+  return new Promise(function(res,rej){
+    var tok='t'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+    var ifr=document.createElement('iframe');ifr.name='f'+tok;ifr.style.display='none';
+    var f=document.createElement('form');f.method='POST';f.action=URL;f.target=ifr.name;f.style.display='none';
+    [['a','up'],['mime',mime],['b64',b64],['tok',tok]].forEach(function(p){var i=document.createElement('input');i.type='hidden';i.name=p[0];i.value=p[1];f.appendChild(i)});
+    var to=setTimeout(function(){cl();rej(new Error('timeout'))},60000);
+    function cl(){clearTimeout(to);window.removeEventListener('message',onm);if(f.parentNode)f.parentNode.removeChild(f);if(ifr.parentNode)ifr.parentNode.removeChild(ifr)}
+    function onm(ev){var d=ev.data;if(!d||d.bkk!==tok)return;cl();if(d.r&&d.r.ok)res(d.r);else rej(new Error((d.r&&d.r.err)||'fail'))}
+    window.addEventListener('message',onm);
+    document.body.appendChild(ifr);document.body.appendChild(f);f.submit();
+  });
 }
 function docsOf(c){return Object.keys(data[c]||{}).map(function(id){var o=data[c][id];return {id:id,data:function(){return o},exists:true}})}
 function fire(c){
@@ -67,7 +93,7 @@ var db={
 };
 function blobToB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=function(){rej(new Error('read'))};r.readAsDataURL(b)})}
 var assets={upload:function(b){
-  return blobToB64(b).then(function(b64){return post({a:'up',mime:b.type||'image/jpeg',b64:b64})}).then(function(r){if(!r.id)throw new Error('noid');return {id:r.id}});
+  return blobToB64(b).then(function(b64){inflight++;return upload(b.type||'image/jpeg',b64).then(function(r){inflight--;lastWrite=Date.now();return r},function(e){inflight--;throw e})}).then(function(r){if(!r.id)throw new Error('noid');return {id:r.id}});
 }};
 var ready=null;
 window.claude={use:function(k){

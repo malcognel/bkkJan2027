@@ -35,17 +35,58 @@ function bump_() {
   PropertiesService.getScriptProperties().setProperty('VER', v);
   return v;
 }
-function out_(o) {
-  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+function out_(o, cb) {
+  var t = JSON.stringify(o);
+  if (cb && /^[A-Za-z0-9_]{1,40}$/.test(cb)) {
+    return ContentService.createTextOutput(cb + '(' + t + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(t).setMimeType(ContentService.MimeType.JSON);
 }
 function okName_(s) { return typeof s === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(s); }
 
+function write_(b) {
+  var lock = LockService.getScriptLock();
+  try {
+    lock.waitLock(20000);
+    if (b.a === 'set') {
+      if (!okName_(b.c) || !okName_(b.i) || typeof b.d !== 'object' || b.d === null) return { ok: false, err: 'bad' };
+      var d = load_();
+      d[b.c] = d[b.c] || {};
+      d[b.c][b.i] = b.d;
+      save_(d);
+      return { ok: true, ver: bump_() };
+    }
+    if (b.a === 'del') {
+      if (!okName_(b.c) || !okName_(b.i)) return { ok: false, err: 'bad' };
+      var d2 = load_();
+      if (d2[b.c]) delete d2[b.c][b.i];
+      save_(d2);
+      return { ok: true, ver: bump_() };
+    }
+    if (b.a === 'up') {
+      var bytes = Utilities.base64Decode(String(b.b64 || ''));
+      if (!bytes.length || bytes.length > MAX_IMG_BYTES) return { ok: false, err: 'size' };
+      var mime = /^image\/(jpeg|png|webp)$/.test(b.mime) ? b.mime : 'image/jpeg';
+      var f = folder_().createFile(Utilities.newBlob(bytes, mime, 'img-' + Date.now() + '.jpg'));
+      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+      return { ok: true, id: f.getId() };
+    }
+    return { ok: false, err: 'unknown' };
+  } catch (err) {
+    return { ok: false, err: String(err) };
+  } finally {
+    try { lock.releaseLock(); } catch (x) {}
+  }
+}
+
+// Đọc và ghi nhỏ qua GET (JSONP, trang web ở tên miền khác gọi được).
 function doGet(e) {
   var q = (e && e.parameter) || {};
+  var cb = q.callback;
   if (q.action === 'list') {
     var v = ver_();
-    if (q.v && q.v === v) return out_({ ok: true, same: true, ver: v });
-    return out_({ ok: true, ver: v, data: load_() });
+    if (q.v && q.v === v) return out_({ ok: true, same: true, ver: v }, cb);
+    return out_({ ok: true, ver: v, data: load_() }, cb);
   }
   if (q.action === 'img' && /^[A-Za-z0-9_-]{8,128}$/.test(q.id || '')) {
     try {
@@ -53,46 +94,28 @@ function doGet(e) {
       var par = f.getParents();
       var okp = false;
       while (par.hasNext()) { if (par.next().getId() === folder_().getId()) okp = true; }
-      if (!okp) return out_({ ok: false, err: 'forbidden' });
+      if (!okp) return out_({ ok: false, err: 'forbidden' }, cb);
       var bl = f.getBlob();
-      return out_({ ok: true, mime: bl.getContentType(), b64: Utilities.base64Encode(bl.getBytes()) });
-    } catch (e) { return out_({ ok: false, err: 'nofile' }); }
+      return out_({ ok: true, mime: bl.getContentType(), b64: Utilities.base64Encode(bl.getBytes()) }, cb);
+    } catch (e2) { return out_({ ok: false, err: 'nofile' }, cb); }
   }
-  return out_({ ok: true, name: 'bkk-trip-backend' });
+  if (q.action === 'set' || q.action === 'del') {
+    var body = { a: q.action, c: q.c, i: q.i };
+    if (q.action === 'set') { try { body.d = JSON.parse(q.d || ''); } catch (e3) { return out_({ ok: false, err: 'json' }, cb); } }
+    return out_(write_(body), cb);
+  }
+  return out_({ ok: true, name: 'bkk-trip-backend' }, cb);
 }
 
+// Tải ảnh lên: trang gửi form vào iframe ẩn, kết quả trả về bằng postMessage.
 function doPost(e) {
-  var lock = LockService.getScriptLock();
-  try {
-    lock.waitLock(20000);
-    var b = JSON.parse(e.postData.contents);
-    if (b.a === 'set') {
-      if (!okName_(b.c) || !okName_(b.i) || typeof b.d !== 'object' || b.d === null) return out_({ ok: false, err: 'bad' });
-      var d = load_();
-      d[b.c] = d[b.c] || {};
-      d[b.c][b.i] = b.d;
-      save_(d);
-      return out_({ ok: true, ver: bump_() });
-    }
-    if (b.a === 'del') {
-      if (!okName_(b.c) || !okName_(b.i)) return out_({ ok: false, err: 'bad' });
-      var d2 = load_();
-      if (d2[b.c]) delete d2[b.c][b.i];
-      save_(d2);
-      return out_({ ok: true, ver: bump_() });
-    }
-    if (b.a === 'up') {
-      var bytes = Utilities.base64Decode(String(b.b64 || ''));
-      if (!bytes.length || bytes.length > MAX_IMG_BYTES) return out_({ ok: false, err: 'size' });
-      var mime = /^image\/(jpeg|png|webp)$/.test(b.mime) ? b.mime : 'image/jpeg';
-      var f = folder_().createFile(Utilities.newBlob(bytes, mime, 'img-' + Date.now() + '.jpg'));
-      f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-      return out_({ ok: true, id: f.getId() });
-    }
-    return out_({ ok: false, err: 'unknown' });
-  } catch (err) {
-    return out_({ ok: false, err: String(err) });
-  } finally {
-    try { lock.releaseLock(); } catch (x) {}
+  var p = (e && e.parameter) || {};
+  var res;
+  if (p.a === 'up') res = write_({ a: 'up', mime: p.mime, b64: p.b64 });
+  else {
+    try { res = write_(JSON.parse(e.postData.contents)); } catch (x) { res = { ok: false, err: 'bad' }; }
   }
+  var tok = String(p.tok || '').replace(/[^A-Za-z0-9_]/g, '');
+  var html = '<script>window.top.postMessage(' + JSON.stringify({ bkk: tok, r: res }) + ',"*");<\/script>';
+  return HtmlService.createHtmlOutput(html);
 }

@@ -278,3 +278,4 @@ input,select,textarea{font-size:16px!important}
 .bkact.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
 .bkact:disabled{opacity:.5}
 .bkcl{font:inherit;font-size:13px;background:none;border:0;color:var(--mut);padding:6px;cursor:pointer}
+.bkta{width:100%;box-sizing:border-box;font:12px monospace;border:1px solid var(--line);border-radius:10px;padding:8px;resize:vertical;background:var(--bg,#fff);color:var(--ink)}

@@ -13,8 +13,11 @@ var b1=el('button','bkact','Tải bản sao lưu (kèm ảnh)');b1.type='button'
 var b2=el('button','bkact alt','Khôi phục từ file');b2.type='button';
 var fi=el('input');fi.type='file';fi.accept='application/json,.json';fi.hidden=true;
 var cl=el('button','bkcl','Đóng');cl.type='button';
+var ta=el('textarea','bkta');ta.rows=3;ta.placeholder='Nội dung sao lưu hiện ở đây. Để khôi phục: dán nội dung vào đây rồi bấm Khôi phục từ nội dung dán.';
+var b3=el('button','bkact alt','Sao chép nội dung');b3.type='button';
+var b4=el('button','bkact alt','Khôi phục từ nội dung dán');b4.type='button';
 var note=el('p','bknote','Khôi phục sẽ ghi đè các mục trùng mã và thêm mục mới, không xoá mục đang có. Ảnh được tải lên lại.');
-box.append(h,msg,b1,b2,fi,note,cl);ov.appendChild(box);document.body.appendChild(ov);
+box.append(h,msg,b1,b3,ta,b4,b2,fi,note,cl);ov.appendChild(box);document.body.appendChild(ov);
 btn.addEventListener('click',function(){msg.textContent='';ov.hidden=false});
 cl.addEventListener('click',function(){ov.hidden=true});
 ov.addEventListener('click',function(e){if(e.target===ov)ov.hidden=true});
@@ -49,11 +52,11 @@ async function doExport(){
     var fail=0;
     for(var j=0;j<ids.length;j++){say('Đang lấy ảnh '+(j+1)+'/'+ids.length+'...');
       try{out.photos[ids[j]]=await fetchPhoto(ids[j])}catch(e){fail++}}
-    var blob=new Blob([JSON.stringify(out)],{type:'application/json'});
+    var txt=JSON.stringify(out);ta.value=txt;var blob=new Blob([txt],{type:'application/json'});
     var a=document.createElement('a');a.href=URL.createObjectURL(blob);
     var d=new Date();a.download='bkk-trip-backup-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
     document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
-    say('Xong: '+Object.keys(out.cols.expenses).length+' khoản chi, '+Object.keys(out.photos).length+' ảnh'+(fail?(' ('+fail+' ảnh không lấy được)'):'')+'.');
+    say('Xong, bấm Sao chép nội dung (hoặc file đã tải nếu máy cho phép): '+Object.keys(out.cols.expenses).length+' khoản chi, '+Object.keys(out.photos).length+' ảnh'+(fail?(' ('+fail+' ảnh không lấy được)'):'')+'.');
   }catch(e){say('Lỗi sao lưu: '+(e&&e.message||e))}
   finally{b1.disabled=b2.disabled=false}
 }
@@ -62,10 +65,10 @@ function remap(o,map){
   ['imgs','photos'].forEach(function(k){if(Array.isArray(c[k]))c[k]=c[k].map(function(x){return map[x]||x}).filter(okId)});
   return c;
 }
-async function doImport(file){
+async function doImport(text){
   b1.disabled=b2.disabled=true;
   try{
-    var j=JSON.parse(await file.text());
+    var j=JSON.parse(text);
     if(!j||j.app!=='bkk-trip'||!j.cols)throw new Error('File không đúng định dạng');
     var db=await getDb(),as=await getAs();
     if(!db){say('Chưa kết nối nơi lưu chung, không khôi phục được.');return}
@@ -86,5 +89,13 @@ async function doImport(file){
 }
 b1.addEventListener('click',doExport);
 b2.addEventListener('click',function(){fi.click()});
-fi.addEventListener('change',function(){if(fi.files&&fi.files[0])doImport(fi.files[0])});
+fi.addEventListener('change',function(){if(fi.files&&fi.files[0])fi.files[0].text().then(doImport)});
+b3.addEventListener('click',function(){
+  if(!ta.value){say('Bấm Tải bản sao lưu trước.');return}
+  ta.focus();ta.select();var ok=false;
+  try{ok=document.execCommand('copy')}catch(e){}
+  if(!ok&&navigator.clipboard){navigator.clipboard.writeText(ta.value).then(function(){say('Đã sao chép.')},function(){say('Không tự sao chép được: nhấn giữ vào ô, chọn Chọn tất cả rồi Sao chép.')});return}
+  say(ok?'Đã sao chép '+Math.round(ta.value.length/1024)+' KB.':'Không tự sao chép được: nhấn giữ vào ô, chọn Chọn tất cả rồi Sao chép.');
+});
+b4.addEventListener('click',function(){var t=ta.value.trim();if(!t){say('Dán nội dung sao lưu vào ô trước.');return}doImport(t)});
 })();

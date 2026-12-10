@@ -28,7 +28,7 @@ function compute(){
   var out=[];
   DEF.forEach(function(d){
     var o=DOCS[d.id]||{};if(o.del)return;
-    out.push({id:d.id,f:d.f,def:true,alt:d.alt,title:o.title!=null?o.title:d.title,sub:o.sub!=null?o.sub:d.sub,ph:o.ph||d.ph,pb:o.pb||d.pb});
+    out.push({id:d.id,f:o.img?undefined:d.f,img:o.img,def:true,alt:d.alt,title:o.title!=null?o.title:d.title,sub:o.sub!=null?o.sub:d.sub,ph:o.ph||d.ph,pb:o.pb||d.pb});
   });
   var us=Object.keys(DOCS).filter(function(k){var o=DOCS[k];return !/^d\d+$/.test(k)&&o&&!o.del&&o.img}).map(function(k){return {id:k,o:DOCS[k]}});
   us.sort(function(a,b){return (a.o.t||0)-(b.o.t||0)});
@@ -153,16 +153,39 @@ function openEdit(it,fresh){
   var l1=el('label','gl-lb','Tiêu đề'),t=document.createElement('input');t.type='text';t.maxLength=40;t.value=it?it.title:'';t.className='gl-in';l1.appendChild(t);
   var l2=el('label','gl-lb','Mô tả ngắn'),m=document.createElement('input');m.type='text';m.maxLength=80;m.value=it?it.sub:'';m.className='gl-in';l2.appendChild(m);
   s.box.appendChild(l1);s.box.appendChild(l2);
+  var repl=null,busy=false;
+  if(it){
+    var rl=el('div','gl-fl','Đổi ảnh');rl.style.marginTop='14px';s.box.appendChild(rl);
+    var ra=el('div','um-acts');
+    function mkR(cam){
+      var i=document.createElement('input');i.type='file';i.accept='image/*';if(cam)i.setAttribute('capture','environment');i.hidden=true;
+      i.onchange=function(){
+        var f=i.files&&i.files[0];i.value='';if(!f)return;msg.textContent='Đang xử lý ảnh…';busy=true;
+        shrink(f).then(function(b){return blobToData(b).then(function(d){
+          repl={blob:b,data:d};busy=false;
+          [].forEach.call(s.box.querySelectorAll('.gl-frame img'),function(x){x.src=d});
+          msg.textContent='Đã chọn ảnh mới. Bấm Lưu để thay.';
+        })}).catch(function(){busy=false;msg.textContent='Không mở được ảnh này.'});
+      };
+      return i;
+    }
+    var rc=mkR(true),ru=mkR(false);
+    ra.appendChild(btn('um-act','Chụp ảnh mới',function(){rc.click()}));
+    ra.appendChild(btn('um-act','Chọn ảnh khác',function(){ru.click()}));
+    ra.appendChild(rc);ra.appendChild(ru);s.box.appendChild(ra);
+  }
   var msg=el('div','um-msg');msg.setAttribute('role','status');s.box.appendChild(msg);
   var save=btn('um-close','Lưu',null);
   save.onclick=function(){
-    save.disabled=true;msg.textContent=fresh?'Đang tải ảnh lên…':'Đang lưu…';
+    if(busy){msg.textContent='Đợi xử lý ảnh xong rồi bấm Lưu.';return}
+    save.disabled=true;msg.textContent=(fresh||repl)?'Đang tải ảnh lên…':'Đang lưu…';
     var base={title:t.value.trim(),sub:m.value.trim(),ph:st.ph,pb:st.pb};
     var job;
     if(!fresh){
       var o=Object.assign({},DOCS[it.id]||{},base);
       if(!it.def){o.img=it.img;o.t=(DOCS[it.id]&&DOCS[it.id].t)||Date.now()}
-      job=put(it.id,o);
+      if(repl){job=(remote&&AS?AS.upload(repl.blob).then(function(x){return x.id}):Promise.resolve(repl.data)).then(function(v){o.img=v;return put(it.id,o)})}
+      else job=put(it.id,o);
     }else if(remote&&AS){
       job=AS.upload(fresh.blob).then(function(r){var o=Object.assign({img:r.id,t:Date.now()},base);return put(uid(),o)});
     }else{

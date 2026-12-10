@@ -2517,11 +2517,11 @@ var root=document.getElementById('trip-map');if(!root)return;
 var MID='1OGT8T9jyuL9RBjX2B5k53EPxJZ92rks';
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var STAYS=[
-  {n:'Renova Residence',d:'12 – 14/01 · 2 đêm',lat:13.7455951,lng:100.5494682,c:'b'},
-  {n:'STAY Standard HOTEL (Koh Larn)',d:'14 – 15/01 · 1 đêm',lat:12.9236045,lng:100.7883561,c:'k'},
-  {n:'Marvin Suites',d:'15 – 18/01 · 3 đêm',lat:13.7185607,lng:100.5267135,c:'b'}
+  {n:'Renova Residence',d:'12 – 14/01 · 2 đêm',lat:13.7455951,lng:100.5494682,cid:'17866712909900302143',c:'b'},
+  {n:'STAY Standard HOTEL (Koh Larn)',d:'14 – 15/01 · 1 đêm',lat:12.9236045,lng:100.7883561,cid:'7237165933327213185',c:'k'},
+  {n:'Marvin Suites',d:'15 – 18/01 · 3 đêm',lat:13.7185607,lng:100.5267135,cid:'17579281297168369155',c:'b'}
 ];
-function gmaps(p){return 'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng}
+function gmaps(p){return 'https://maps.google.com/?cid='+p.cid}
 var h=el('div','tm-h');h.appendChild(el('b',null,'Bản đồ chuyến đi'));
 var open=el('a','tm-open','Mở bằng Google Maps');open.href='https://www.google.com/maps/d/viewer?mid='+MID;open.target='_blank';open.rel='noopener noreferrer';h.appendChild(open);root.appendChild(h);
 var box=el('div','tm-map');box.setAttribute('role','region');box.setAttribute('aria-label','Bản đồ các điểm lưu trú');

@@ -1730,9 +1730,29 @@ function init(){
   if(histBtn)row('Lịch sử thay đổi','',function(){close();histBtn.click()});
   if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});
   row('Tải lại trang','Lấy bản mới nhất',function(){
-    var go=function(){location.reload()};
-    try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go,go);return}}catch(e){}
-    go();
+    /* cập nhật mềm: tải bản mới vào bộ nhớ máy rồi mở lại, không xoá bộ nhớ (để lần mở sau vẫn nhanh) */
+    var done=false,go=function(){if(done)return;done=true;location.reload()};
+    setTimeout(go,8000);
+    try{
+      var page=location.href.split('#')[0];
+      if(!(window.caches&&caches.open)){go();return}
+      fetch(page,{cache:'no-store'}).then(function(r){var cp=r.clone();return r.text().then(function(h){return caches.open('bkk-shell-v2').then(function(c){
+        var ls=[],re=/(?:src|href)="([^"]+\?v=[^"]+)"/g,m;while((m=re.exec(h)))ls.push(new URL(m[1],page).href);
+        return c.put(page,cp).then(function(){return Promise.all(ls.map(function(x){return c.match(x).then(function(hit){return hit||c.add(x).catch(function(){})})}))});
+      })})}).then(go,go);
+    }catch(e){go()}
+  });
+  row('Tốc độ tải','Đo thời gian mở app',function(){
+    close();
+    var n=(performance.getEntriesByType('navigation')[0])||{},rs=performance.getEntriesByType('resource');
+    var ms=function(x){return x?Math.round(x)+' ms':'—'};
+    var gas=rs.filter(function(r){return /script\.google\.com/.test(r.name)}).map(function(r){return r.responseEnd-r.startTime}).filter(function(x){return x>0});
+    var st=rs.filter(function(r){return r.name.indexOf(location.origin)===0}).sort(function(a,b){return (b.responseEnd-b.startTime)-(a.responseEnd-a.startTime)})[0];
+    var L=['Chạy nền (nhanh): '+(navigator.serviceWorker&&navigator.serviceWorker.controller?'có':'chưa'),
+      'Trang trả lời: '+ms(n.responseStart),'Giao diện sẵn sàng: '+ms(n.domContentLoadedEventEnd),'Tải xong hết: '+ms(n.loadEventEnd),
+      'Máy chủ dữ liệu (lần đầu): '+(gas.length?ms(gas[0]):'—')+(gas.length>1?', trung bình '+ms(gas.reduce(function(a,b){return a+b},0)/gas.length):''),
+      'File app chậm nhất: '+(st?st.name.split('/').pop().slice(0,24)+' '+ms(st.responseEnd-st.startTime):'—')];
+    if(window.BKKUX)BKKUX.confirm({title:'Tốc độ tải',text:L.join('\n'),ok:'Đóng',cancel:'Sao chép',danger:false}).then(function(y){if(!y&&navigator.clipboard)try{navigator.clipboard.writeText(L.join('\n'))}catch(e){}});
   });
   row('Media','Kho ảnh đã tải lên',function(){close();if(window.BKKMedia)window.BKKMedia.open()});
   var sw=row('Giao diện tối','',function(){if(window.BKKTheme)window.BKKTheme.toggle();paintSw()});

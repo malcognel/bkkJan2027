@@ -5,9 +5,9 @@
   color-scheme:light dark;
   /* neutrals (warm cream) */
   --bg:#F3F0ED;--card:#FFFFFF;--ink:#1F1D1B;--mut:#5F5953;--line:#E6E0DA;
-  /* region colors: Bangkok = lavender, Koh Larn = olive green, di chuyển/lỗi = coral */
+  /* region colors: Bangkok = lavender, Koh Larn = teal, di chuyển/lỗi = coral */
   --bkk:#5B45B0;--bkk-t:#E4DDFB;
-  --kl:#4F6A0C;--kl-t:#E3ECC4;
+  --kl:#087565;--kl-t:#D9F2EE;
   --mv:#A82F18;--mv-t:#F6D5CE;
   --s1:#FDB92B;--s2:#C9783C;--s3:#744437;--s4:#7B7461;
   --del:#B42318;
@@ -26,7 +26,7 @@
   :root:not([data-theme="light"]){
     --bg:#1A1816;--card:#262320;--ink:#F5F1EC;--mut:#A8A198;--line:#3A3631;
     --bkk:#C9B8FF;--bkk-t:#2F2850;
-    --kl:#B7D158;--kl-t:#2B3312;
+    --kl:#4FD1B8;--kl-t:#12302B;
     --mv:#FF9A86;--mv-t:#3D2019;
     --s1:#FDB92B;--s2:#E08A62;--s3:#C9B8FF;--s4:#A8A198;
     --del:#FF8A7A;
@@ -39,7 +39,7 @@
 :root[data-theme="dark"]{
     --bg:#1A1816;--card:#262320;--ink:#F5F1EC;--mut:#A8A198;--line:#3A3631;
     --bkk:#C9B8FF;--bkk-t:#2F2850;
-    --kl:#B7D158;--kl-t:#2B3312;
+    --kl:#4FD1B8;--kl-t:#12302B;
     --mv:#FF9A86;--mv-t:#3D2019;
     --s1:#FDB92B;--s2:#E08A62;--s3:#C9B8FF;--s4:#A8A198;
     --del:#FF8A7A;

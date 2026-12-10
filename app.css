@@ -1040,3 +1040,5 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .sphr .pos{color:var(--ok)}
 .sphr .neg{color:var(--del)}
 .sphn{margin-top:10px;text-align:center;font-size:13px;color:var(--mut)}
+
+.td-bar[hidden]{display:none}

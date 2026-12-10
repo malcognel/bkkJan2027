@@ -1102,16 +1102,7 @@ function ago(t){if(!t)return '';var s=(Date.now()-t)/1000;if(s<60)return 'vừa 
 /* ---------- bảng ---------- */
 var bar=el('div','td-bar'),sum=el('div','td-sum'),board=el('div','td-list'),arch=el('div','td-arch');
 root.textContent='';root.appendChild(bar);root.appendChild(sum);root.appendChild(board);root.appendChild(arch);
-(function buildBar(){
-  var q=document.createElement('input');q.type='search';q.className='td-q';q.placeholder='Tìm thẻ…';q.setAttribute('aria-label','Tìm thẻ');q.autocomplete='off';
-  q.addEventListener('input',function(){flt.q=q.value.trim().toLowerCase();renderBoard()});
-  var mineB=btn('td-chip','Của tôi',function(){flt.me=!flt.me;mineB.setAttribute('aria-pressed',flt.me);mineB.classList.toggle('on',flt.me);renderBoard()});mineB.setAttribute('aria-pressed','false');
-  bar.appendChild(q);bar.appendChild(mineB);
-  var dots=el('div','td-fl');dots.setAttribute('role','group');dots.setAttribute('aria-label','Lọc theo nhãn');
-  LC.forEach(function(c,i){var b=btn('td-dot','',function(){flt.lb=flt.lb===i?-1:i;[].forEach.call(dots.children,function(d,j){d.classList.toggle('on',j===flt.lb);d.setAttribute('aria-pressed',j===flt.lb)});renderBoard()});
-    b.style.background=c;b.title=cfg().lb[i];b.setAttribute('aria-label','Lọc nhãn '+cfg().lb[i]);b.setAttribute('aria-pressed','false');dots.appendChild(b)});
-  bar.appendChild(dots);
-})();
+bar.hidden=true;/* bỏ thanh tìm thẻ / Của tôi / lọc nhãn */
 var qa=el('form','td-qa'),qi=document.createElement('input');qi.className='td-q';qi.type='text';qi.maxLength=120;qi.placeholder='Thêm việc mới…';qi.setAttribute('aria-label','Việc mới');qi.autocomplete='off';
 var qb=el('button','td-ab','Thêm');qb.type='submit';qa.appendChild(qi);qa.appendChild(qb);
 qa.addEventListener('submit',function(e){e.preventDefault();if(addCard('l1',qi.value)){qi.value='';qi.focus()}});

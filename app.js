@@ -2526,19 +2526,23 @@ var h=el('div','tm-h');h.appendChild(el('b',null,'Bản đồ chuyến đi'));
 var open=el('a','tm-open','Mở bằng Google Maps');open.href='https://www.google.com/maps/d/viewer?mid='+MID;open.target='_blank';open.rel='noopener noreferrer';h.appendChild(open);root.appendChild(h);
 var box=el('div','tm-map');box.setAttribute('role','region');box.setAttribute('aria-label','Bản đồ các điểm lưu trú');
 box.appendChild(el('div','tm-load','Đang tải bản đồ…'));root.appendChild(box);
-var list=el('div','tm-list');
+var list=el('div','tm-list'),frame=null;
+function embed(ll,z){return 'https://www.google.com/maps/d/embed?mid='+MID+'&ehbc=2E312F'+(ll?'&ll='+ll+'&z='+z:'')}
 STAYS.forEach(function(s,i){
-  var a=el('a','tm-it');a.href=gmaps(s);a.target='_blank';a.rel='noopener noreferrer';
-  a.appendChild(el('span','tm-pin tm-'+s.c,String(i+1)));
-  var t=el('span','tm-t');t.appendChild(el('b',null,s.n));t.appendChild(el('small',null,s.d+' · mở Google Maps'));a.appendChild(t);
-  list.appendChild(a);
+  var row=el('div','tm-row');
+  var b=el('button','tm-it');b.type='button';
+  b.appendChild(el('span','tm-pin tm-'+s.c,String(i+1)));
+  var t=el('span','tm-t');t.appendChild(el('b',null,s.n));t.appendChild(el('small',null,s.d));b.appendChild(t);
+  b.addEventListener('click',function(){if(frame)frame.src=embed(s.lat+','+s.lng,15);box.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  var g=el('a','tm-g','Google Maps');g.href=gmaps(s);g.target='_blank';g.rel='noopener noreferrer';g.setAttribute('aria-label','Mở '+s.n+' bằng Google Maps');
+  row.appendChild(b);row.appendChild(g);list.appendChild(row);
 });
 root.appendChild(list);
 var started=false;
 function start(){
   if(started)return;started=true;
   var f=document.createElement('iframe');
-  f.src='https://www.google.com/maps/d/embed?mid='+MID+'&ehbc=2E312F';
+  f.src=embed();frame=f;
   f.title='Bản đồ chuyến đi BKK Trip 01/27';f.loading='lazy';f.referrerPolicy='no-referrer-when-downgrade';f.allowFullscreen=true;
   f.addEventListener('load',function(){var l=box.querySelector('.tm-load');if(l)l.remove()});
   box.appendChild(f);

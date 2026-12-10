@@ -261,7 +261,21 @@ var qbd=el('span','qbd');qbd.hidden=true;qcam.appendChild(qbd);
 var qfi=el('input');qfi.type='file';qfi.accept='image/*';qfi.setAttribute('capture','environment');qfi.hidden=true;
 var QR=[],qBusy=false;
 function paintQR(){qbd.hidden=!QR.length;qbd.textContent=String(QR.length);qcam.className='qcam'+(QR.length?' has':'')}
-qcam.addEventListener('click',function(){if(qBusy)return;qfi.value='';qfi.click()});
+/* menu nút máy ảnh: chụp / chọn từ thư viện / đọc bằng AI (sắp có) */
+var qcm=el('div','qcm');qcm.hidden=true;qcm.setAttribute('role','menu');
+function qcItem(svg,label,fn,soon){var b=el('button','qci');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=svg;b.appendChild(el('span','qct',label));
+  if(soon){b.disabled=true;b.appendChild(el('span','qcs','Sắp có'))}else b.addEventListener('click',function(ev){ev.stopPropagation();qcClose();fn()});qcm.appendChild(b)}
+function qcClose(){qcm.hidden=true;qcam.setAttribute('aria-expanded','false')}
+function qcPick(cap){if(qBusy)return;if(cap)qfi.setAttribute('capture','environment');else qfi.removeAttribute('capture');qfi.value='';qfi.click()}
+qcItem(IC.cam,'Chụp ảnh hoá đơn',function(){qcPick(true)});
+qcItem(IC.img,'Tải ảnh lên từ thư viện',function(){qcPick(false)});
+qcItem('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>','Chụp, AI tự điền',null,true);
+qcam.setAttribute('aria-haspopup','menu');qcam.setAttribute('aria-expanded','false');
+qcam.addEventListener('click',function(ev){ev.stopPropagation();if(qBusy)return;
+  if(!qcm.hidden){qcClose();return}
+  var fr=qf.getBoundingClientRect(),br=qcam.getBoundingClientRect();qcm.style.top=(br.bottom-fr.top+6)+'px';qcm.hidden=false;qcam.setAttribute('aria-expanded','true')});
+document.addEventListener('click',function(ev){if(!qcm.hidden&&!qcm.contains(ev.target))qcClose()},true);
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!qcm.hidden){qcClose();qcam.focus()}});
 async function qUpload(fl){
   if(!fl.length||!AS)return;
   qBusy=true;qcam.classList.add('busy');qe.textContent='Đang tải ảnh…';
@@ -293,7 +307,7 @@ var qch=M.map(function(n,i){var b=el('button');b.type='button';b.appendChild(av(
 function paintQ(){qch.forEach(function(b,i){var on=QS.indexOf(i)>=0;b.className=on?'on':'';b.setAttribute('aria-pressed',on)})}
 paintQ();
 var ql=el('div','qlb','Chia đều cho');
-qf.appendChild(qr1);qf.appendChild(qr2);qf.appendChild(ql);qf.appendChild(qw);qf.appendChild(qe);
+qf.appendChild(qr1);qf.appendChild(qr2);qf.appendChild(qcm);qf.appendChild(ql);qf.appendChild(qw);qf.appendChild(qe);
 qf.addEventListener('submit',function(ev){
   ev.preventDefault();
   if(S.mode==='wait'){qe.textContent='Đang kết nối, đợi vài giây.';return}

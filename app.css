@@ -1127,3 +1127,15 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .pall .day-h{display:flex;margin:0 2px 10px}
 .pall .day-h b{font-size:17px}
 .pbt button{white-space:nowrap}.pbt button{padding:0 14px}.pbt .pb3{padding:0 6px!important}
+
+/* menu nút máy ảnh */
+.qa{position:relative}
+.qcm{position:absolute;right:14px;z-index:40;width:min(270px,calc(100% - 28px));padding:6px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-md)}
+.qcm[hidden]{display:none}
+.qci{all:unset;box-sizing:border-box;width:100%;min-height:46px;padding:0 10px;display:flex;align-items:center;gap:12px;border-radius:12px;color:var(--ink);font-size:15px;cursor:pointer}
+.qci svg{flex:none;color:var(--bkk)}
+.qct{flex:1;min-width:0}
+.qci:not(:disabled):hover,.qci:not(:disabled):active{background:var(--bkk-t)}
+.qci:focus-visible{outline:2px solid var(--bkk)}
+.qci:disabled{opacity:.55;cursor:default}
+.qcs{font-size:11px;font-weight:700;padding:3px 8px;border-radius:99px;background:var(--bkk-t);color:var(--bkk)}

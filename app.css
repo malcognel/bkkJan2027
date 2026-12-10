@@ -986,3 +986,10 @@ a.tm-it{text-decoration:none;color:inherit}
 .tls{font-size:13px;font-weight:600;color:var(--mut)}
 .tlg .exw .ex .dt2{display:none}
 .exw .ex{grid-template-areas:"i t a p" "i m m m"}
+
+.sph{cursor:pointer}
+.sph:focus-visible{outline:2px solid var(--bkk);outline-offset:2px}
+.sphm{display:flex;gap:8px;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.sphm[hidden]{display:none}
+.sphb{all:unset;box-sizing:border-box;flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:999px;background:var(--sun);color:var(--on-sun);font-weight:700;font-size:15px;cursor:pointer}
+.sphb:focus-visible{outline:2px solid var(--ink)}

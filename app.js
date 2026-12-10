@@ -50,6 +50,13 @@ var hl=el('div','sphl','Tổng chi cả nhóm'),hv=el('div','sphv','0 ₫'),hs=e
 var hav=el('div','sphav');M.forEach(function(n,i){hav.appendChild(av(i))});
 hero.appendChild(hl);hero.appendChild(hv);hero.appendChild(hs);hero.appendChild(hav);
 box.appendChild(hero);
+hero.setAttribute('role','button');hero.tabIndex=0;hero.setAttribute('aria-expanded','false');
+var hm=el('div','sphm');hm.hidden=true;
+[['Thống kê',1],['Tổng kết',2]].forEach(function(o){var mb=el('button','sphb',o[0]);mb.type='button';mb.addEventListener('click',function(ev){ev.stopPropagation();hm.hidden=true;hero.setAttribute('aria-expanded','false');showPane(o[1]);segc.scrollIntoView({block:'start',behavior:'smooth'})});hm.appendChild(mb)});
+hero.appendChild(hm);
+function togHero(){hm.hidden=!hm.hidden;hero.setAttribute('aria-expanded',hm.hidden?'false':'true')}
+hero.addEventListener('click',togHero);
+hero.addEventListener('keydown',function(ev){if(ev.target===hero&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();togHero()}});
 p2.className='spp';p3.className='spp';box.appendChild(segc);box.appendChild(p1);box.appendChild(p2);box.appendChild(p3);
 
 var rr=el('div','sp-rate');

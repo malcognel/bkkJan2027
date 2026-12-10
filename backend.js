@@ -32,17 +32,15 @@ function post(body){
   return jsonp(q).then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},function(e){inflight--;throw e});
 }
 function upload(mime,b64){
-  return new Promise(function(res,rej){
-    var tok='t'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
-    var ifr=document.createElement('iframe');ifr.name='f'+tok;ifr.style.display='none';
-    var f=document.createElement('form');f.method='POST';f.action=URL;f.target=ifr.name;f.style.display='none';
-    [['a','up'],['mime',mime],['b64',b64],['tok',tok]].forEach(function(p){var i=document.createElement('input');i.type='hidden';i.name=p[0];i.value=p[1];f.appendChild(i)});
-    var to=setTimeout(function(){cl();rej(new Error('timeout'))},60000);
-    function cl(){clearTimeout(to);window.removeEventListener('message',onm);if(f.parentNode)f.parentNode.removeChild(f);if(ifr.parentNode)ifr.parentNode.removeChild(ifr)}
-    function onm(ev){var d=ev.data;if(!d||d.bkk!==tok)return;cl();if(d.r&&d.r.ok)res(d.r);else rej(new Error((d.r&&d.r.err)||'fail'))}
-    window.addEventListener('message',onm);
-    document.body.appendChild(ifr);document.body.appendChild(f);f.submit();
-  });
+  var d=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),CH=3000,tot=Math.ceil(d.length/CH);
+  var nm='u'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),i=0;
+  function next(){
+    if(i>=tot)return jsonp('action=fin&nm='+nm+'&n='+tot+'&mime='+encodeURIComponent(mime)).then(function(r){if(!r||!r.ok)throw new Error((r&&r.err)||'fin');return r});
+    var ps=[];for(var j=i;j<Math.min(tot,i+4);j++)ps.push(jsonp('action=chunk&nm='+nm+'&i='+j+'&p='+d.slice(j*CH,(j+1)*CH)));
+    i+=4;
+    return Promise.all(ps).then(function(rs){rs.forEach(function(r){if(!r||!r.ok)throw new Error('chunk')});return next()});
+  }
+  return next();
 }
 function docsOf(c){return Object.keys(data[c]||{}).map(function(id){var o=data[c][id];return {id:id,data:function(){return o},exists:true}})}
 function fire(c){

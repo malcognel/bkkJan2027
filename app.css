@@ -1152,3 +1152,16 @@ body:has(.pm:not([hidden])) .fab{display:none}
 
 /* ẩn thanh tiêu đề đen của My Maps: đẩy iframe lên, box cắt phần thừa */
 .tm-map iframe{inset:auto;top:-62px;left:0;height:calc(100% + 62px)}
+
+/* chọn buổi / giờ trong popup mục */
+.tsw{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.tch,.tqb{all:unset;box-sizing:border-box;cursor:pointer;text-align:center;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:14px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700;font-size:15px}
+.tch.on,.tqb.on{background:var(--sun);color:var(--on-sun);border-color:transparent}
+.tch:focus-visible,.tqb:focus-visible,.tclr:focus-visible{outline:2px solid var(--bkk)}
+.trow{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tlb{font-size:13px;color:var(--mut);font-weight:700;flex:none}
+.tin{flex:1;min-width:0;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:inherit;font-size:16px}
+.tclr{all:unset;cursor:pointer;color:var(--bkk);font-weight:700;font-size:13px;padding:10px 6px}
+.tclr[hidden]{display:none}
+.tq{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:6px}
+.tqb{min-height:40px;font-size:13px;border-radius:12px}

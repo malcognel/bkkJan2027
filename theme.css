@@ -1,0 +1,90 @@
+/* theme.css — reskin only (design-system.md v0.2). Loaded LAST. No structure/JS changes.
+   Remove the <link> to this file in index.html to get the original look back. */
+
+:root{
+  color-scheme:light dark;
+  /* neutrals (light) */
+  --bg:#F6F4F8;--card:#FFFFFF;--ink:#14101A;--mut:#6B6577;--line:#E4E0EA;
+  /* region colors, tuned to the new palette */
+  --bkk:#6A2BB8;--bkk-t:#EFE7FA;
+  --kl:#0B7F6E;--kl-t:#DDF3EE;
+  --mv:#C4104F;--mv-t:#FBE3EB;   /* "di chuyển" + errors = brand accent */
+  --s1:#D9A441;--s2:#C9783C;--s3:#6A2BB8;--s4:#46557A;
+  --del:#C41E3A;
+  /* new tokens */
+  --nav-bg:var(--ink);--nav-fg:var(--bg);
+  --grad-brand:linear-gradient(135deg,#4B0A8C 0%,#E0115F 60%,#FF7A30 100%);
+  --grad-cta:linear-gradient(90deg,#5B0F9E,#E0115F);
+  --r-md:16px;--r-lg:24px;--r-xl:32px;
+  --shadow-sm:0 1px 2px rgba(20,16,26,.08),0 4px 12px rgba(20,16,26,.06);
+  --shadow-md:0 8px 24px rgba(20,16,26,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#000000;--card:#121214;--ink:#FFFFFF;--mut:#9A9AA4;--line:#2A2A30;
+    --bkk:#C3A1FF;--bkk-t:#241A3A;
+    --kl:#4FD1B8;--kl-t:#0F2A25;
+    --mv:#FF6B8E;--mv-t:#3A0F1E;
+    --s1:#E3B95C;--s2:#E08A62;--s3:#C3A1FF;--s4:#8EA0D0;
+    --del:#FF6B7A;
+    --shadow-sm:none;--shadow-md:none;
+  }
+  /* light-on-lavender fails AA; use black on the lighter dark-mode accents */
+  .seg,.tdb,.tdk,.fab,.exsw,.dvf .btn,.dvf .btn2.ask,.shh-r .btn,.qb,.qbd{color:#000}
+}
+
+body{background:var(--bg);color:var(--ink)}
+
+/* ---------- header: gradient hero ---------- */
+.bar{position:relative;overflow:hidden;background:var(--grad-brand);color:#fff;border-bottom:0;border-radius:0 0 var(--r-xl) var(--r-xl);padding-bottom:16px}
+.bar::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.36));pointer-events:none}
+.bar>*{position:relative}
+.bar small{color:#fff;opacity:.92}
+.bar .dt{color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+
+/* header controls on gradient */
+.bar b{font-size:16px}
+.bar .bkbtn{color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-height:28px}
+
+/* history.js header buttons (.hsbtn) on gradient */
+.bar .hsbtn{color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-height:32px}
+
+/* ---------- tab bar: floating pill (4 tabs unchanged) ---------- */
+.tabs{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:360px;margin:0 auto;padding:6px;gap:2px;
+  background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-md);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.tab{min-height:52px;justify-content:center;padding:4px 2px;border-radius:999px;font-size:10.5px;transition:background .22s cubic-bezier(.2,0,0,1),color .22s cubic-bezier(.2,0,0,1)}
+.tab:active{transform:scale(.97)}
+.tab.on{background:var(--nav-bg);color:var(--nav-fg)}
+.tab.on::before{display:none}
+.tab:focus-visible{outline:2px solid var(--bkk);outline-offset:2px}
+.view{padding-bottom:120px}
+
+/* ---------- surfaces: bigger radius ---------- */
+.cal,.todo,.sp,.day,.pmc{border-radius:var(--r-lg);box-shadow:var(--shadow-sm)}
+.pmc{border-radius:var(--r-xl) var(--r-xl) 0 0}
+@media (min-width:600px){.pmc{border-radius:var(--r-xl)}}
+.cell{border-radius:10px}
+.pill{border-radius:16px}
+.stat,.chip{border-radius:999px}
+.chip{border-radius:8px}
+.legend{color:var(--mut)}
+
+/* ---------- controls ---------- */
+.btn{border-radius:999px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.btn2{border-radius:999px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
+.tdb{background:var(--grad-cta);border-radius:999px}
+@media (prefers-color-scheme:dark){.tdb{background:#FF4D7E}}
+.tdi,.sp input,.sp select,.pmc input[type=text],.pmc input[type=url],.pmc textarea,.pmc select{border-radius:var(--r-md);min-height:44px}
+.pmc textarea{min-height:60px}
+.sp-form{border-radius:var(--r-lg)}
+.tdr.dn .tdk{background:var(--bkk);border-color:var(--bkk)}
+
+/* ---------- focus ---------- */
+:focus-visible{outline-color:var(--bkk)}
+
+/* ---------- accessibility fixes ---------- */
+/* text on region tints must keep 4.5:1; .loc / .chip use --mut on tinted cells */
+.loc{color:var(--mut);font-weight:700}
+.exsw{background:var(--del)}
+@media (prefers-reduced-motion:reduce){.tab{transition:none}}

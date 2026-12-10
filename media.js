@@ -9,7 +9,7 @@ function who(){return window.BKK&&window.BKK.who?window.BKK.who():''}
 function thumb(id,big){return window.blobUrl?window.blobUrl(id).replace('sz=w1200',big?'sz=w1600':'sz=w400'):''}
 function okId(id){return /^[A-Za-z0-9_-]{8,80}$/.test(id||'')}
 function fmt(t){if(!t)return '';var d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()}
-var FROM={album:'Album',avatar:'Ảnh đại diện',media:'Tải lên Media'};
+var FROM={album:'Album',avatar:'Ảnh đại diện',media:'Tải lên Media',chitieu:'Chi tiêu · hoá đơn',lich:'Lịch · ảnh ngày',cancho:'Cần chốt',khac:'Khác'};
 
 function write(id,o){
   if(!db){queue.push([id,o]);return Promise.resolve()}
@@ -38,7 +38,7 @@ function shrink(file){
 }
 function upload(file,from){
   if(!(remote&&AS))return Promise.reject(new Error('offline'));
-  return shrink(file).then(function(b){return AS.upload(b)}).then(function(x){return register(x.id,{from:from}).then(function(){return x.id})});
+  return shrink(file).then(function(b){return AS.upload(b,{from:from})}).then(function(x){return x.id});
 }
 /* lưu bản gốc (đã thu nhỏ) của ảnh vừa dùng làm avatar; lỗi thì bỏ qua, không ảnh hưởng avatar */
 function archive(file,from){return upload(file,from).catch(function(){})}
@@ -53,14 +53,35 @@ function connect(){
     d.collection('media').onSnapshot(function(s){
       var m={};s.docs.forEach(function(x){m[x.id]=x.data()});
       Object.keys(DOCS).forEach(function(k){if(!m[k])m[k]=DOCS[k]});   /* giữ mục vừa thêm, chưa kịp về */
-      DOCS=m;ready=true;paint();
+      DOCS=m;ready=true;paint();backfill();
+    });
+    /* ảnh đã gắn vào chi tiêu / lịch / cần chốt (kể cả trước khi có Media): ghi bổ sung vào Media */
+    [['expenses','chitieu'],['plan','lich'],['todo','cancho']].forEach(function(p){
+      d.collection(p[0]).onSnapshot(function(s){s.docs.forEach(function(x){scan(x.data(),p[1])});backfill()});
     });
   }).catch(function(){});
 }
 /* ảnh đã có trong album từ trước khi có Media: ghi bổ sung */
+var FOUND={},bfBusy=false;
+function scan(o,from){
+  if(!o)return;
+  ['imgs','photos'].forEach(function(k){if(Array.isArray(o[k]))o[k].forEach(function(id){if(okId(id)&&!FOUND[id])FOUND[id]={from:from,t:typeof o.t==='number'?o.t:0}})});
+  if(okId(o.img)&&!FOUND[o.img])FOUND[o.img]={from:from,t:typeof o.t==='number'?o.t:0};
+}
 function backfill(){
-  if(!(window.BKKGallery&&db&&ready))return;
-  window.BKKGallery.assets().forEach(function(id){if(okId(id)&&!DOCS[id])register(id,{from:'album'})});
+  if(!(db&&ready)||bfBusy)return;
+  if(window.BKKGallery)window.BKKGallery.assets().forEach(function(id){if(!FOUND[id])FOUND[id]={from:'album',t:0}});
+  var todo=Object.keys(FOUND).filter(function(id){return !DOCS[id]});
+  if(!todo.length)return;
+  bfBusy=true;                                   /* ghi lần lượt từng ảnh để không nghẽn máy chủ */
+  (function next(){
+    var id=todo.shift();
+    if(!id){bfBusy=false;paint();return}
+    if(DOCS[id])return next();
+    var f=FOUND[id],o={img:id,by:'?',t:f.t||0,from:f.from};
+    DOCS[id]=o;
+    write(id,o).then(next,next);
+  })();
 }
 
 /* ---------- giao diện ---------- */
@@ -106,7 +127,7 @@ function paint(){
   items.forEach(function(o){
     var t=el('div','gl-tile');
     var im=el('img');im.src=thumb(o.img);im.alt='';im.loading='lazy';im.draggable=false;t.appendChild(im);
-    var cap=el('div','gl-tc');cap.appendChild(el('b',null,(o.by&&o.by!=='?'?o.by+' · ':'')+fmt(o.t)));t.appendChild(cap);
+    var cap=el('div','gl-tc');cap.appendChild(el('b',null,(FROM[o.from]||'Ảnh')+(o.by&&o.by!=='?'?' · '+o.by:'')+(o.t?' · '+fmt(o.t):'')));t.appendChild(cap);
     var m=btn('gl-tm',null,function(){lightbox(o)});m.setAttribute('aria-label','Xem ảnh '+(FROM[o.from]||'')+' '+fmt(o.t));t.appendChild(m);
     g.appendChild(t);
   });

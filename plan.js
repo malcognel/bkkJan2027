@@ -279,7 +279,7 @@ async function upload(files){
   var me=cur,fail=0,over=0;busy=true;pme.textContent='Đang tải ảnh…';
   for(var k=0;k<files.length;k++){
     if(me.photos.length>=MAXP){over++;continue}
-    try{var b=await shrink(files[k]);var r=await AS.upload(b);me.photos.push(r.id);if(cur===me)paintAlbum()}
+    try{var b=await shrink(files[k]);var r=await AS.upload(b,{from:'lich'});me.photos.push(r.id);if(cur===me)paintAlbum()}
     catch(e){fail++}
   }
   busy=false;

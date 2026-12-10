@@ -137,8 +137,8 @@ var db={
   }}
 };
 function blobToB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=function(){rej(new Error('read'))};r.readAsDataURL(b)})}
-var assets={upload:function(b){
-  return blobToB64(b).then(function(b64){inflight++;return upload(b.type||'image/jpeg',b64).then(function(r){inflight--;lastWrite=Date.now();return r},function(e){inflight--;throw e})}).then(function(r){if(!r.id)throw new Error('noid');return {id:r.id}});
+var assets={upload:function(b,meta){
+  return blobToB64(b).then(function(b64){inflight++;return upload(b.type||'image/jpeg',b64).then(function(r){inflight--;lastWrite=Date.now();if(r&&r.id){try{if(window.BKKMedia)window.BKKMedia.register(r.id,meta||{from:'khac'})}catch(e){}}return r},function(e){inflight--;throw e})}).then(function(r){if(!r.id)throw new Error('noid');return {id:r.id}});
 }};
 var ready=null;
 window.claude={use:function(k){

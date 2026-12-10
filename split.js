@@ -132,7 +132,7 @@ async function upload(files){
   var fail=0,over=0;
   for(var k=0;k<files.length;k++){
     if(S.rcs.length>=MAXI){over++;continue}
-    try{var b=await shrink(files[k]);var r=await AS.upload(b);S.rcs.push(r.id);paintRc()}
+    try{var b=await shrink(files[k]);var r=await AS.upload(b,{from:'chitieu'});S.rcs.push(r.id);paintRc()}
     catch(e){fail++}
   }
   rs.textContent=fail?'Có '+fail+' ảnh không tải được.':over?'Tối đa '+MAXI+' ảnh mỗi khoản.':'';
@@ -249,7 +249,7 @@ async function qUpload(fl){
   var fail=0;
   for(var k=0;k<fl.length;k++){
     if(QR.length>=MAXI){qe.textContent='Tối đa '+MAXI+' ảnh mỗi khoản.';break}
-    try{var bl=await shrink(fl[k]);var rr2=await AS.upload(bl);QR.push(rr2.id);paintQR()}catch(x){fail++}
+    try{var bl=await shrink(fl[k]);var rr2=await AS.upload(bl,{from:'chitieu'});QR.push(rr2.id);paintQR()}catch(x){fail++}
   }
   qBusy=false;qcam.classList.remove('busy');
   if(fail)qe.textContent='Có '+fail+' ảnh không tải được.';else if(qe.textContent==='Đang tải ảnh…')qe.textContent='';

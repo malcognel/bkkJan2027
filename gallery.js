@@ -115,7 +115,7 @@ function shrink(file){
 function blobToData(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(b)})}
 function storeImage(blob,data,pg){
   if(!(remote&&AS))return Promise.resolve(data);
-  return AS.upload(blob).then(function(x){if(window.BKKMedia)window.BKKMedia.register(x.id,{from:'album',pg:pg});return x.id});
+  return AS.upload(blob,{from:'album',pg:pg}).then(function(x){return x.id});
 }
 
 /* ---------- lớp phủ (dialog) dùng chung ---------- */

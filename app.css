@@ -1277,3 +1277,6 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .pl .pr{grid-template-columns:28px minmax(0,1fr) 28px;gap:10px;border-radius:0}
 .pl .prw.dn .pr{opacity:.6}
 .pl .prw.dn .tlt{opacity:.6}
+@media (max-width:599px){
+  .pl .pr .t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}

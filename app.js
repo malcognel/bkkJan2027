@@ -685,6 +685,9 @@ var SLE=['','sunrise','sun','sunset','moon'];
 function lsGet(){try{var r=JSON.parse(localStorage.getItem('thai-plan')||'null');if(r&&typeof r==='object')ov=r}catch(e){}}
 function lsSet(){try{localStorage.setItem('thai-plan',JSON.stringify(ov))}catch(e){}}
 
+var TYPES=[['cafe','Cafe & Sống ảo'],['nite','Tụ điểm & Bar'],['food','Ăn uống'],['shop','Shopping'],['mv','Di chuyển']];
+var TMAP={move:'mv',bar:'nite'};
+function typeOf(o,b){if(o&&typeof o.type==='string')return o.type;var m=b&&b[4]&&b[4].t;return m?(TMAP[m]||m):''}
 var BADGE={hot:'🔥 Hot Spot',photo:'📸 Sống ảo',cafe:'☕ Cafe Hopping',night:'🌙 Nightlife'};
 function itemsFor(d){
   var out=[];
@@ -692,12 +695,12 @@ function itemsFor(d){
     (D[od].items||[]).forEach(function(b,k){
       var id='e'+od+'-'+k,o=ov[id]||{};if(o.del)return;
       var day=o.day!=null?+o.day:+od;if(day!==+d)return;
-      var sp=splitIc(o.text!=null?o.text:b[2]);out.push({id:id,day:day,base:true,meta:b[4]||null,ic:sp[0]||(o.text!=null?splitIc(b[2])[0]:''),lbl:o.lbl!=null?o.lbl:b[0],text:stripEmo(sp[1]),note:o.note!=null?o.note:(b[3]||''),tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],ord:k,pos:o.pos,done:!!o.done});
+      var sp=splitIc(o.text!=null?o.text:b[2]);out.push({id:id,day:day,base:true,meta:b[4]||null,type:typeOf(o,b),ic:sp[0]||(o.text!=null?splitIc(b[2])[0]:''),lbl:o.lbl!=null?o.lbl:b[0],text:stripEmo(sp[1]),note:o.note!=null?o.note:(b[3]||''),tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],ord:k,pos:o.pos,done:!!o.done});
     });
   });
   Object.keys(ov).forEach(function(id){
     var o=ov[id];if(id.charAt(0)!=='n'||!o||+o.day!==+d||o.del)return;
-    var sp2=splitIc(o.text||'');out.push({id:id,day:d,base:false,ic:sp2[0],lbl:o.lbl||'',text:stripEmo(sp2[1]),note:o.note||'',tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],ord:1000+(o.t||0)/1e13,pos:o.pos,done:!!o.done});
+    var sp2=splitIc(o.text||'');out.push({id:id,day:d,base:false,type:typeOf(o,null),ic:sp2[0],lbl:o.lbl||'',text:stripEmo(sp2[1]),note:o.note||'',tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],ord:1000+(o.t||0)/1e13,pos:o.pos,done:!!o.done});
   });
   out.forEach(function(x){x.p=(typeof x.pos==='number')?x.pos:key(x.lbl)*1000+x.ord});
   out.sort(function(a,b){return a.p-b.p||a.ord-b.ord});
@@ -732,6 +735,8 @@ function renderDay(d){
     var si=el('i');si.innerHTML=icoSvg(TIME.test(it.lbl)?'clock':SLE[c],14);sl.appendChild(si);sl.appendChild(document.createTextNode(it.lbl||'—'));
     var t=el('span','t');if(it.ic){var ti=el('span','tic');ti.innerHTML=icoSvg(it.ic,15);t.appendChild(ti)}t.appendChild(document.createTextNode(it.text||'(chưa đặt tên)'));
     if(it.note)t.appendChild(el('small',null,it.note));
+    var tyN=TYPES.filter(function(x){return x[0]===it.type})[0];
+    if(tyN){w.dataset.ty=tyN[0];t.appendChild(el('span','ty '+tyN[0],tyN[1]))}
     var mt=it.meta;
     if(mt){
       if(mt.h&&mt.h.length){var bg=el('span','bdg');mt.h.forEach(function(k){var B=BADGE[k];if(B)bg.appendChild(el('span','bd '+k,B))});if(bg.childNodes.length)t.appendChild(bg)}
@@ -768,7 +773,18 @@ function renderDay(d){
     w.appendChild(sb);w.appendChild(r);L.appendChild(w);
   });
 }
-function renderAll(){Object.keys(boxes).forEach(renderDay);if(typeof planner==='function')planner();try{document.dispatchEvent(new Event('bkk-plan'))}catch(e){}}
+function paintHome(){
+  [].forEach.call(document.querySelectorAll('.cell.on[data-d]'),function(c){
+    var d=+c.dataset.d,its=itemsFor(d);if(!its.length)return;
+    [].forEach.call(c.querySelectorAll('.chip'),function(x){x.remove()});
+    its.slice(0,4).forEach(function(it){
+      var s=el('span','chip '+(it.type||''));
+      var nm=it.text.length>22?it.text.slice(0,21)+'…':it.text;
+      s.innerHTML=(it.ic&&window.icoSvg?window.icoSvg(it.ic,12)+' ':'')+'<span></span>';s.lastChild.textContent=nm;
+      s.title=it.text;c.appendChild(s)});
+  });
+}
+function renderAll(){Object.keys(boxes).forEach(renderDay);if(typeof planner==='function')planner();try{paintHome()}catch(e){}try{document.dispatchEvent(new Event('bkk-plan'))}catch(e){}}
 
 /* xoá, di chuyển, vuốt, kéo thả */
 function removeItem(it){
@@ -925,6 +941,12 @@ function tsync(){
   Array.prototype.forEach.call(tq.children,function(b){b.classList.toggle('on',b.textContent===v)});
   tclr.hidden=!v;
 }
+var fTyL=el('label',null,'Loại');pc.appendChild(fTyL);
+var tyBox=el('div','tyb'),curType='',tyBtn=[];
+TYPES.forEach(function(x){var b=el('button','tyc '+x[0],x[1]);b.type='button';b.setAttribute('aria-pressed','false');
+  b.addEventListener('click',function(){curType=curType===x[0]?'':x[0];tySync()});tyBox.appendChild(b);tyBtn.push([x[0],b])});
+pc.appendChild(tyBox);
+function tySync(){tyBtn.forEach(function(p){var on=p[0]===curType;p[1].classList.toggle('on',on);p[1].setAttribute('aria-pressed',on?'true':'false')})}
 var fDay=el('select');Object.keys(D).forEach(function(k){var o=el('option',null,D[k].dow+' '+k+'/01');o.value=k;fDay.appendChild(o)});fld('Ngày',fDay);
 var fNote=el('textarea');fNote.maxLength=300;fNote.placeholder='Địa chỉ, giá vé, lưu ý…';fld('Ghi chú',fNote);
 var fTk=el('input');fTk.type='url';fTk.maxLength=500;fTk.placeholder='https://www.tiktok.com/…';fld('Link',fTk);
@@ -967,7 +989,7 @@ function paintAlbum(){
 function openPop(d,it){
   cur={d:d,it:it,photos:it?it.photos.filter(okId):[]};
   pt.textContent=it?'Sửa mục · '+D[d].dow+' '+d+'/01':'Thêm mục · '+D[d].dow+' '+d+'/01';
-  fText.value=it?it.text:'';fLbl.value=it?it.lbl:'';tsync();fDay.value=String(d);fNote.value=it?it.note:'';fTk.value=it?it.tiktok:'';fGm.value=it?it.gmaps:'';
+  fText.value=it?it.text:'';fLbl.value=it?it.lbl:'';tsync();fDay.value=String(d);fNote.value=it?it.note:'';fTk.value=it?it.tiktok:'';fGm.value=it?it.gmaps:'';curType=it?(it.type||''):'';tySync();
   pme.textContent='';bd.hidden=!it;bd.textContent='Xoá mục';bd.className='btn2 dl';askDel=false;
   albL.hidden=albBtns.hidden=!AS;
   paintAlbum();pm.hidden=false;document.body.style.overflow='hidden';
@@ -1022,7 +1044,7 @@ bs.addEventListener('click',function(){
   var prev=ov[id]||{};
   if(it)mdrop((it.photos||[]).filter(function(x){return cur.photos.indexOf(x)<0}),'lich');
   var nd=+fDay.value||cur.d;
-  var o={day:nd,lbl:fLbl.value.trim(),text:text,note:fNote.value.trim(),tiktok:tk,gmaps:gm,photos:cur.photos.slice(),t:prev.t||Date.now()};
+  var o={day:nd,lbl:fLbl.value.trim(),text:text,note:fNote.value.trim(),tiktok:tk,gmaps:gm,type:curType,photos:cur.photos.slice(),t:prev.t||Date.now()};
   if(typeof prev.pos==='number'&&nd===cur.d)o.pos=prev.pos;
   if(prev.done)o.done=1;
   ov[id]=o;persist(id,o);renderAll();closePop();

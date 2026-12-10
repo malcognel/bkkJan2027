@@ -1207,3 +1207,11 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .mp{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)!important;font-size:12px;font-weight:700;text-decoration:none}
 .mp svg{color:var(--bkk)}
 .mp:focus-visible{outline:2px solid var(--bkk)}
+
+/* loại hoạt động: chọn trong popup, nhãn ở mục lịch */
+.ty.cafe,.tyc.cafe{--k:#c2762b}.ty.nite,.tyc.nite{--k:#7b4fd6}.ty.food,.tyc.food{--k:var(--s1)}.ty.shop,.tyc.shop{--k:#d6457a}.ty.mv,.tyc.mv{--k:var(--mv)}
+.ty{display:inline-block;margin-top:6px;font-size:11px;font-weight:800;padding:2px 9px;border-radius:999px;background:color-mix(in srgb,var(--k) 18%,var(--card));color:var(--ink);border:1px solid color-mix(in srgb,var(--k) 55%,transparent)}
+.tyb{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tyc{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--k);background:var(--bg);color:var(--ink);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center}
+.tyc.on{background:var(--k);color:#fff}
+.tyc:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

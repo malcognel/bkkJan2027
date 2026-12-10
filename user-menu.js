@@ -125,6 +125,11 @@ function init(){
   /* Không có 'Đổi người dùng': đã chọn là giữ nguyên. */
   if(histBtn)row('Lịch sử thay đổi','',function(){close();histBtn.click()});
   if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});
+  row('Tải lại trang','Lấy bản mới nhất',function(){
+    var go=function(){location.reload()};
+    try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go,go);return}}catch(e){}
+    go();
+  });
   var sw=row('Giao diện tối','',function(){if(window.BKKTheme)window.BKKTheme.toggle();paintSw()});
   sw.setAttribute('role','switch');sw.appendChild(el('span','um-sw'));
   function paintSw(){sw.setAttribute('aria-checked',window.BKKTheme&&window.BKKTheme.current()==='dark'?'true':'false')}

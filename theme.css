@@ -104,8 +104,7 @@ body{background:var(--bg);color:var(--ink)}
 
 /* ---------- tab bar: floating pill (4 tabs unchanged) ---------- */
 .tabs{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:360px;margin:0 auto;padding:6px;gap:2px;
-  background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-md);
-  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+  background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:var(--shadow-md)}
 .tab{min-height:52px;justify-content:center;padding:4px 2px;border-radius:999px;font-size:10.5px;transition:background .22s cubic-bezier(.2,0,0,1),color .22s cubic-bezier(.2,0,0,1)}
 .tab:active{transform:scale(.97)}
 .tab.on{background:var(--nav-bg);color:var(--nav-fg)}
@@ -157,9 +156,9 @@ body{background:var(--bg);color:var(--ink)}
 .hero-cap{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
 .hero-cap b{font-size:26px;line-height:1.1;letter-spacing:-.01em}
 .hero-cap small{font-size:13px;font-weight:500;opacity:.95}
-.hero-album{position:absolute;left:14px;top:14px;z-index:2;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.88);color:#1F1D1B;font:inherit;font-size:13px;font-weight:700;cursor:pointer;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero-album{position:absolute;left:14px;top:14px;z-index:2;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:rgba(255,255,255,.94);color:#1F1D1B;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .hero-album::after{content:"";position:absolute;inset:-6px}
-.hero-dots{position:absolute;right:14px;top:14px;display:flex;gap:4px;z-index:2;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero-dots{position:absolute;right:14px;top:14px;display:flex;gap:4px;z-index:2;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.45)}
 .hero-dots.many{color:#fff;font-size:12px;font-weight:700;padding:5px 12px}
 .hero-dot{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.55);cursor:pointer;transition:width .25s,background .25s}
 .hero-dot::after{content:"";position:absolute;inset:-8px -2px}

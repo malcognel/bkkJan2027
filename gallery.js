@@ -418,7 +418,7 @@ function carousel(host,pg){
   var cur=clamp(CUR[pg]||0,0,list.length-1);
   list.forEach(function(s,i){
     var sl=el('figure','hero-slide');sl.setAttribute('role','button');sl.setAttribute('aria-label','Xem ảnh '+(s.title||i+1));
-    var im=el('img');im.src=src(s);im.alt=s.alt||s.title;im.decoding='async';if(i>0)im.loading='lazy';im.draggable=false;im.style.objectPosition=s.pos;sl.appendChild(im);
+    var im=el('img');im.src=src(s);im.alt=s.alt||s.title;im.decoding='async';if(i>0||compact)im.loading='lazy';im.draggable=false;im.style.objectPosition=s.pos;sl.appendChild(im);
     var cap=el('figcaption','hero-cap');cap.appendChild(el('b',null,s.title));if(s.sub&&!compact)cap.appendChild(el('small',null,s.sub));sl.appendChild(cap);
     sl.addEventListener('click',function(){CUR[pg]=cur;openView(pg,i)});
     tr.appendChild(sl);

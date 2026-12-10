@@ -11,7 +11,10 @@ window.blobUrl=function(id){return 'https://drive.google.com/thumbnail?id='+enco
 
 window.fetchPhotoB64=function(id){return api('?action=img&id='+encodeURIComponent(id)).then(function(r){if(!r||!r.ok)throw new Error('img');return {mime:r.mime,b64:r.b64}})};
 var KEY='';try{KEY=localStorage.getItem('bkk-key')||''}catch(e){}
-var data={},ver='',inflight=0,lastWrite=0,ls={},ds={},started=false,timer=null;
+var data={},ver='',inflight=0,lastWrite=0,ls={},ds={},started=false,timer=null,CK='bkk-cache',hasCache=false,svT=null;
+/* bộ nhớ đệm: mở app là có dữ liệu ngay, bản mới từ máy chủ về sau thì cập nhật đè lên */
+try{var cc=JSON.parse(localStorage.getItem(CK)||'null');if(cc&&cc.data&&KEY){data=cc.data;ver=String(cc.ver||'');hasCache=true}}catch(e){}
+function saveCache(){clearTimeout(svT);svT=setTimeout(function(){try{localStorage.setItem(CK,JSON.stringify({ver:ver,data:data}))}catch(e){}},600)}
 function jsonp(qs){
   return new Promise(function(res,rej){
     var name='bkkcb'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
@@ -97,7 +100,7 @@ function fire(c){
 }
 function apply(next){
   var cols={};Object.keys(data).forEach(function(c){cols[c]=1});Object.keys(next).forEach(function(c){cols[c]=1});
-  var old=data;data=next;
+  var old=data;data=next;saveCache();
   Object.keys(cols).forEach(function(c){if(JSON.stringify(old[c]||{})!==JSON.stringify(next[c]||{}))fire(c)});
 }
 function poll(first){
@@ -115,8 +118,8 @@ function start(){
   document.addEventListener('visibilitychange',function(){if(!document.hidden)poll(false).catch(function(){})});
   window.addEventListener('online',function(){poll(false).catch(function(){})});
 }
-function localSet(c,i,o){data[c]=data[c]||{};data[c][i]=o;fire(c)}
-function localDel(c,i){if(data[c]&&data[c][i]!==undefined){delete data[c][i];fire(c)}}
+function localSet(c,i,o){data[c]=data[c]||{};data[c][i]=o;saveCache();fire(c)}
+function localDel(c,i){if(data[c]&&data[c][i]!==undefined){delete data[c][i];saveCache();fire(c)}}
 var db={
   collection:function(c){return {
     doc:function(i){return {
@@ -141,7 +144,19 @@ var ready=null;
 window.claude={use:function(k){
   if(k==='assets')return Promise.resolve(assets);
   if(k!=='db')return Promise.resolve(null);
-  if(!ready)ready=unlock().then(function(){return askWho()}).then(function(){return poll(true)}).then(function(){start();return db},function(e){window.BACKEND_ERR=String(e&&e.message||e);return null});
+  if(!ready){
+    /* đã có bản lưu trên máy: hiện ngay, đồng bộ nền; chưa có: hỏi mật khẩu nếu cần rồi tải */
+    var load0=function(){
+      return api('?action=list&v='+encodeURIComponent(ver)+'&_='+Date.now()).then(function(r){
+        if(r&&r.err==='auth')return unlock().then(load0);
+        if(!r||!r.ok)throw new Error((r&&r.err)||'bad');
+        if(r.same)return;
+        ver=r.ver||'';apply(r.data||{});
+      });
+    };
+    if(hasCache)ready=askWho().then(function(){start();load0().catch(function(e){window.BACKEND_ERR=String(e&&e.message||e)});return db});
+    else ready=load0().then(function(){return askWho()}).then(function(){start();return db},function(e){window.BACKEND_ERR=String(e&&e.message||e);return null});
+  }
   return ready;
 }};
 })();

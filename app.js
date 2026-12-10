@@ -869,18 +869,18 @@ function wire(it,i,n,w,r,gr){
     if(ev.pointerId!==pid)return;
     var mx=ev.clientX-sx,my=ev.clientY-sy;
     if(!sw){
-      if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.5&&(mx>0||open)){
+      if(Math.abs(mx)>10&&Math.abs(mx)>Math.abs(my)*1.5&&(mx<0||open)){
         sw=true;try{r.setPointerCapture(pid)}catch(e){}
         r.classList.add('swa');if(openClose&&openClose!==close)openClose();
       }else return;
     }
-    dx=Math.max(0,Math.min(88,(open?88:0)+mx));r.style.transform='translateX('+dx+'px)';
+    dx=Math.min(0,Math.max(-88,(open?-88:0)+mx));r.style.transform='translateX('+dx+'px)';
   });
   function endSw(){
     if(pid===null)return;pid=null;
     if(!sw)return;sw=false;lastSw=Date.now();
     r.classList.remove('swa');
-    open=dx>44;r.style.transform=open?'translateX(88px)':'';
+    open=dx<-44;r.style.transform=open?'translateX(-88px)':'';
     openClose=open?close:(openClose===close?null:openClose);
   }
   r.addEventListener('pointerup',endSw);r.addEventListener('pointercancel',endSw);

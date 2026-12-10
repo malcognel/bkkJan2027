@@ -2510,60 +2510,39 @@ window.BKKMedia={open:open,register:register,archive:archive,dropFrom:dropFrom};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',connect);else connect();
 })();
 ;
-/* map.js — bản đồ chuyến đi ở Trang chủ: ghim 3 điểm lưu trú, kéo/zoom được, mở từng nơi bằng Google Maps.
-   Dùng Leaflet (file nằm trong vendor/, nạp khi cuộn tới bản đồ) + nền bản đồ OpenStreetMap/CARTO (miễn phí, không cần khoá). */
+/* map.js — bản đồ chuyến đi ở Trang chủ: nhúng Google My Maps (bản đồ riêng "BKK Trip 01/27") ghim 3 điểm lưu trú.
+   Kéo/zoom như Google Maps; mỗi chỗ ở có nút mở thẳng bằng Google Maps. Không cần API key. */
 (function(){
 var root=document.getElementById('trip-map');if(!root)return;
+var MID='1OGT8T9jyuL9RBjX2B5k53EPxJZ92rks';
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 var STAYS=[
-  {n:'Renova Residence',a:'1049/48 (tầng 11), Soi Nai Loet, Lumphini, Pathum Wan, Bangkok 10330',lat:13.7455951,lng:100.5494682,d:'12 – 14/01 · 2 đêm',c:'b'},
-  {n:'STAY Standard HOTEL (Koh Larn)',a:'Koh Larn, Bang Lamung, Chon Buri',lat:12.9236045,lng:100.7883561,d:'14 – 15/01 · 1 đêm',c:'k'},
-  {n:'Marvin Suites',a:'1 Soi Sathon 11, Yan Nawa, Sathon, Bangkok 10120',lat:13.7185607,lng:100.5267135,d:'15 – 18/01 · 3 đêm',c:'b'}
+  {n:'Renova Residence',d:'12 – 14/01 · 2 đêm',lat:13.7455951,lng:100.5494682,c:'b'},
+  {n:'STAY Standard HOTEL (Koh Larn)',d:'14 – 15/01 · 1 đêm',lat:12.9236045,lng:100.7883561,c:'k'},
+  {n:'Marvin Suites',d:'15 – 18/01 · 3 đêm',lat:13.7185607,lng:100.5267135,c:'b'}
 ];
 function gmaps(p){return 'https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng}
-var map=null,markers=[],tiles=null,L=null;
-function tileUrl(){return 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'}
-function popup(s,i){
-  var d=el('div','tm-pop');d.appendChild(el('b',null,(i+1)+'. '+s.n));d.appendChild(el('span','tm-d',s.d));d.appendChild(el('span','tm-a',s.a));
-  var a=el('a','tm-go','Mở bằng Google Maps');a.href=gmaps(s);a.target='_blank';a.rel='noopener noreferrer';d.appendChild(a);return d;
-}
-function build(){
-  L=window.L;
-  map=L.map(root.querySelector('.tm-map'),{zoomControl:true,scrollWheelZoom:false,attributionControl:true}).setView([13.5,100.6],9);
-  tiles=L.tileLayer(tileUrl(),{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
-  var pts=[];
-  STAYS.forEach(function(s,i){
-    var ic=L.divIcon({className:'tm-ic',html:'<span class="tm-pin tm-'+s.c+'">'+(i+1)+'</span>',iconSize:[34,34],iconAnchor:[17,17],popupAnchor:[0,-18]});
-    var m=L.marker([s.lat,s.lng],{icon:ic,title:s.n,keyboard:true}).addTo(map).bindPopup(popup(s,i),{maxWidth:260});
-    markers.push(m);pts.push([s.lat,s.lng]);
-  });
-  map.fitBounds(pts,{padding:[34,34]});
-  map.getContainer().addEventListener('wheel',function(e){if(e.ctrlKey||e.metaKey)map.scrollWheelZoom.enable();else map.scrollWheelZoom.disable()},{passive:true});
-}
-function load(){
-  if(window.L)return Promise.resolve();
-  return new Promise(function(res,rej){
-    var l=document.createElement('link');l.rel='stylesheet';l.href='vendor/leaflet.css';document.head.appendChild(l);
-    var s=document.createElement('script');s.src='vendor/leaflet.js';s.onload=res;s.onerror=function(){rej(new Error('leaflet'))};document.head.appendChild(s);
-  });
-}
-/* khung + danh sách chỗ ở (hiện ngay, bản đồ nạp sau khi cuộn tới) */
-var h=el('div','tm-h');h.appendChild(el('b',null,'Bản đồ chuyến đi'));h.appendChild(el('span',null,'Chạm ghim để xem · giữ Ctrl + cuộn để zoom'));root.appendChild(h);
-var box=el('div','tm-map');box.setAttribute('role','region');box.setAttribute('aria-label','Bản đồ các điểm lưu trú');box.appendChild(el('div','tm-load','Đang tải bản đồ…'));root.appendChild(box);
+var h=el('div','tm-h');h.appendChild(el('b',null,'Bản đồ chuyến đi'));
+var open=el('a','tm-open','Mở bằng Google Maps');open.href='https://www.google.com/maps/d/viewer?mid='+MID;open.target='_blank';open.rel='noopener noreferrer';h.appendChild(open);root.appendChild(h);
+var box=el('div','tm-map');box.setAttribute('role','region');box.setAttribute('aria-label','Bản đồ các điểm lưu trú');
+box.appendChild(el('div','tm-load','Đang tải bản đồ…'));root.appendChild(box);
 var list=el('div','tm-list');
 STAYS.forEach(function(s,i){
-  var b=el('button','tm-it');b.type='button';
-  b.appendChild(el('span','tm-pin tm-'+s.c,String(i+1)));
-  var t=el('span','tm-t');t.appendChild(el('b',null,s.n));t.appendChild(el('small',null,s.d));b.appendChild(t);
-  b.addEventListener('click',function(){if(!map||!markers[i])return;map.flyTo([s.lat,s.lng],15,{duration:.8});markers[i].openPopup();root.scrollIntoView({block:'nearest',behavior:'smooth'})});
-  list.appendChild(b);
+  var a=el('a','tm-it');a.href=gmaps(s);a.target='_blank';a.rel='noopener noreferrer';
+  a.appendChild(el('span','tm-pin tm-'+s.c,String(i+1)));
+  var t=el('span','tm-t');t.appendChild(el('b',null,s.n));t.appendChild(el('small',null,s.d+' · mở Google Maps'));a.appendChild(t);
+  list.appendChild(a);
 });
 root.appendChild(list);
 var started=false;
 function start(){
   if(started)return;started=true;
-  load().then(function(){box.textContent='';build();setTimeout(function(){map.invalidateSize()},200)}).catch(function(){box.textContent='';box.appendChild(el('div','tm-load','Chưa tải được bản đồ. Kiểm tra mạng rồi tải lại trang.'));started=false});
+  var f=document.createElement('iframe');
+  f.src='https://www.google.com/maps/d/embed?mid='+MID+'&ehbc=2E312F';
+  f.title='Bản đồ chuyến đi BKK Trip 01/27';f.loading='lazy';f.referrerPolicy='no-referrer-when-downgrade';f.allowFullscreen=true;
+  f.addEventListener('load',function(){var l=box.querySelector('.tm-load');if(l)l.remove()});
+  box.appendChild(f);
 }
 if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting})){io.disconnect();start()}},{rootMargin:'200px'});io.observe(root)}else start();
-window.BKKMap={stays:STAYS,gmaps:gmaps};
+window.BKKMap={stays:STAYS,gmaps:gmaps,mid:MID};
 })();

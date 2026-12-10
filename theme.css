@@ -1,84 +1,100 @@
-/* theme.css — reskin only (design-system.md v0.2). Loaded LAST. No structure/JS changes.
+/* theme.css — reskin only (design-system.md v0.4: warm cream + sunny yellow). Loaded LAST. No structure/JS changes.
    Remove the <link> to this file in index.html to get the original look back. */
 
 :root{
   color-scheme:light dark;
-  /* neutrals (light) */
-  --bg:#F6F4F8;--card:#FFFFFF;--ink:#14101A;--mut:#6B6577;--line:#E4E0EA;
-  /* region colors, tuned to the new palette */
-  --bkk:#6A2BB8;--bkk-t:#EFE7FA;
-  --kl:#0B7F6E;--kl-t:#DDF3EE;
-  --mv:#C4104F;--mv-t:#FBE3EB;   /* "di chuyển" + errors = brand accent */
-  --s1:#D9A441;--s2:#C9783C;--s3:#6A2BB8;--s4:#46557A;
-  --del:#C41E3A;
-  /* new tokens */
-  --nav-bg:var(--ink);--nav-fg:var(--bg);
-  --grad-brand:linear-gradient(135deg,#4B0A8C 0%,#E0115F 60%,#FF7A30 100%);
-  --grad-cta:linear-gradient(90deg,#5B0F9E,#E0115F);
+  /* neutrals (warm cream) */
+  --bg:#F3F0ED;--card:#FFFFFF;--ink:#1F1D1B;--mut:#5F5953;--line:#E6E0DA;
+  /* region colors: Bangkok = lavender, Koh Larn = olive green, di chuyển/lỗi = coral */
+  --bkk:#5B45B0;--bkk-t:#E4DDFB;
+  --kl:#4F6A0C;--kl-t:#E3ECC4;
+  --mv:#A82F18;--mv-t:#F6D5CE;
+  --s1:#FDB92B;--s2:#C9783C;--s3:#744437;--s4:#7B7461;
+  --del:#B42318;
+  /* brand: sunny yellow */
+  --sun:#FDB92B;--on-sun:#1F1D1B;
+  --nav-bg:var(--sun);--nav-fg:var(--on-sun);
+  --grad-brand:linear-gradient(135deg,#FFD66B 0%,#FDB92B 60%,#F7A21B 100%);
+  --grad-cta:linear-gradient(180deg,#FFC94D,#FDB92B);
   --r-md:16px;--r-lg:24px;--r-xl:32px;
-  --shadow-sm:0 1px 2px rgba(20,16,26,.08),0 4px 12px rgba(20,16,26,.06);
-  --shadow-md:0 8px 24px rgba(20,16,26,.12);
+  --shadow-sm:0 1px 2px rgba(31,29,27,.06),0 4px 12px rgba(31,29,27,.05);
+  --shadow-md:0 8px 24px rgba(31,29,27,.12);
 }
 /* Dark = system dark (unless user forced light) OR user forced dark.
-   Toggle button (theme-toggle.js) sets html[data-theme]. */
+   Toggle lives in the user menu (user-menu.js) and sets html[data-theme]. */
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --bg:#000000;--card:#121214;--ink:#FFFFFF;--mut:#9A9AA4;--line:#2A2A30;
-    --bkk:#C3A1FF;--bkk-t:#241A3A;
-    --kl:#4FD1B8;--kl-t:#0F2A25;
-    --mv:#FF6B8E;--mv-t:#3A0F1E;
-    --s1:#E3B95C;--s2:#E08A62;--s3:#C3A1FF;--s4:#8EA0D0;
-    --del:#FF6B7A;
+    --bg:#1A1816;--card:#262320;--ink:#F5F1EC;--mut:#A8A198;--line:#3A3631;
+    --bkk:#C9B8FF;--bkk-t:#2F2850;
+    --kl:#B7D158;--kl-t:#2B3312;
+    --mv:#FF9A86;--mv-t:#3D2019;
+    --s1:#FDB92B;--s2:#E08A62;--s3:#C9B8FF;--s4:#A8A198;
+    --del:#FF8A7A;
     --shadow-sm:none;--shadow-md:none;
   }
-  /* light-on-lavender fails AA; use black on the lighter dark-mode accents */
-  :root:not([data-theme="light"]) .seg,:root:not([data-theme="light"]) .tdb,:root:not([data-theme="light"]) .tdk,:root:not([data-theme="light"]) .fab,:root:not([data-theme="light"]) .exsw,:root:not([data-theme="light"]) .dvf .btn,:root:not([data-theme="light"]) .dvf .btn2.ask,:root:not([data-theme="light"]) .shh-r .btn,:root:not([data-theme="light"]) .qb,:root:not([data-theme="light"]) .qbd{color:#000}
-  :root:not([data-theme="light"]) .tdb{background:#FF4D7E}
+  :root:not([data-theme="light"]) .seg,:root:not([data-theme="light"]) .exsw{color:#000}
 }
 :root[data-theme="dark"]{color-scheme:dark}
 :root[data-theme="light"]{color-scheme:light}
 :root[data-theme="dark"]{
-    --bg:#000000;--card:#121214;--ink:#FFFFFF;--mut:#9A9AA4;--line:#2A2A30;
-    --bkk:#C3A1FF;--bkk-t:#241A3A;
-    --kl:#4FD1B8;--kl-t:#0F2A25;
-    --mv:#FF6B8E;--mv-t:#3A0F1E;
-    --s1:#E3B95C;--s2:#E08A62;--s3:#C3A1FF;--s4:#8EA0D0;
-    --del:#FF6B7A;
+    --bg:#1A1816;--card:#262320;--ink:#F5F1EC;--mut:#A8A198;--line:#3A3631;
+    --bkk:#C9B8FF;--bkk-t:#2F2850;
+    --kl:#B7D158;--kl-t:#2B3312;
+    --mv:#FF9A86;--mv-t:#3D2019;
+    --s1:#FDB92B;--s2:#E08A62;--s3:#C9B8FF;--s4:#A8A198;
+    --del:#FF8A7A;
     --shadow-sm:none;--shadow-md:none;
   }
-  /* light-on-lavender fails AA; use black on the lighter dark-mode accents */
-  :root[data-theme="dark"] .seg,:root[data-theme="dark"] .tdb,:root[data-theme="dark"] .tdk,:root[data-theme="dark"] .fab,:root[data-theme="dark"] .exsw,:root[data-theme="dark"] .dvf .btn,:root[data-theme="dark"] .dvf .btn2.ask,:root[data-theme="dark"] .shh-r .btn,:root[data-theme="dark"] .qb,:root[data-theme="dark"] .qbd{color:#000}
-  :root[data-theme="dark"] .tdb{background:#FF4D7E}
+  :root[data-theme="dark"] .seg,:root[data-theme="dark"] .exsw{color:#000}
 
 body{background:var(--bg);color:var(--ink)}
 
-/* ---------- header: gradient hero ---------- */
-.bar{position:relative;overflow:hidden;background:var(--grad-brand);color:#fff;border-bottom:0;border-radius:0 0 var(--r-xl) var(--r-xl);padding-bottom:16px}
-.bar::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.10),rgba(0,0,0,.36));pointer-events:none}
+/* ---------- header: sunny hero ---------- */
+.bar{position:relative;overflow:hidden;background:var(--grad-brand);color:var(--on-sun);border-bottom:0;border-radius:0 0 var(--r-xl) var(--r-xl);padding-bottom:16px}
 .bar>*{position:relative}
-.bar small{color:#fff;opacity:.92}
-.bar .dt{color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.bar small{color:var(--on-sun);opacity:.8}
+.bar b{color:var(--on-sun)}
 
-/* header controls on gradient */
+/* header: title left, one user chip right (user-menu.js). Old header buttons are hidden
+   but still clicked programmatically from the user menu. */
 .bar b{font-size:16px}
-.bar .bkbtn{color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-height:28px}
-
-/* history.js header buttons (.hsbtn) on gradient */
-.bar .hsbtn{color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-height:32px}
-
-/* tinh gọn header: bỏ chip ngày; Lịch sử thành icon; 3 nút cùng cỡ 36px */
 .bar .dt{display:none}
-.bar span:has(> .hsbtn){display:inline-flex;align-items:center;gap:8px;margin-left:auto}
-.bar .hsbtn{margin-left:0;height:36px;min-height:36px;padding:0 14px;font-size:13px;font-weight:600;display:inline-flex;align-items:center}
-.bar .hsbtn:nth-child(2){width:36px;padding:0;font-size:0;background-repeat:no-repeat;background-position:center;background-size:18px;
-  background-image:url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 12a9 9 0 1 0 3-6.7L3 8'/%3E%3Cpath d='M3 3v5h5'/%3E%3Cpath d='M12 7v5l3 2'/%3E%3C/svg%3E")}
-/* hit area 44px: visual 36px + 4px each side */
-.bar .hsbtn,.bar .thbtn{position:relative}
-.bar .hsbtn::after,.bar .thbtn::after{content:"";position:absolute;inset:-5px}
+.bar span:has(> .hsbtn),.bar .bkbtn{display:none!important}
+.umbtn{flex:none;position:relative;display:inline-flex;align-items:center;gap:8px;height:40px;max-width:60%;padding:0 12px 0 4px;color:var(--on-sun);background:rgba(255,255,255,.62);border:1px solid rgba(31,29,27,.10);border-radius:999px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.umbtn::after{content:"";position:absolute;inset:-3px}
+.umbtn:focus-visible{outline:2px solid var(--on-sun);outline-offset:2px}
+.umname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.umav{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:var(--grad-brand) center/cover no-repeat;color:var(--on-sun);font-weight:700;font-size:14px;border:1.5px solid #fff;overflow:hidden}
+.umav.big{width:72px;height:72px;font-size:28px;border-width:2px;border-color:var(--line)}
 
-/* theme toggle button (theme-toggle.js) */
-.bar .thbtn{flex:none;width:36px;height:36px;display:grid;place-items:center;padding:0;color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:999px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer}
-.bar .thbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* user menu (bottom sheet) */
+.um-ov{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,.5);display:flex;align-items:flex-end;justify-content:center}
+.um-ov[hidden]{display:none}
+.um-box{background:var(--card);color:var(--ink);width:100%;max-width:420px;max-height:90vh;overflow:auto;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:12px 16px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line);box-shadow:var(--shadow-md)}
+@media (min-width:600px){.um-ov{align-items:center}.um-box{border-radius:var(--r-xl)}}
+.um-grab{width:36px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 12px}
+.um-head{display:flex;flex-direction:column;align-items:center;gap:8px;padding:4px 0 12px}
+.um-name{font-size:18px;font-weight:700;line-height:24px}
+.um-acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.um-act{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.um-act:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.um-list{border-top:1px solid var(--line);margin-top:4px}
+.um-row{all:unset;box-sizing:border-box;width:100%;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 4px;border-bottom:1px solid var(--line);font-size:15px;font-weight:500;cursor:pointer;color:var(--ink)}
+.um-row:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
+.um-row small{color:var(--mut);font-weight:400;font-size:13px}
+.um-sw{flex:none;width:44px;height:26px;border-radius:999px;background:var(--line);position:relative;transition:background .22s cubic-bezier(.2,0,0,1)}
+.um-sw::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .22s cubic-bezier(.2,0,0,1)}
+.um-row[aria-checked="true"] .um-sw{background:var(--sun)}
+.um-row[aria-checked="true"] .um-sw::after{transform:translateX(18px)}
+.um-close{margin-top:12px;width:100%;min-height:48px;border-radius:999px;border:0;background:var(--nav-bg);color:var(--nav-fg);font:inherit;font-weight:700;cursor:pointer}
+.um-msg{min-height:1em;font-size:12.5px;color:var(--mv);text-align:center}
+@media (prefers-reduced-motion:reduce){.um-sw,.um-sw::after{transition:none}}
+
+/* history overlay (history.js uses hard-coded cream colors) */
+.hsov .hsbox{background:var(--card);color:var(--ink)}
+.hsov .hsrow{border-bottom-color:var(--line)}
+.hsov .hsrow small{color:var(--mut)}
+.hsov .hsrow button,.hsov .hsbox>button{background:var(--bg);color:var(--ink);border-color:var(--line)}
 
 /* ---------- tab bar: floating pill (4 tabs unchanged) ---------- */
 .tabs{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:360px;margin:0 auto;padding:6px;gap:2px;
@@ -88,7 +104,7 @@ body{background:var(--bg);color:var(--ink)}
 .tab:active{transform:scale(.97)}
 .tab.on{background:var(--nav-bg);color:var(--nav-fg)}
 .tab.on::before{display:none}
-.tab:focus-visible{outline:2px solid var(--bkk);outline-offset:2px}
+.tab:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .view{padding-bottom:120px}
 
 /* ---------- surfaces: bigger radius ---------- */
@@ -104,15 +120,19 @@ body{background:var(--bg);color:var(--ink)}
 /* ---------- controls ---------- */
 .btn{border-radius:999px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .btn2{border-radius:999px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
-.tdb{background:var(--grad-cta);border-radius:999px}
+.tdb{border-radius:999px}
+/* primary actions = sunny yellow with ink text (both modes) */
+.tdb,.fab,.dvf .btn,.shh-r .btn,.qb,.qbd{background:var(--grad-cta);color:var(--on-sun)}
+.pill.on{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
+.pill.on b{color:var(--on-sun)}
 
 .tdi,.sp input,.sp select,.pmc input[type=text],.pmc input[type=url],.pmc textarea,.pmc select{border-radius:var(--r-md);min-height:44px}
 .pmc textarea{min-height:60px}
 .sp-form{border-radius:var(--r-lg)}
-.tdr.dn .tdk{background:var(--bkk);border-color:var(--bkk)}
+.tdr.dn .tdk{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
 
 /* ---------- focus ---------- */
-:focus-visible{outline-color:var(--bkk)}
+:focus-visible{outline-color:var(--ink)}
 
 /* ---------- accessibility fixes ---------- */
 /* text on region tints must keep 4.5:1; .loc / .chip use --mut on tinted cells */

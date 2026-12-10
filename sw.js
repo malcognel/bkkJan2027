@@ -26,6 +26,7 @@ self.addEventListener('message',function(e){
 self.addEventListener('fetch',function(e){
   var r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==self.location.origin)return;
+  if(u.search.indexOf('chk=')>=0)return;
   if(r.mode==='navigate'){
     /* trang chính: mở ngay bản đã lưu; kiểm tra bản mới ở nền (bỏ qua cache HTTP), khác thì cập nhật và báo trang tự tải lại */
     e.respondWith(caches.open(C).then(function(c){

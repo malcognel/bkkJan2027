@@ -1761,10 +1761,8 @@ function init(){
   row('Media','Kho ảnh đã tải lên',function(){close();if(window.BKKMedia)window.BKKMedia.open()});
   if(histBtn)row('Lịch sử thay đổi','',function(){close();histBtn.click()});
   if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});
-  row('Tải lại trang','Mở lại ngay, tự cập nhật nền',function(){
-    /* mở lại ngay từ bộ nhớ máy (không chờ mạng); bản mới tải ở nền, có thì hiện nút "Cập nhật" */
-    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){})})}catch(e){}
-    setTimeout(function(){location.reload()},150);
+  row('Tải bản mới nhất','Xoá bộ nhớ đệm app, giữ nguyên dữ liệu',function(){
+    close();if(window.BKKUX&&BKKUX.hardReload)BKKUX.hardReload();else location.reload();
   });
   row('Tốc độ tải','Đo thời gian mở app',function(){
     close();

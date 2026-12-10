@@ -141,7 +141,29 @@ if('serviceWorker' in navigator&&location.protocol==='https:'){
     if(document.readyState==='complete')setTimeout(function(){sendList(reg)},1200);
   }).catch(function(){});
 }
-window.BKKUX={confirm:confirmBox,toast:toast,del:del,swipe:swipe,notice:notice};
+/* tải bản mới nhất: xoá bộ nhớ đệm của app (KHÔNG đụng dữ liệu, mật khẩu, tài khoản) rồi mở lại */
+function hardReload(){
+  var go=function(){location.replace(location.pathname+'?u='+Date.now())};
+  var p=[];
+  try{if(window.caches)p.push(caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}))}catch(e){}
+  try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistrations)p.push(navigator.serviceWorker.getRegistrations().then(function(rs){return Promise.all(rs.map(function(r){return r.unregister()}))}))}catch(e){}
+  Promise.all(p).then(go,go);setTimeout(go,2500);
+}
+/* tự kiểm tra bản mới sau khi mở: khác bản đang chạy thì tự tải lại một lần */
+if(location.protocol==='https:'&&window.fetch){
+  setTimeout(function(){
+    var cur=(document.querySelector('script[src*="app.js?v="]')||{}).src||'';cur=(cur.match(/app\.js\?v=([0-9a-z]+)/)||[])[1];
+    if(!cur)return;
+    fetch(location.pathname+'?chk='+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():''}).then(function(t){
+      var m=t&&t.match(/app\.js\?v=([0-9a-z]+)/);if(!m||m[1]===cur)return;
+      var last=+sessionStorage.getItem('bkk-hr')||0;if(Date.now()-last<60000)return;
+      var ae=document.activeElement;if(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)){notice('Có bản mới của app.','Cập nhật',hardReload);return}
+      try{sessionStorage.setItem('bkk-hr',String(Date.now()))}catch(e){}
+      hardReload();
+    }).catch(function(){});
+  },2500);
+}
+window.BKKUX={confirm:confirmBox,toast:toast,del:del,swipe:swipe,notice:notice,hardReload:hardReload};
 })();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).

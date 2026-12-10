@@ -65,6 +65,8 @@ var hm=el('div','sphm');hm.hidden=true;
 hero.appendChild(hm);
 function togHero(){hm.hidden=!hm.hidden;hero.setAttribute('aria-expanded',hm.hidden?'false':'true')}
 hero.addEventListener('click',togHero);
+document.addEventListener('click',function(ev){if(!hm.hidden&&!hero.contains(ev.target)){hm.hidden=true;hero.setAttribute('aria-expanded','false')}});
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!hm.hidden){hm.hidden=true;hero.setAttribute('aria-expanded','false');hero.focus()}});
 hero.addEventListener('keydown',function(ev){if(ev.target===hero&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();togHero()}});
 p2.className='spp';p3.className='spp';box.appendChild(segc);box.appendChild(p1);box.appendChild(p2);box.appendChild(p3);
 

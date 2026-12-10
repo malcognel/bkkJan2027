@@ -1,22 +1,31 @@
 # Bàn giao phiên 10/12/2026 — BKK Trip 12–18/01/2027
 
-## Đã xong
-- Artifact trên Claude (slug 01005a43-1426-4409-8dd2-1a2ce58e02b6, công khai) có đủ: lịch, từng ngày, Chi tiêu (Khoản chi, Thống kê, Tổng kết), Cần chốt, nút Sao lưu.
-- Bản độc lập trong repo này (malcognel/bkkJan2027, nhánh main): cùng giao diện, lưu dữ liệu và ảnh qua Google Drive bằng Apps Script (`apps-script/Code.gs`, `backend.js`, `config.js`).
-- Kiểm tra bằng trình duyệt giả lập: nhập file sao lưu, xuất file sao lưu kèm ảnh, không lỗi JS. Chưa thử với Google thật.
+## Hiện trạng
+- Chỉ dùng web app độc lập: repo malcognel/bkkJan2027 (nhánh main), GitHub Pages https://malcognel.github.io/bkkJan2027/. Không cập nhật artifact nữa. Mỗi lần sửa xong phải push.
+- Dữ liệu và ảnh lưu ở Google Drive qua Apps Script (`apps-script/Code.gs`, dự án "BKK TRIP JAN 2027", Web app, Execute as Me). Địa chỉ nằm trong `config.js`.
+- Giao diện: Lịch, Ngày, Chi tiêu (Khoản chi, Thống kê, Tổng kết), Cần chốt, Sao lưu, Lịch sử.
 
-## Dữ liệu
-- `data/seed-no-photos.json`: 6 khoản chi, 2 mục lịch, 4 mục cần chốt, không kèm ảnh. Khoản Sathorn ghi 8,183,484 (theo hoá đơn). Trên artifact khoản này vẫn là 8,813,484, người dùng tự sửa.
-- Ảnh (9 ảnh hoá đơn) chỉ nằm trong artifact. Cách lấy: bấm Sao lưu trong artifact, rồi Khôi phục trong web mới.
-- Mặc định chia cho mọi người trừ Jen (chỉ khoản mới). Tỉ giá THB mặc định 780.
+## Làm trong phiên này
+- Sửa ô ngày trong bảng sửa khoản chi (bấm mở lịch chọn).
+- Dán ảnh từ clipboard vào khoản chi, thanh nhập nhanh, mục lịch.
+- Tải ảnh nhanh hơn: ảnh tối đa 1280px, JPEG 0.75, chia đoạn lớn và gửi song song.
+- Thử giao diện mới (redesign) rồi hoàn lại theo yêu cầu. Mã còn trong nhánh `redesign`.
+- Khoá mật khẩu: Apps Script phiên bản 8 có `KEY_HASH` (chỉ đặt trong trình soạn Apps Script, repo giữ `''`). Web hiện ô mật khẩu, máy nhớ khoá trong localStorage `bkk-key`. Mật khẩu là SHA-256 của `bkk27|<mật khẩu>`, nằm ngoài repo.
+- Chọn "Bạn là ai?" (6 tên) sau khi mở khoá, lưu `bkk-who`. Nhật ký `log` ghi thêm/sửa/xoá (giữ 500 thao tác gần nhất), nút "Lịch sử" xem và hoàn tác (`history.js`).
+- Đổi tên thành "BKK TRIP 01/27". Thêm `?v=` vào các script để tránh cache cũ; tăng số này mỗi lần sửa JS.
+
+## Chưa kiểm tra bằng trình duyệt thật
+- Nhập mật khẩu và chọn tên trên giao diện, nút Lịch sử và Hoàn tác.
+- Dán ảnh, tốc độ tải ảnh mới, ô ngày.
+- Đồng bộ giữa hai thiết bị.
 
 ## Việc cần làm tiếp
-1. Bật GitHub Pages (Settings, Pages, main, root).
-2. Triển khai `Code.gs` thành Web app (Execute as Me, Anyone), dán địa chỉ vào `config.js`, commit.
-3. Sao lưu từ artifact (có ảnh), khôi phục vào web mới, kiểm tra từ điện thoại thứ hai.
-4. Sửa khoản Sathorn trong artifact nếu còn dùng song song.
+1. Người dùng mở web, nhập mật khẩu, chọn tên, thử thêm/sửa/xoá một khoản rồi xem Lịch sử và Hoàn tác.
+2. Người dùng tự dán ảnh hoá đơn; nhập các khoản còn thiếu (khoản Sathorn đúng là 8,183,484).
+3. Gửi mật khẩu cho 5 người còn lại.
 
 ## Lưu ý
-- Ai có link web đều xem và sửa được dữ liệu, ảnh Drive ai có link ảnh đều xem được.
-- Người dùng nói "soundflare": đã hiểu là Google Drive, chưa xác nhận.
-- Repo trong phiên là /home/claude/bkkjan2027, file nguồn làm việc nằm ở /home/claude (artifact dùng bản này).
+- Mật khẩu 6 số yếu, chỉ là lớp chặn người lạ. Ai có link trực tiếp của ảnh Drive vẫn xem được ảnh.
+- Nhật ký chỉ ghi từ khi bản này chạy. Sửa cùng lúc cùng một khoản: người lưu sau thắng.
+- `git push`: `git -c push.negotiate=true push`, danh tính commit malcognel. Máy chủ shell không vào được script.google.com. Triển khai Apps Script làm trong Chrome của người dùng (Monaco `setValue`, Deploy > Manage deployments > New version).
+- Repo làm việc: /home/claude/bkkjan2027.

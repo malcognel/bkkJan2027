@@ -2533,7 +2533,7 @@ STAYS.forEach(function(s,i){
   var b=el('button','tm-it');b.type='button';
   b.appendChild(el('span','tm-pin tm-'+s.c,String(i+1)));
   var t=el('span','tm-t');t.appendChild(el('b',null,s.n));t.appendChild(el('small',null,s.d));b.appendChild(t);
-  b.addEventListener('click',function(){if(frame)frame.src=embed(s.lat+','+s.lng,15);box.scrollIntoView({block:'nearest',behavior:'smooth'})});
+  b.addEventListener('click',function(){if(frame)frame.src=embed(s.lat+','+s.lng,18);box.scrollIntoView({block:'nearest',behavior:'smooth'})});
   var g=el('a','tm-g','Google Maps');g.href=gmaps(s);g.target='_blank';g.rel='noopener noreferrer';g.setAttribute('aria-label','Mở '+s.n+' bằng Google Maps');
   row.appendChild(b);row.appendChild(g);list.appendChild(row);
 });

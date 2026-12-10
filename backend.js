@@ -10,6 +10,7 @@ if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(URL)
 window.blobUrl=function(id){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200'};
 
 window.fetchPhotoB64=function(id){return api('?action=img&id='+encodeURIComponent(id)).then(function(r){if(!r||!r.ok)throw new Error('img');return {mime:r.mime,b64:r.b64}})};
+var KEY='';try{KEY=localStorage.getItem('bkk-key')||''}catch(e){}
 var data={},ver='',inflight=0,lastWrite=0,ls={},ds={},started=false,timer=null;
 function jsonp(qs){
   return new Promise(function(res,rej){
@@ -19,8 +20,28 @@ function jsonp(qs){
     function fin(){done=true;clearTimeout(to);try{delete window[name]}catch(e){window[name]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
     window[name]=function(r){if(done)return;fin();res(r)};
     s.onerror=function(){if(done)return;fin();rej(new Error('network'))};
-    s.src=URL+'?'+qs+'&callback='+name;
+    s.src=URL+'?'+qs+(KEY?'&k='+encodeURIComponent(KEY):'')+'&callback='+name;
     document.head.appendChild(s);
+  });
+}
+
+function sha(pw){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('bkk27|'+pw)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
+function unlock(){
+  return jsonp('action=chk').then(function(r){
+    if(r&&r.ok)return;
+    if(!r||r.err!=='auth')throw new Error((r&&r.err)||'bad');
+    return new Promise(function(res){
+      var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f6f2ea;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
+      o.innerHTML='<form style="background:#fffdf8;border:1px solid #e3dccd;border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center"><div style="font-size:18px;font-weight:700;margin-bottom:6px;color:#2b2a26">Thái Lan 12–18/01/2027</div><div style="font-size:13.5px;color:#7a756a;margin-bottom:14px">Nhập mật khẩu của nhóm để mở</div><input type="password" autocomplete="current-password" placeholder="Mật khẩu" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #e3dccd;border-radius:12px;margin-bottom:10px"><button type="submit" style="width:100%;font-size:15px;font-weight:700;padding:12px;border:0;border-radius:12px;background:#2b2a26;color:#fffdf8;cursor:pointer">Mở khoá</button><div class="e" style="color:#b8643f;font-size:13px;min-height:18px;margin-top:8px"></div></form>';
+      document.body.appendChild(o);
+      var f=o.querySelector('form'),i=o.querySelector('input'),e=o.querySelector('.e');i.focus();
+      f.addEventListener('submit',function(ev){ev.preventDefault();e.textContent='Đang kiểm tra...';
+        sha(i.value.trim()).then(function(h){KEY=h;return jsonp('action=chk')}).then(function(r2){
+          if(r2&&r2.ok){try{localStorage.setItem('bkk-key',KEY)}catch(x){}o.remove();res()}
+          else{KEY='';e.textContent='Sai mật khẩu.';i.select()}
+        }).catch(function(){KEY='';e.textContent='Không kết nối được, thử lại.'});
+      });
+    });
   });
 }
 function api(path){return jsonp(path.replace(/^\?/,''))}
@@ -97,7 +118,7 @@ var ready=null;
 window.claude={use:function(k){
   if(k==='assets')return Promise.resolve(assets);
   if(k!=='db')return Promise.resolve(null);
-  if(!ready)ready=poll(true).then(function(){start();return db},function(e){window.BACKEND_ERR=String(e&&e.message||e);return null});
+  if(!ready)ready=unlock().then(function(){return poll(true)}).then(function(){start();return db},function(e){window.BACKEND_ERR=String(e&&e.message||e);return null});
   return ready;
 }};
 })();

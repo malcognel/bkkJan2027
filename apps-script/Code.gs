@@ -7,6 +7,8 @@
 var FOLDER_NAME = 'BKK Trip Jan 2027 - data';
 var DATA_FILE = 'data.json';
 var MAX_IMG_BYTES = 6 * 1024 * 1024;
+// Mã truy cập (SHA-256 của 'bkk27|' + mật khẩu). Để trống = không khoá. Chỉ điền trong Apps Script, không đưa lên GitHub.
+var KEY_HASH = '';
 
 function folder_() {
   var p = PropertiesService.getScriptProperties();
@@ -91,6 +93,7 @@ function doGet(e) {
 }
 
 function doGet_(q, cb) {
+  if (KEY_HASH && q.action && q.k !== KEY_HASH) return out_({ ok: false, err: 'auth' }, cb);
   if (q.action === 'list') {
     var v = ver_();
     if (q.v && q.v === v) return out_({ ok: true, same: true, ver: v }, cb);
@@ -133,7 +136,8 @@ function doGet_(q, cb) {
 function doPost(e) {
   var p = (e && e.parameter) || {};
   var res;
-  if (p.a === 'up') res = write_({ a: 'up', mime: p.mime, b64: p.b64, name: p.name });
+  if (KEY_HASH && p.k !== KEY_HASH) res = { ok: false, err: 'auth' };
+  else if (p.a === 'up') res = write_({ a: 'up', mime: p.mime, b64: p.b64, name: p.name });
   else {
     try { res = write_(JSON.parse(e.postData.contents)); } catch (x) { res = { ok: false, err: 'bad' }; }
   }

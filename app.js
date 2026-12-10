@@ -1733,18 +1733,10 @@ function init(){
   row('Media','Kho ảnh đã tải lên',function(){close();if(window.BKKMedia)window.BKKMedia.open()});
   if(histBtn)row('Lịch sử thay đổi','',function(){close();histBtn.click()});
   if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});
-  row('Tải lại trang','Lấy bản mới nhất',function(){
-    /* cập nhật mềm: tải bản mới vào bộ nhớ máy rồi mở lại, không xoá bộ nhớ (để lần mở sau vẫn nhanh) */
-    var done=false,go=function(){if(done)return;done=true;location.reload()};
-    setTimeout(go,8000);
-    try{
-      var page=location.href.split('#')[0];
-      if(!(window.caches&&caches.open)){go();return}
-      fetch(page,{cache:'no-store'}).then(function(r){var cp=r.clone();return r.text().then(function(h){return caches.open('bkk-shell-v2').then(function(c){
-        var ls=[],re=/(?:src|href)="([^"]+\?v=[^"]+)"/g,m;while((m=re.exec(h)))ls.push(new URL(m[1],page).href);
-        return c.put(page,cp).then(function(){return Promise.all(ls.map(function(x){return c.match(x).then(function(hit){return hit||c.add(x).catch(function(){})})}))});
-      })})}).then(go,go);
-    }catch(e){go()}
+  row('Tải lại trang','Mở lại ngay, tự cập nhật nền',function(){
+    /* mở lại ngay từ bộ nhớ máy (không chờ mạng); bản mới tải ở nền, có thì hiện nút "Cập nhật" */
+    try{if(navigator.serviceWorker&&navigator.serviceWorker.getRegistration)navigator.serviceWorker.getRegistration().then(function(r){if(r)r.update().catch(function(){})})}catch(e){}
+    setTimeout(function(){location.reload()},150);
   });
   row('Tốc độ tải','Đo thời gian mở app',function(){
     close();

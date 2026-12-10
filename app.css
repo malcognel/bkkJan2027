@@ -60,6 +60,7 @@ body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Be Vietnam Pro',sy
 .chip{font-size:9.5px;line-height:1.2;font-weight:500;padding:2px 4px;border-radius:5px;background:var(--card);border-left:3px solid var(--k,var(--mut));word-break:break-word}
 .chip .ic{vertical-align:-2px;margin-right:1px}
 .chip.air{--k:var(--mv)}.chip.mv{--k:var(--mv)}.chip.sea{--k:var(--kl)}.chip.food{--k:var(--s1)}.chip.stay{--k:var(--bkk)}
+.chip.cafe{--k:#c2762b}.chip.bar{--k:#7b4fd6}.chip.shop{--k:#d6457a}.chip.mv{--k:var(--mv)}
 .chip.free{background:transparent;border:1px dashed var(--mut);color:var(--mut);border-left:1px dashed var(--mut)}
 @media (min-width:600px){
   .cell{padding:8px 8px 7px;min-height:140px}.chip{font-size:11px;padding:3px 6px}.loc{font-size:10px}.n{font-size:17px}
@@ -1185,3 +1186,17 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .cell.on:active{transform:scale(.95)}
 .cell.off{border:0}
 
+
+/* nhãn nổi bật + nút bản đồ trong mục lịch */
+.pha{margin:6px 0 0;font-size:12.5px;font-weight:700;color:var(--bkk)}
+.pha[hidden]{display:none}
+.bdg{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bd{font-size:11.5px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--bkk-t);color:var(--bkk)}
+.bd.hot{background:#ffe3d6;color:#b3380f}
+.bd.photo{background:#ffe0ee;color:#b3236a}
+.bd.cafe{background:#fdeacb;color:#8a4d0b}
+.bd.night{background:#e5defa;color:#4b2fa3}
+.mps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mp{display:inline-flex;align-items:center;gap:5px;min-height:32px;padding:0 11px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)!important;font-size:12px;font-weight:700;text-decoration:none}
+.mp svg{color:var(--bkk)}
+.mp:focus-visible{outline:2px solid var(--bkk)}

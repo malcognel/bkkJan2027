@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="app.css?v=bc45bf7d">
+<link rel="stylesheet" href="app.css?v=0cb55f26">
 <script src="theme-toggle.js?v=20261210g"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BKK TRIP 01/27</title>
@@ -51,8 +51,10 @@
     </div>
   </div>
   <div class="legend">
-    <span><i style="background:var(--bkk)"></i>Bangkok</span>
-    <span><i style="background:var(--kl)"></i>Koh Larn / Pattaya</span>
+    <span><i style="background:#c2762b"></i>Cafe &amp; Sống ảo</span>
+    <span><i style="background:#7b4fd6"></i>Tụ điểm &amp; Bar</span>
+    <span><i style="background:var(--s1)"></i>Ăn uống</span>
+    <span><i style="background:#d6457a"></i>Shopping</span>
     <span><i style="background:var(--mv)"></i>Di chuyển</span>
     <span><i style="border:1px dashed var(--mut)"></i>Chưa có lịch</span>
   </div>
@@ -89,21 +91,13 @@
 <script src="boot.js?v=eb1fe808"></script>
 <script>
 var DAYS={
-12:{dow:'Thứ Ba',cls:'bkk',loc:'HCM→BKK',title:'Bay sang Bangkok',
-  chips:[['air','✈️ Bay HCM→BKK'],['stay','🏨 Check-in'],['food','☕ Cafe · Ăn tối']],
-  items:[['Sáng',1,'✈️ Bay TP.HCM → Bangkok'],['Trưa',2,'🏨 Check-in khách sạn'],['Chiều',3,'☕ Đi cafe, ăn uống'],['Tối',4,'🍽️ Ăn tối']]},
-13:{dow:'Thứ Tư',cls:'bkk',loc:'BANGKOK',title:'Bangkok',free:1,chips:[['free','Chưa có lịch']]},
-14:{dow:'Thứ Năm',cls:'mixa',loc:'BKK→KOH LARN',title:'Pattaya → đảo Koh Larn',
-  chips:[['mv','🚕 Taxi→Pattaya'],['sea','🚤 Ra Koh Larn'],['sea','🏖️ Biển · Ăn tối']],
-  items:[['8:00',1,'🍳 Dậy, ăn sáng','Sau đó check-out'],['Sáng',2,'🚕 Taxi từ Bangkok ra Pattaya','Để ra đảo Koh Larn'],['Trưa',2,'🚤 Đến Koh Larn · 🍜 ăn trưa · 🏨 check-in khách sạn'],['Chiều',3,'🏖️ Đi biển'],['Tối',4,'🍽️ Ăn tối chill chill']]},
-15:{dow:'Thứ Sáu',cls:'mixb',loc:'KOH LARN→BKK',title:'Rời đảo, về Bangkok',
-  chips:[['food','🍳 8:00 Ăn sáng'],['stay','🧳 Check-out'],['sea','🚤 Tàu→BKK']],
-  items:[['8:00',1,'🍳 Dậy, ăn sáng'],['Sau đó',2,'🧳 Check-out, ra bến chờ tàu về lại Bangkok']]},
-16:{dow:'Thứ Bảy',cls:'bkk',loc:'BANGKOK',title:'Bangkok',free:1,chips:[['free','Chưa có lịch']]},
-17:{dow:'Chủ Nhật',cls:'bkk',loc:'BANGKOK',title:'Bangkok',free:1,chips:[['free','Chưa có lịch']]},
-18:{dow:'Thứ Hai',cls:'bkk',loc:'BKK→SGN',title:'Bay về Sài Gòn',
-  chips:[['air','✈️ Bay BKK→SGN']],
-  items:[['Sáng',1,'✈️ Bay từ Bangkok về TP.HCM']]}
+12:{"dow": "Thứ Ba", "cls": "bkk", "loc": "HCM→BKK", "title": "Bay sang Bangkok", "area": "Lumphini – Phloen Chit – Thonglor", "chips": [["mv", "✈️ Bay SGN→BKK"], ["shop", "🛍️ One Bangkok"], ["cafe", "☕ Café Dior"], ["bar", "🌙 The Commons"]], "items": [["Sáng", 1, "✈️ Bay TP.HCM (SGN) → Bangkok (BKK)", "Làm thủ tục nhập cảnh, lấy SIM & đổi tiền mặt.", {"t": "move", "q": [["Sân bay Suvarnabhumi", "Suvarnabhumi Airport"]]}], ["12:30", 2, "🏨 Về khách sạn, ăn trưa nhẹ", "Gửi hành lý / check-in. Ăn trưa nhẹ kiểu local quanh khách sạn.", {"t": "food"}], ["15:00", 3, "🛍️ One Bangkok & Dusit Central Park", "Siêu tổ hợp mới toanh sầm uất nhất Bangkok, đi bộ sang Dusit Central Park ngắm vườn treo trên cao Dusit Arun lúc xế chiều.", {"t": "shop", "h": ["hot"], "q": [["One Bangkok", "One Bangkok Bangkok"], ["Dusit Central Park", "Dusit Central Park Bangkok"]]}], ["17:30", 3, "☕ Café Dior (Dior Gold House)", "Phloen Chit, chụp kiến trúc vàng khối siêu sang (nên đặt bàn trước), hoặc cafe specialty quanh khu Langsuan (cách One Bangkok 1–2 km).", {"t": "cafe", "h": ["photo"], "q": [["Café Dior", "Dior Gold House Phloen Chit Bangkok"]]}], ["19:30", 4, "🍽️ The Commons Thonglor", "Đi thẳng trục Sukhumvit xuống Thonglor: tổ hợp ăn uống, bia thủ công, nhạc chill, tụ điểm tối của giới trẻ sành điệu.", {"t": "bar", "h": ["night"], "q": [["The Commons Thonglor", "The Commons Thonglor Bangkok"]]}]]},
+13:{"dow": "Thứ Tư", "cls": "bkk", "loc": "BANGKOK", "title": "Bangkok", "area": "Charoen Krung – Talat Noi – Banthat Thong", "chips": [["cafe", "☕ Hong Sieng Kong"], ["shop", "🛍️ Song Wat"], ["cafe", "☕ Cafe Talat Noi"], ["food", "🍜 Banthat Thong"]], "items": [["09:30", 1, "☕ Hong Sieng Kong", "Cafe sáng & chụp ảnh ở quán cafe cổ vật sát bờ sông Chao Phraya, Talat Noi, góc chụp cực nghệ.", {"t": "cafe", "h": ["photo"], "q": [["Hong Sieng Kong", "Hong Sieng Kong Talat Noi Bangkok"]]}], ["11:30", 2, "🛍️ Song Wat Road & River City", "Dạo tuyến phố hipster đang hot nhất Bangkok: tiệm gốm, studio thiết kế, mural street art, tiệm bánh, concept store. Ghé River City Bangkok xem triển lãm nghệ thuật đương đại.", {"t": "shop", "h": ["hot", "photo"], "q": [["Song Wat Road", "Song Wat Road Bangkok"], ["River City", "River City Bangkok"]]}], ["14:30", 3, "☕ Cafe hopping Talat Noi – Charoen Krung", "Cụm ngõ nghệ thuật. Gợi ý: Piccolo Vicolo hoặc Mother Roaster.", {"t": "cafe", "h": ["cafe"], "q": [["Piccolo Vicolo", "Piccolo Vicolo Bangkok"], ["Mother Roaster", "Mother Roaster Bangkok"]]}], ["18:00", 4, "🍜 Banthat Thong Road", "Tuk-tuk/Grab 10 phút sang thiên đường ẩm thực đường phố, tụ điểm ăn đêm số 1 của giới trẻ: mì Mama Tom Yum Jeh O Chula, bánh mì nướng bơ sữa Nueng Nom Nua, chè Thái, kem dừa.", {"t": "food", "h": ["hot"], "q": [["Banthat Thong", "Banthat Thong Road Bangkok"]]}]]},
+14:{"dow": "Thứ Năm", "cls": "mixa", "loc": "BKK→KOH LARN", "title": "Bangkok → Koh Larn", "area": "Pattaya – Koh Larn (biển đảo)", "chips": [["mv", "🚤 Ra Koh Larn"], ["cafe", "☕ Matata Bay"], ["cafe", "🏖️ Tien Beach"], ["food", "🍽️ BBQ hải sản"]], "items": [["08:00", 1, "🚕 Xe từ Bangkok đến bến Bali Hai", "Xe riêng / taxi đi bến tàu Bali Hai, Pattaya (~2 tiếng).", {"t": "move", "q": [["Bến Bali Hai", "Bali Hai Pier Pattaya"]]}], ["11:00", 2, "🚤 Speed boat / tàu gỗ sang Koh Larn", "Đi tàu sang đảo Koh Larn.", {"t": "move"}], ["12:30", 2, "🏨 Check-in resort, ăn trưa hải sản", "Check-in resort/homestay trên đảo, ăn trưa hải sản tươi sống.", {"t": "food"}], ["14:30", 3, "🏖️ Matata Bay Cafe & Tien Beach", "Thuê xe máy vi vu quanh đảo. Matata Bay Cafe phong cách Bali sát biển siêu ăn ảnh, tắm biển nước trong vắt ở Tien Beach (có đàn ngỗng trắng trên bãi biển rất viral).", {"t": "cafe", "h": ["photo", "hot"], "q": [["Matata Bay Cafe", "Matata Bay Cafe Koh Larn"], ["Tien Beach", "Tien Beach Koh Larn"]]}], ["17:30", 4, "🌇 Windmill Viewpoint, tối BBQ hải sản", "Ngắm hoàng hôn cực chill tại Windmill Viewpoint. Tối ăn BBQ hải sản nghe nhạc acoustic sát bờ biển.", {"t": "food", "h": ["photo"], "q": [["Windmill Viewpoint", "Windmill Viewpoint Koh Larn"]]}]]},
+15:{"dow": "Thứ Sáu", "cls": "mixb", "loc": "KOH LARN→BKK", "title": "Koh Larn → Bangkok", "area": "Phrom Phong – Thonglor (Sukhumvit phía Đông)", "chips": [["mv", "🚤 Về Bangkok"], ["shop", "🛍️ EmSphere"], ["bar", "🌙 Tichuca Rooftop"]], "items": [["08:00", 1, "☕ Ăn sáng, cafe ngắm biển", "Ăn sáng tại đảo, uống cafe sáng ngắm biển trước khi rời đảo.", {"t": "cafe"}], ["10:30", 2, "🧳 Check-out, về Pattaya rồi về Bangkok", "Đi tàu về lại Pattaya, bắt xe cao tốc quay lại cửa ngõ phía Đông Bangkok.", {"t": "move"}], ["15:00", 3, "🏨 Check-in khách sạn lần 2", "Nghỉ ngơi & lên đồ đi chơi tối.", {"t": "move"}], ["17:30", 3, "🛍️ EmSphere (Phrom Phong)", "Trung tâm thương mại mới nhất trục Sukhumvit: khu ẩm thực GM Gourmet Market, pop-up store thời trang giới trẻ và Tribe Sky Beach Club trên tầng thượng.", {"t": "shop", "h": ["hot"], "q": [["EmSphere", "EmSphere Phrom Phong Bangkok"]]}], ["20:30", 4, "🌙 Tichuca Rooftop Bar", "Cách EmSphere chỉ 1 trạm BTS tại Thonglor. Bar nổi tiếng với cây sứa phát sáng khổng lồ giữa tầng 46, ngắm toàn cảnh Bangkok về đêm.", {"t": "bar", "h": ["night", "photo"], "q": [["Tichuca Rooftop Bar", "Tichuca Rooftop Bar Bangkok"]]}]]},
+16:{"dow": "Thứ Bảy", "cls": "bkk", "loc": "BANGKOK", "title": "Chatuchak – MOCA – Ari", "area": "Chatuchak – MOCA – Ari", "chips": [["shop", "🛍️ Chatuchak"], ["cafe", "☕ MOCA"], ["cafe", "☕ Ari cafe"], ["food", "🍽️ Ăn tối Ari"]], "items": [["09:30", 1, "🛍️ Chợ cuối tuần Chatuchak", "Săn đồ vintage, quần áo local brand & đồ decor thủ công (đi buổi sáng cho mát).", {"t": "shop", "h": ["hot"], "q": [["Chatuchak", "Chatuchak Weekend Market Bangkok"]]}], ["13:00", 2, "☕ MOCA Bangkok", "Bảo tàng nghệ thuật đương đại 5 tầng, kiến trúc trắng tối giản với vô số góc chụp biểu tượng (cách chợ ~10 phút).", {"t": "cafe", "h": ["photo"], "q": [["MOCA Bangkok", "Museum of Contemporary Art MOCA Bangkok"]]}], ["16:00", 3, "☕ Cafe hopping khu Ari", "Về trạm Ari trên cùng tuyến BTS Sukhumvit, khu cafe & boutique kiểu Nhật – Hàn. Gợi ý: Nana Coffee Roasters Ari, Gump's Ari Community Space (nhiều góc chụp Hàn Quốc).", {"t": "cafe", "h": ["cafe", "photo"], "q": [["Nana Coffee Roasters", "Nana Coffee Roasters Ari Bangkok"], ["Gump's Ari", "Gump's Ari Community Space Bangkok"]]}], ["19:30", 4, "🍽️ Ăn tối khu Ari", "Nhà hàng món Thái hiện đại, quán izakaya hoặc hidden bar siêu chill.", {"t": "food", "h": ["night"], "q": [["Khu Ari", "Ari Bangkok"]]}]]},
+17:{"dow": "Chủ Nhật", "cls": "bkk", "loc": "BANGKOK", "title": "Siam – Ratchaprasong", "area": "Siam – Ratchaprasong (đi bộ Skywalk)", "chips": [["cafe", "☕ Cafe Siam"], ["shop", "🛍️ Siam Square"], ["shop", "🛍️ CentralWorld"], ["food", "🍽️ Tối chia tay"]], "items": [["10:00", 1, "☕ Cafe sống ảo & BACC", "Cafe buổi sáng cụm Siam – Ratchathewi (gợi ý: Factory Coffee ở Phaya Thai hoặc B-Story Cafe), dạo Bangkok Art and Culture Centre xem triển lãm & mua đồ thiết kế lưu niệm.", {"t": "cafe", "h": ["cafe", "photo"], "q": [["Factory Coffee", "Factory Coffee Phaya Thai Bangkok"], ["B-Story Cafe", "B-Story Cafe Bangkok"], ["BACC", "Bangkok Art and Culture Centre"]]}], ["12:30", 2, "🛍️ Siam Square, Siam Discovery, Siam Center", "Đi bộ cụm Siam Square: photobooth Hàn Quốc, ban nhạc trẻ biểu diễn đường phố, săn local brand Thái.", {"t": "shop", "h": ["hot", "photo"], "q": [["Siam Square", "Siam Square Bangkok"], ["Siam Discovery", "Siam Discovery Bangkok"]]}], ["16:00", 3, "🛍️ CentralWorld & Big C Rajdamri", "Đi bộ Skywalk sang CentralWorld và siêu thị Big C Rajdamri sát vách: mua quà và đồ ăn vặt mang về.", {"t": "shop", "q": [["CentralWorld", "CentralWorld Bangkok"], ["Big C Rajdamri", "Big C Supercenter Rajdamri Bangkok"]]}], ["19:30", 4, "🍽️ Massage 90 phút, bữa tối chia tay", "Thai massage / foot massage 90 phút khu Siam để hồi phục sau cả tuần đi bộ, rồi kết thúc bằng bữa tối chia tay chuyến đi.", {"t": "food"}]]},
+18:{"dow": "Thứ Hai", "cls": "bkk", "loc": "BKK→SGN", "title": "Bay về Sài Gòn", "area": "", "chips": [["mv", "✈️ Bay BKK→SGN"], ["shop", "🛍️ Hoàn thuế VAT"]], "items": [["Sáng", 1, "☕ Ăn sáng, cafe thư giãn", "Gần khách sạn, đóng gói hành lý.", {"t": "cafe"}], ["Trưa", 2, "🧳 Check-out, ra sân bay, hoàn thuế VAT", "Có mặt trước giờ bay quốc tế 3 tiếng và làm thủ tục hoàn thuế VAT.", {"t": "move", "q": [["Sân bay Suvarnabhumi", "Suvarnabhumi Airport"]]}], ["Chiều", 3, "✈️ Bay Bangkok (BKK) → TP.HCM (SGN)", "Chiều / tối bay về lại TP.HCM.", {"t": "move"}]]}
 };
 var WEEKS=[[12,13,14,15,16,17,18]];
 var NAMES=['T3','T4','T5','T6','T7','CN','T2'];
@@ -158,6 +152,6 @@ route();
 
 
 </script>
-<script src="app.js?v=8313f73e"></script>
+<script src="app.js?v=5da5e7b4"></script>
 </body>
 </html>

@@ -57,7 +57,7 @@ function askWho(force){
   });
 }
 function logOp(op,c,i,before,after){
-  if(c==='log')return;
+  if(c==='log'||c==='avatars')return;
   var id='L'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
   var e={t:Date.now(),who:WHO||'?',op:op,c:c,i:i};
   if(before!==undefined)e.before=before;if(after!==undefined)e.after=after;

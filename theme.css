@@ -145,3 +145,4 @@ body{background:var(--bg);color:var(--ink)}
 .loc{color:var(--mut);font-weight:700}
 .exsw{background:var(--del)}
 @media (prefers-reduced-motion:reduce){.tab{transition:none}}
+.av[data-n],.umav{background-size:cover!important;background-position:center!important}

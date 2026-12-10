@@ -14,7 +14,7 @@ var root=document.getElementById('split-root');
 if(!root)return;
 
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function av(i){var a=el('span','av',M[i].charAt(0));a.style.background=COL[i];return a}
+function av(i){var a=el('span','av',M[i].charAt(0));a.style.background=COL[i];if(window.BKKAvatar)window.BKKAvatar.paint(a,M[i]);return a}
 function vnd(n){return Math.round(n).toLocaleString('vi-VN')+' ₫'}
 function fmt(n,c){return c==='THB'?(Math.round(n*100)/100).toLocaleString('vi-VN')+' ฿':vnd(n)}
 function toV(e){return e.cur==='THB'?e.amt*S.rate:e.amt}

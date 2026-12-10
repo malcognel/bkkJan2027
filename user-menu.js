@@ -1,9 +1,38 @@
 /* user-menu.js — gộp tên, ảnh đại diện, đổi người dùng, lịch sử, sao lưu, giao diện vào 1 menu người dùng.
    Không sửa history.js / backup.js / backend.js: các nút cũ bị ẩn bằng CSS và được bấm bằng mã từ menu này.
-   Ảnh đại diện lưu trong localStorage của trình duyệt (theo tên người dùng), chưa đồng bộ giữa các máy. */
+   Ảnh đại diện (96px JPEG) lưu trong collection 'avatars' (id = tên) nên đồng bộ mọi máy; localStorage chỉ là bản nhớ đệm. */
 (function(){
 var K='bkk-avatar:';
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+
+var AV={},subs=[];            /* tên -> dataURL ảnh đại diện (đồng bộ qua collection 'avatars') */
+var adb=null;
+function getLocal(n){try{return localStorage.getItem(K+n)||''}catch(e){return ''}}
+function avOf(n){return AV[n]||getLocal(n)||''}
+function paintEl(a,n){
+  var d=avOf(n);
+  a.style.backgroundImage=d?'url("'+d+'")':'';
+  if(d)a.textContent='';else a.textContent=(n.charAt(0)||'?').toUpperCase();
+}
+function applyAll(){
+  var l=document.querySelectorAll('.av[data-n]');
+  for(var i=0;i<l.length;i++)paintEl(l[i],l[i].getAttribute('data-n'));
+  subs.forEach(function(f){f()});
+}
+/* split.js gọi hook này khi tạo avatar trong Chi tiêu */
+window.BKKAvatar={paint:function(a,n){a.setAttribute('data-n',n);paintEl(a,n)}};
+function connect(){
+  if(!(window.claude&&window.claude.use))return;
+  window.claude.use('db').then(function(d){
+    if(!d)return;adb=d;
+    d.collection('avatars').onSnapshot(function(s){
+      var m={};s.docs.forEach(function(x){var o=x.data();if(o&&o.img)m[x.id]=o.img});
+      AV=m;
+      Object.keys(m).forEach(function(n){try{localStorage.setItem(K+n,m[n])}catch(e){}});
+      applyAll();
+    });
+  }).catch(function(){});
+}
 
 function init(){
   var bar=document.querySelector('.bar');if(!bar||bar.querySelector('.umbtn'))return;
@@ -14,16 +43,22 @@ function init(){
     if(!n&&window.BKK&&window.BKK.who)n=window.BKK.who();
     return n&&n!=='?'?n:'';
   }
-  function getAv(){try{return localStorage.getItem(K+name())||''}catch(e){return ''}}
+  function getAv(){return avOf(name())}
   function putAv(d){
-    try{if(d)localStorage.setItem(K+name(),d);else localStorage.removeItem(K+name());return true}
-    catch(e){return false}
+    var n=name();if(!n)return false;
+    try{if(d)localStorage.setItem(K+n,d);else localStorage.removeItem(K+n)}catch(e){return false}
+    if(d)AV[n]=d;else delete AV[n];
+    if(adb){
+      try{
+        var r=d?adb.collection('avatars').doc(n).set({img:d}):adb.collection('avatars').doc(n).delete();
+        if(r&&r.catch)r.catch(function(){msg.textContent='Chưa đồng bộ được ảnh lên máy chủ.'});
+      }catch(e){}
+    }
+    applyAll();
+    return true;
   }
-  function paint(a){
-    var d=getAv();
-    a.style.backgroundImage=d?'url("'+d+'")':'';
-    a.textContent=d?'':(name().charAt(0)||'?').toUpperCase();
-  }
+  function paint(a){paintEl(a,name())}
+  subs.push(function(){if(typeof refresh==='function')refresh()});
 
   /* ---- header chip ---- */
   var chip=el('button','umbtn');chip.type='button';chip.setAttribute('aria-haspopup','dialog');
@@ -82,10 +117,10 @@ function init(){
       var im=new Image();
       im.onerror=function(){msg.textContent='Không mở được ảnh này.'};
       im.onload=function(){
-        var s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2,N=192;
+        var s=Math.min(im.width,im.height),sx=(im.width-s)/2,sy=(im.height-s)/2,N=96;
         var c=document.createElement('canvas');c.width=c.height=N;
         c.getContext('2d').drawImage(im,sx,sy,s,s,0,0,N,N);
-        if(!putAv(c.toDataURL('image/jpeg',.82))){msg.textContent='Không lưu được ảnh (bộ nhớ trình duyệt đầy).';return}
+        if(!putAv(c.toDataURL('image/jpeg',.7))){msg.textContent='Không lưu được ảnh (bộ nhớ trình duyệt đầy).';return}
         refresh();
       };
       im.src=fr.result;
@@ -113,5 +148,6 @@ function init(){
   refresh();
 }
 
-if(document.querySelector('.bar'))init();else document.addEventListener('DOMContentLoaded',init);
+function boot(){init();connect()}
+if(document.querySelector('.bar'))boot();else document.addEventListener('DOMContentLoaded',boot);
 })();

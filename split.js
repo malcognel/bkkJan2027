@@ -74,7 +74,7 @@ var fdt=el('input');fdt.type='date';fdt.value=defDate();fdt.setAttribute('aria-l
 var dw=el('div','dtw'),dsp=el('div','dts');dw.appendChild(dsp);dw.appendChild(fdt);
 function fmtD(v){return okDate(v)?v.slice(8,10)+'/'+v.slice(5,7)+'/'+v.slice(2,4):'Chọn ngày'}
 function paintD(){dsp.textContent=fmtD(fdt.value)}
-fdt.addEventListener('input',paintD);fdt.addEventListener('change',paintD);paintD();
+fdt.addEventListener('click',function(){try{if(fdt.showPicker)fdt.showPicker()}catch(e){}});fdt.addEventListener('input',paintD);fdt.addEventListener('change',paintD);paintD();
 field('Ngày chi',dw);
 var fp=el('select');M.forEach(function(n,i){var o=el('option',null,n);o.value=i;fp.appendChild(o)});field('Ai trả',fp);
 var wrap=el('div','full');wrap.appendChild(el('label',null,'Chia cho'));

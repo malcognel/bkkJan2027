@@ -63,7 +63,7 @@ async function doExport(){
 }
 function remap(o,map){
   var c=JSON.parse(JSON.stringify(o));
-  ['imgs','photos'].forEach(function(k){if(Array.isArray(c[k]))c[k]=c[k].map(function(x){return map[x]||x}).filter(okId)});
+  ['imgs','photos'].forEach(function(k){if(Array.isArray(c[k]))c[k]=c[k].map(function(x){return map[x]!==undefined?map[x]:x}).filter(okId)});
   return c;
 }
 async function doImport(text){
@@ -126,17 +126,17 @@ async function doMigrate(){
     var cols={},ids=[];
     for(var i=0;i<COLS.length;i++){cols[COLS[i]]={};(await once(db,COLS[i])).forEach(function(d){cols[COLS[i]][d.id]=d.data;photoIds(d.data,ids)})}
     var rate=await onceDoc(db,'settings/rate');
-    var map={},bad=0;
+    var map={},bad=0,sent=[];
     for(var k=0;k<ids.length;k++){say('Đang chuyển ảnh '+(k+1)+'/'+ids.length+'...');
       try{var r=await fetch('/_blob/'+ids[k]);if(!r.ok)throw new Error('blob');var bl=await r.blob();
-        var u=await up(bl.type||'image/jpeg',await b64(bl));map[ids[k]]=u.id}catch(e){bad++}}
+        var nm='mig-'+ids[k]+'.jpg';await fetch(NEW_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'a=up&name='+encodeURIComponent(nm)+'&mime='+encodeURIComponent(bl.type||'image/jpeg')+'&b64='+encodeURIComponent(await b64(bl))});sent.push(ids[k]);map[ids[k]]=''}catch(e){bad++}}
     var n=0;
     for(var c=0;c<COLS.length;c++){var keys=Object.keys(cols[COLS[c]]);
       for(var m=0;m<keys.length;m++){say('Đang ghi '+COLS[c]+' '+(m+1)+'/'+keys.length+'...');
         var rr=await jp('action=set&col='+encodeURIComponent(COLS[c])+'&id='+encodeURIComponent(keys[m])+'&d='+encodeURIComponent(JSON.stringify(remap(cols[COLS[c]][keys[m]],map))));
         if(!rr||!rr.ok)throw new Error((rr&&rr.err)||'ghi lỗi');n++}}
     if(rate&&rate.v>0){var r2=await jp('action=set&col=settings&id=rate&d='+encodeURIComponent(JSON.stringify({v:Number(rate.v)})));}
-    say('Xong: '+n+' mục, '+Object.keys(map).length+'/'+ids.length+' ảnh'+(bad?(', '+bad+' ảnh lỗi'):'')+'.');
+    say('Xong: '+n+' mục, đã gửi '+sent.length+'/'+ids.length+' ảnh'+(bad?(', '+bad+' ảnh lỗi'):'')+'.');
   }catch(e){say('Lỗi: '+(e&&e.message||e))}
   finally{b1.disabled=b2.disabled=b5.disabled=false}
 }

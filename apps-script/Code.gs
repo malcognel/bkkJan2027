@@ -67,7 +67,7 @@ function write_(b) {
       var bytes = Utilities.base64Decode(String(b.b64 || ''));
       if (!bytes.length || bytes.length > MAX_IMG_BYTES) return { ok: false, err: 'size' };
       var mime = /^image\/(jpeg|png|webp)$/.test(b.mime) ? b.mime : 'image/jpeg';
-      var f = folder_().createFile(Utilities.newBlob(bytes, mime, 'img-' + Date.now() + '.jpg'));
+      var f = folder_().createFile(Utilities.newBlob(bytes, mime, /^[A-Za-z0-9_.-]{1,80}$/.test(b.name || '') ? b.name : 'img-' + Date.now() + '.jpg'));
       f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
       return { ok: true, id: f.getId() };
     }
@@ -119,7 +119,7 @@ function doGet_(q, cb) {
 function doPost(e) {
   var p = (e && e.parameter) || {};
   var res;
-  if (p.a === 'up') res = write_({ a: 'up', mime: p.mime, b64: p.b64 });
+  if (p.a === 'up') res = write_({ a: 'up', mime: p.mime, b64: p.b64, name: p.name });
   else {
     try { res = write_(JSON.parse(e.postData.contents)); } catch (x) { res = { ok: false, err: 'bad' }; }
   }

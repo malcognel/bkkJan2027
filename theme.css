@@ -19,8 +19,10 @@
   --shadow-sm:0 1px 2px rgba(20,16,26,.08),0 4px 12px rgba(20,16,26,.06);
   --shadow-md:0 8px 24px rgba(20,16,26,.12);
 }
+/* Dark = system dark (unless user forced light) OR user forced dark.
+   Toggle button (theme-toggle.js) sets html[data-theme]. */
 @media (prefers-color-scheme:dark){
-  :root{
+  :root:not([data-theme="light"]){
     --bg:#000000;--card:#121214;--ink:#FFFFFF;--mut:#9A9AA4;--line:#2A2A30;
     --bkk:#C3A1FF;--bkk-t:#241A3A;
     --kl:#4FD1B8;--kl-t:#0F2A25;
@@ -30,8 +32,23 @@
     --shadow-sm:none;--shadow-md:none;
   }
   /* light-on-lavender fails AA; use black on the lighter dark-mode accents */
-  .seg,.tdb,.tdk,.fab,.exsw,.dvf .btn,.dvf .btn2.ask,.shh-r .btn,.qb,.qbd{color:#000}
+  :root:not([data-theme="light"]) .seg,:root:not([data-theme="light"]) .tdb,:root:not([data-theme="light"]) .tdk,:root:not([data-theme="light"]) .fab,:root:not([data-theme="light"]) .exsw,:root:not([data-theme="light"]) .dvf .btn,:root:not([data-theme="light"]) .dvf .btn2.ask,:root:not([data-theme="light"]) .shh-r .btn,:root:not([data-theme="light"]) .qb,:root:not([data-theme="light"]) .qbd{color:#000}
+  :root:not([data-theme="light"]) .tdb{background:#FF4D7E}
 }
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{
+    --bg:#000000;--card:#121214;--ink:#FFFFFF;--mut:#9A9AA4;--line:#2A2A30;
+    --bkk:#C3A1FF;--bkk-t:#241A3A;
+    --kl:#4FD1B8;--kl-t:#0F2A25;
+    --mv:#FF6B8E;--mv-t:#3A0F1E;
+    --s1:#E3B95C;--s2:#E08A62;--s3:#C3A1FF;--s4:#8EA0D0;
+    --del:#FF6B7A;
+    --shadow-sm:none;--shadow-md:none;
+  }
+  /* light-on-lavender fails AA; use black on the lighter dark-mode accents */
+  :root[data-theme="dark"] .seg,:root[data-theme="dark"] .tdb,:root[data-theme="dark"] .tdk,:root[data-theme="dark"] .fab,:root[data-theme="dark"] .exsw,:root[data-theme="dark"] .dvf .btn,:root[data-theme="dark"] .dvf .btn2.ask,:root[data-theme="dark"] .shh-r .btn,:root[data-theme="dark"] .qb,:root[data-theme="dark"] .qbd{color:#000}
+  :root[data-theme="dark"] .tdb{background:#FF4D7E}
 
 body{background:var(--bg);color:var(--ink)}
 
@@ -48,6 +65,10 @@ body{background:var(--bg);color:var(--ink)}
 
 /* history.js header buttons (.hsbtn) on gradient */
 .bar .hsbtn{color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);min-height:32px}
+
+/* theme toggle button (theme-toggle.js) */
+.bar .thbtn{flex:none;width:40px;height:40px;display:grid;place-items:center;padding:0;color:#fff;background:rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18);border-radius:999px;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);cursor:pointer}
+.bar .thbtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
 
 /* ---------- tab bar: floating pill (4 tabs unchanged) ---------- */
 .tabs{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:360px;margin:0 auto;padding:6px;gap:2px;
@@ -74,7 +95,7 @@ body{background:var(--bg);color:var(--ink)}
 .btn{border-radius:999px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .btn2{border-radius:999px;min-height:44px;display:inline-flex;align-items:center;justify-content:center}
 .tdb{background:var(--grad-cta);border-radius:999px}
-@media (prefers-color-scheme:dark){.tdb{background:#FF4D7E}}
+
 .tdi,.sp input,.sp select,.pmc input[type=text],.pmc input[type=url],.pmc textarea,.pmc select{border-radius:var(--r-md);min-height:44px}
 .pmc textarea{min-height:60px}
 .sp-form{border-radius:var(--r-lg)}

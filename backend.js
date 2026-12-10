@@ -73,7 +73,7 @@ var ready=null;
 window.claude={use:function(k){
   if(k==='assets')return Promise.resolve(assets);
   if(k!=='db')return Promise.resolve(null);
-  if(!ready)ready=poll(true).then(function(){start();return db},function(){return null});
+  if(!ready)ready=poll(true).then(function(){start();return db},function(e){window.BACKEND_ERR=String(e&&e.message||e);return null});
   return ready;
 }};
 })();

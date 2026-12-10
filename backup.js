@@ -71,7 +71,7 @@ async function doImport(text){
     var j=JSON.parse(text);
     if(!j||j.app!=='bkk-trip'||!j.cols)throw new Error('File không đúng định dạng');
     var db=await getDb(),as=await getAs();
-    if(!db){say('Chưa kết nối nơi lưu chung, không khôi phục được.');return}
+    if(!db){say('Chưa kết nối nơi lưu chung, không khôi phục được.'+(window.BACKEND_ERR?' Lý do: '+window.BACKEND_ERR:(window.STANDALONE?' (chưa đọc được config.js, thử Ctrl+F5)':' (trang này không phải bản github.io)')));return}
     var map={},ids=Object.keys(j.photos||{});
     if(ids.length&&!as){say('Không có chỗ tải ảnh lên, sẽ khôi phục dữ liệu không kèm ảnh.')}
     if(as){for(var k=0;k<ids.length;k++){say('Đang tải ảnh '+(k+1)+'/'+ids.length+'...');

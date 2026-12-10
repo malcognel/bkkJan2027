@@ -1280,3 +1280,6 @@ body:has(.pm:not([hidden])) .fab{display:none}
 @media (max-width:599px){
   .pl .pr .t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
+
+.ux-in{width:100%;box-sizing:border-box;margin:0 0 16px;padding:12px 14px;font:inherit;font-size:20px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
+.ux-in:focus{outline:none;border-color:var(--sun)}

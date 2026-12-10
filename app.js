@@ -833,7 +833,26 @@ function applyMove(it,day,idx){
   var patch={day:day,pos:np},nl=fitLbl(it,list,idx);
   saveMeta(it,patch);
   renderAll();
-  if(nl&&window.BKKUX&&BKKUX.confirm)BKKUX.confirm({title:'Đổi giờ cho hợp thứ tự?',text:'"'+it.text+'" đang là '+it.lbl+' nhưng nằm lệch so với các mục quanh nó. Đổi thành '+nl+'?',ok:'Đổi thành '+nl,cancel:'Giữ '+it.lbl,danger:false}).then(function(yes){if(yes){saveMeta(it,{lbl:nl});renderAll()}});
+  if(nl)askTime(it,nl).then(function(v){if(v){saveMeta(it,{lbl:v});renderAll()}});
+}
+function askTime(it,sug){
+  return new Promise(function(res){
+    var ov=el('div','ux-ov'),box=el('div','ux-box');box.setAttribute('role','alertdialog');box.setAttribute('aria-modal','true');box.setAttribute('aria-label','Đổi giờ');
+    box.appendChild(el('h2','ux-t','Đổi giờ cho hợp thứ tự?'));
+    box.appendChild(el('p','ux-p','"'+it.text+'" đang là '+it.lbl+' nhưng nằm lệch so với các mục quanh nó. Chọn giờ mới (gợi ý '+sug+'):'));
+    var inp=el('input','ux-in');inp.type='time';inp.value=sug;inp.setAttribute('aria-label','Giờ mới');box.appendChild(inp);
+    var row=el('div','ux-row'),no=el('button','ux-b','Giữ '+it.lbl),yes=el('button','ux-b ux-y','Lưu giờ');no.type='button';yes.type='button';
+    row.appendChild(no);row.appendChild(yes);box.appendChild(row);ov.appendChild(box);
+    var done=false;
+    function fin(v){if(done)return;done=true;document.removeEventListener('keydown',kd,true);ov.remove();res(v)}
+    function kd(ev){if(ev.key==='Escape'){ev.stopPropagation();fin(null)}else if(ev.key==='Enter'&&ev.target===inp){ev.preventDefault();yes.click()}}
+    document.addEventListener('keydown',kd,true);
+    no.addEventListener('click',function(){fin(null)});
+    yes.addEventListener('click',function(){var v=inp.value;if(!/^\d{2}:\d{2}$/.test(v)){inp.focus();return}fin(v)});
+    ov.addEventListener('pointerdown',function(e){ov._d=e.target===ov});
+    ov.addEventListener('click',function(e){if(e.target===ov&&ov._d)fin(null)});
+    document.body.appendChild(ov);inp.focus();
+  });
 }
 function fitLbl(it,list,idx){
   if(!it.lbl)return '';

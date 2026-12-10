@@ -1,0 +1,142 @@
+{
+ "app": "bkk-trip",
+ "version": 1,
+ "cols": {
+  "expenses": {
+   "emxemtvtcwev2": {
+    "amt": 11265000,
+    "cat": "bay",
+    "cur": "VND",
+    "date": "2026-12-08",
+    "desc": "Vé SG - BKK",
+    "id": "emxemtvtcwev2",
+    "imgs": [
+     "32da0482054b2b58aada4bc3576ce700"
+    ],
+    "own": [
+     0,
+     1,
+     2,
+     3,
+     4
+    ],
+    "pay": 0,
+    "t": 1796730299472
+   },
+   "emxenhdcvxtm7": {
+    "amt": 12068632,
+    "cat": "bay",
+    "cur": "VND",
+    "date": "2026-12-08",
+    "desc": "Vé về BKK-SGN",
+    "id": "emxenhdcvxtm7",
+    "imgs": [],
+    "own": [
+     1,
+     2,
+     3,
+     4
+    ],
+    "pay": 4,
+    "t": 1796731395296
+   },
+   "emxenwwl0scfj": {
+    "amt": 2272000,
+    "cat": "bay",
+    "cur": "VND",
+    "date": "2026-12-08",
+    "desc": "Vé về BKK-ĐN",
+    "id": "emxenwwl0scfj",
+    "imgs": [],
+    "own": [
+     0
+    ],
+    "pay": 0,
+    "t": 1796732120052
+   },
+   "emxfeyrjmf63h": {
+    "amt": 7083494,
+    "cat": "ls",
+    "cur": "VND",
+    "date": "2026-12-08",
+    "desc": "Airbnb BKK 12-14 PathumWan (2 đêm)",
+    "id": "emxfeyrjmf63h",
+    "imgs": [],
+    "own": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "pay": 0,
+    "t": 1796777556466
+   },
+   "emxh56wipe9o1": {
+    "amt": 3514339,
+    "cat": "ls",
+    "cur": "VND",
+    "date": "2026-12-10",
+    "desc": "Khách sạn Koh Larn 14-15 (1 đêm)",
+    "id": "emxh56wipe9o1",
+    "imgs": [],
+    "own": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "pay": 0,
+    "t": 1796882072353
+   },
+   "emxhczsdn8vy5": {
+    "amt": 8183484,
+    "cat": "ls",
+    "cur": "VND",
+    "date": "2026-12-10",
+    "desc": "Khách sạn BKK Sathorn 15-18/01 (3 đêm)",
+    "id": "emxhczsdn8vy5",
+    "imgs": [],
+    "own": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5
+    ],
+    "pay": 0,
+    "t": 1796895177323
+   }
+  },
+  "plan": {
+   "d12-0": {
+    "day": 12,
+    "pos": 719001
+   },
+   "d14-0": {
+    "day": 14,
+    "pos": 539001
+   }
+  },
+  "todo": {
+   "b0": {
+    "done": true
+   },
+   "b1": {
+    "done": true
+   },
+   "b2": {
+    "done": true
+   },
+   "b3": {
+    "done": false
+   }
+  }
+ },
+ "rate": null,
+ "photos": {}
+}

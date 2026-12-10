@@ -1,0 +1,79 @@
+/* Lớp lưu dữ liệu cho bản chạy độc lập (ngoài Claude).
+   Trong artifact của Claude thì window.claude đã có sẵn, file này không làm gì.
+   Ngoài artifact: nếu config.js có scriptUrl thì dữ liệu và ảnh lưu trên Google Drive
+   qua Google Apps Script (apps-script/Code.gs), ai có link đều dùng chung được. */
+(function(){
+if(window.claude&&window.claude.use)return;
+var cfg=window.APP_CONFIG||{},URL=String(cfg.scriptUrl||'').trim();
+window.STANDALONE=true;
+if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(URL))return;   // không cấu hình: chế độ lưu trên máy
+window.blobUrl=function(id){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200'};
+
+window.fetchPhotoB64=function(id){return api('?action=img&id='+encodeURIComponent(id)).then(function(r){if(!r||!r.ok)throw new Error('img');return {mime:r.mime,b64:r.b64}})};
+var data={},ver='',inflight=0,lastWrite=0,ls={},ds={},started=false,timer=null;
+function api(path,opt){return fetch(URL+path,opt).then(function(r){if(!r.ok)throw new Error('http '+r.status);return r.json()})}
+function post(body){
+  inflight++;
+  return api('',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)})
+    .then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},
+          function(e){inflight--;throw e});
+}
+function docsOf(c){return Object.keys(data[c]||{}).map(function(id){var o=data[c][id];return {id:id,data:function(){return o},exists:true}})}
+function fire(c){
+  (ls[c]||[]).forEach(function(cb){try{cb({docs:docsOf(c)})}catch(e){}});
+  Object.keys(ds).forEach(function(p){
+    var pc=p.split('/')[0],pi=p.split('/')[1];if(pc!==c)return;
+    var o=(data[c]||{})[pi];
+    ds[p].forEach(function(cb){try{cb(o?{exists:true,data:function(){return o}}:{exists:false,data:function(){return undefined}})}catch(e){}});
+  });
+}
+function apply(next){
+  var cols={};Object.keys(data).forEach(function(c){cols[c]=1});Object.keys(next).forEach(function(c){cols[c]=1});
+  var old=data;data=next;
+  Object.keys(cols).forEach(function(c){if(JSON.stringify(old[c]||{})!==JSON.stringify(next[c]||{}))fire(c)});
+}
+function poll(first){
+  if(inflight||Date.now()-lastWrite<3000)return Promise.resolve();
+  return api('?action=list&v='+encodeURIComponent(first?'':ver)+'&_='+Date.now()).then(function(r){
+    if(!r||!r.ok)throw new Error('bad');
+    if(r.same)return;
+    if(inflight||Date.now()-lastWrite<3000)return;
+    ver=r.ver||'';apply(r.data||{});
+  });
+}
+function start(){
+  if(started)return;started=true;
+  timer=setInterval(function(){if(!document.hidden)poll(false).catch(function(){})},6000);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)poll(false).catch(function(){})});
+  window.addEventListener('online',function(){poll(false).catch(function(){})});
+}
+function localSet(c,i,o){data[c]=data[c]||{};data[c][i]=o;fire(c)}
+function localDel(c,i){if(data[c]&&data[c][i]!==undefined){delete data[c][i];fire(c)}}
+var db={
+  collection:function(c){return {
+    doc:function(i){return {
+      set:function(o){var copy=JSON.parse(JSON.stringify(o));localSet(c,i,copy);return post({a:'set',c:c,i:i,d:copy})},
+      delete:function(){localDel(c,i);return post({a:'del',c:c,i:i})}
+    }},
+    onSnapshot:function(cb){(ls[c]=ls[c]||[]).push(cb);setTimeout(function(){try{cb({docs:docsOf(c)})}catch(e){}},0);
+      return function(){ls[c]=(ls[c]||[]).filter(function(x){return x!==cb})}}
+  }},
+  doc:function(p){var c=p.split('/')[0],i=p.split('/')[1];return {
+    set:function(o){var copy=JSON.parse(JSON.stringify(o));localSet(c,i,copy);return post({a:'set',c:c,i:i,d:copy})},
+    onSnapshot:function(cb){(ds[p]=ds[p]||[]).push(cb);var o=(data[c]||{})[i];
+      setTimeout(function(){try{cb(o?{exists:true,data:function(){return o}}:{exists:false,data:function(){return undefined}})}catch(e){}},0);
+      return function(){ds[p]=(ds[p]||[]).filter(function(x){return x!==cb})}}
+  }}
+};
+function blobToB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=function(){rej(new Error('read'))};r.readAsDataURL(b)})}
+var assets={upload:function(b){
+  return blobToB64(b).then(function(b64){return post({a:'up',mime:b.type||'image/jpeg',b64:b64})}).then(function(r){if(!r.id)throw new Error('noid');return {id:r.id}});
+}};
+var ready=null;
+window.claude={use:function(k){
+  if(k==='assets')return Promise.resolve(assets);
+  if(k!=='db')return Promise.resolve(null);
+  if(!ready)ready=poll(true).then(function(){start();return db},function(){return null});
+  return ready;
+}};
+})();

@@ -52,14 +52,13 @@ function showWho(){
   var bs=hav.children;for(var k=0;k<bs.length;k++){bs[k].classList.toggle('on',k===hsel);bs[k].setAttribute('aria-pressed',k===hsel?'true':'false')}
   if(hsel<0){hinfo.hidden=true;return}
   var o=hOwe[hsel]||0,p=hPaid[hsel]||0;hinfo.hidden=false;hinfo.textContent='';
-  hinfo.appendChild(el('b',null,M[hsel]+' đã tiêu '+vnd(o)+' cho chuyến đi'));
-  hinfo.appendChild(el('span',null,'Đã ứng trả '+vnd(p)));
+  function stat(k,v,cls){var d=el('div','sphs2'+(cls?' '+cls:''));d.appendChild(el('span','k',k));d.appendChild(el('b',null,v));return d}
+  var g=el('div','sphg');g.appendChild(stat('Đã tiêu',vnd(o)));g.appendChild(stat('Đã ứng trả',vnd(p)));hinfo.appendChild(g);
   var out=hTr.filter(function(q){return q[0]===hsel}),inn=hTr.filter(function(q){return q[1]===hsel});
-  var ln=el('span','sphx');
-  if(out.length)ln.textContent='Cần trả: '+out.map(function(q){return M[q[1]]+' '+vnd(q[2])}).join(' · ');
-  else if(inn.length)ln.textContent='Sẽ nhận: '+inn.map(function(q){return 'từ '+M[q[0]]+' '+vnd(q[2])}).join(' · ');
-  else ln.textContent='Không nợ ai, không ai nợ';
-  hinfo.appendChild(ln);
+  var rows=out.length?out:inn,isOut=out.length>0;
+  if(!rows.length){hinfo.appendChild(el('div','sphn','Đã cân bằng, không nợ ai'));return}
+  hinfo.appendChild(el('div','sphk',isOut?'Cần trả':'Sẽ nhận'));
+  rows.forEach(function(q){var who=isOut?q[1]:q[0],r=el('div','sphr');r.appendChild(av(who));r.appendChild(el('span','n',M[who]));r.appendChild(el('b',isOut?'neg':'pos',(isOut?'−':'+')+vnd(q[2])));hinfo.appendChild(r)});
 }
 M.forEach(function(n,i){var hb=el('button','sphab');hb.type='button';hb.setAttribute('aria-label','Xem chi tiêu của '+n);hb.appendChild(av(i));
   hb.addEventListener('click',function(ev){ev.stopPropagation();hsel=hsel===i?-1:i;hm.hidden=true;hero.setAttribute('aria-expanded','false');showWho()});hav.appendChild(hb)});

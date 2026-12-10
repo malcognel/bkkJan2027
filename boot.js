@@ -130,7 +130,16 @@ function notice(msg,label,fn,ms){
 /* service worker: mở lại trang nhanh, báo khi có bản mới */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='bkk-update')notice('Có bản mới của app.','Cập nhật',function(){location.reload()})});
-  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+  /* đăng ký ngay (không đợi tải xong), rồi gửi danh sách file đang dùng để lưu sẵn cho lần mở sau */
+  var sendList=function(reg){
+    var go=function(w){if(!w)return;try{var l=[location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map(function(r){return r.name}));w.postMessage({cache:l})}catch(e){}};
+    go(reg.active||navigator.serviceWorker.controller);
+    if(!reg.active){var n=reg.installing||reg.waiting;if(n)n.addEventListener('statechange',function(){if(n.state==='activated')go(n)})}
+  };
+  navigator.serviceWorker.register('sw.js').then(function(reg){
+    window.addEventListener('load',function(){setTimeout(function(){sendList(reg)},1200)});
+    if(document.readyState==='complete')setTimeout(function(){sendList(reg)},1200);
+  }).catch(function(){});
 }
 window.BKKUX={confirm:confirmBox,toast:toast,del:del,swipe:swipe,notice:notice};
 })();

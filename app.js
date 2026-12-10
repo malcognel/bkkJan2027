@@ -752,7 +752,7 @@ function renderDay(d){
     w.appendChild(sb);w.appendChild(r);L.appendChild(w);
   });
 }
-function renderAll(){Object.keys(boxes).forEach(renderDay);if(typeof planner==='function')planner()}
+function renderAll(){Object.keys(boxes).forEach(renderDay);if(typeof planner==='function')planner();try{document.dispatchEvent(new Event('bkk-plan'))}catch(e){}}
 
 /* xoá, di chuyển, vuốt, kéo thả */
 function removeItem(it){
@@ -1100,6 +1100,9 @@ function resetCover(d){
   if(window.BKKUX&&BKKUX.toast)BKKUX.toast('Đã dùng lại ảnh mặc định.',function(){ov[id]=prev;persist(id,prev);planner()});
 }
 window.addEventListener('hashchange',function(){skipN={};planner()});
+/* cho trang chủ dùng lại dữ liệu kế hoạch */
+window.BKKPlan={items:itemsFor,toggle:function(it){if(!ready)return false;toggleDone(it);return true},open:function(d,it){openPop(+d,it||null)},isReady:function(){return ready},
+  slotIc:function(it){var k=key(it.lbl);return TIME.test(it.lbl)?'clock':SLE[cls(k)]}};
 /* init */
 renderAll();
 setTimeout(function(){if(!ready){lsGet();ready=true;setStatus('local');renderAll()}},8000);
@@ -1117,6 +1120,136 @@ setTimeout(function(){if(!ready){lsGet();ready=true;setStatus('local');renderAll
     });
   }catch(e){setStatus('local')}
 })();
+})();
+;
+/* home.js — Trang chủ: lịch tháng kiểu planner + chi tiết ngày đang chọn.
+   Dữ liệu ngày lấy từ window.DAYS (khung chuyến đi) và window.BKKPlan (mục đã sửa/đánh dấu xong ở tab Lịch). */
+(function(){
+var host=document.getElementById('hc'),DAYS=window.DAYS;if(!host||!DAYS)return;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+var LP={calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>'};
+function ico(n,s){if(LP[n])return '<svg viewBox="0 0 24 24" width="'+(s||16)+'" height="'+(s||16)+'" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+LP[n]+'</svg>';
+  return _ico(n,s)}
+function _ico(n,s){return (typeof window.icoSvg==='function'&&n)?window.icoSvg(n,s||16):''}
+var TRIP=Object.keys(DAYS).map(Number).sort(function(a,b){return a-b});
+var DOW=['T2','T3','T4','T5','T6','T7','CN'];
+var LEAD=4,MONTH_DAYS=31;           /* 1/1/2027 là thứ Sáu: 4 ô trống đầu tháng (T2–T5) */
+var SEL=TRIP[0],EXP=null,expDay=0;
+(function(){var n=new Date(),p=function(x){return (x<10?'0':'')+x},s=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());if(s>='2027-01-12'&&s<='2027-01-18')SEL=+s.slice(8)})();
+var TODAY_SEL=SEL;
+
+function items(d){try{if(window.BKKPlan)return window.BKKPlan.items(d)||[]}catch(e){}
+  return (DAYS[d]&&DAYS[d].items||[]).map(function(b,i){return {id:'d'+d+'-'+i,lbl:b[0],text:String(b[2]||'').replace(/^\S+\s/,''),note:b[3]||'',done:false,base:true}})}
+function pickDay(d){if(!DAYS[d])return;SEL=d;EXP=null;render();var c=host.querySelector('.hcc[data-d="'+d+'"]');if(c&&c.scrollIntoView&&0)c.scrollIntoView()}
+
+/* ---------- khung cố định ---------- */
+var head=el('div','hch');
+var ttl=el('div','hct');ttl.appendChild(el('span','hcm','Tháng 1'));ttl.appendChild(el('span','hcy','2027'));
+head.appendChild(ttl);
+var bar=el('div','hcb');
+var rng=el('span','hcr');rng.innerHTML=ico('calendar',16)+'<span>12–18/01 · 7 ngày</span>';
+var td=el('button','hcp','Hôm nay');td.type='button';td.addEventListener('click',function(){pickDay(TODAY_SEL)});
+var nv=el('div','hcn');
+function arrow(dir,label,path){var b=el('button','hca');b.type='button';b.setAttribute('aria-label',label);
+  b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>';
+  b.addEventListener('click',function(){var i=TRIP.indexOf(SEL)+dir;if(i>=0&&i<TRIP.length)pickDay(TRIP[i])});return b}
+var bp=arrow(-1,'Ngày trước','M15 5l-7 7 7 7'),bn=arrow(1,'Ngày sau','M9 5l7 7-7 7');
+nv.appendChild(bp);nv.appendChild(bn);
+bar.appendChild(rng);bar.appendChild(td);bar.appendChild(nv);head.appendChild(bar);
+var wk=el('div','hcw');DOW.forEach(function(n){wk.appendChild(el('span',null,n))});
+var grid=el('div','hcg');grid.setAttribute('role','group');grid.setAttribute('aria-label','Lịch tháng 1 năm 2027');
+var det=el('div','hcd');det.setAttribute('aria-live','polite');
+var card=el('div','hcard');card.appendChild(head);card.appendChild(wk);card.appendChild(grid);
+host.appendChild(card);host.appendChild(det);
+
+/* ---------- ô lịch ---------- */
+function drawGrid(){
+  grid.textContent='';
+  for(var i=0;i<LEAD;i++){var o=el('span','hcc off',String(28+i));o.setAttribute('aria-hidden','true');grid.appendChild(o)}
+  for(var d=1;d<=MONTH_DAYS;d++){
+    var D=DAYS[d];
+    if(!D){var x=el('span','hcc off',String(d));x.setAttribute('aria-hidden','true');grid.appendChild(x);continue}
+    var its=items(d),dn=its.filter(function(i){return i.done}).length;
+    var b=el('button','hcc on '+D.cls+(d===SEL?' sel':''));b.type='button';b.dataset.d=d;
+    b.setAttribute('aria-label',D.dow+' '+d+'/01: '+D.title+(its.length?', '+its.length+' mục'+(dn?', '+dn+' xong':''):', chưa có lịch'));
+    b.setAttribute('aria-pressed',d===SEL?'true':'false');
+    b.appendChild(el('span','hcn1',String(d)));
+    if(its.length){
+      var pill=el('span','hcq'+(dn&&dn===its.length?' all':''));
+      pill.textContent=dn&&dn===its.length?'✓':String(its.length);
+      b.appendChild(pill);
+      var dots=el('span','hcdt');its.slice(0,4).forEach(function(i){dots.appendChild(el('i',i.done?'k':''))});b.appendChild(dots);
+    }else b.appendChild(el('span','hcpl','+'));
+    (function(day){b.addEventListener('click',function(){pickDay(day)})})(d);
+    grid.appendChild(b);
+  }
+  var tail=(LEAD+MONTH_DAYS)%7;if(tail)for(var k=1;k<=7-tail;k++){var t=el('span','hcc off',String(k));t.setAttribute('aria-hidden','true');grid.appendChild(t)}
+  var i=TRIP.indexOf(SEL);bp.disabled=i<=0;bn.disabled=i>=TRIP.length-1;
+}
+
+/* ---------- chi tiết ngày ---------- */
+function drawDetail(){
+  det.textContent='';
+  var D=DAYS[SEL],its=items(SEL),pend=its.filter(function(i){return !i.done}),dn=its.length-pend.length;
+  if(expDay!==SEL){expDay=SEL;EXP=null}
+  if(EXP==null&&pend.length)EXP=pend[0].id;
+  var h=el('div','hdh');
+  var big=el('div','hdt');big.appendChild(el('span','hdn',String(SEL)));big.appendChild(el('span','hdm','THÁNG 1'));h.appendChild(big);
+  var sub=el('div','hds');sub.appendChild(el('b',null,D.dow+' · '+D.title));sub.appendChild(el('small',null,D.loc));h.appendChild(sub);
+  det.appendChild(h);
+  var ch=el('div','hdc');
+  var c1=el('span','hdchip');c1.innerHTML=ico('list',14)+'<span></span>';c1.lastChild.textContent=its.length+' mục';ch.appendChild(c1);
+  if(its.length){var c2=el('span','hdchip ok');c2.innerHTML=ico('check',14)+'<span></span>';c2.lastChild.textContent='Xong '+dn+'/'+its.length;ch.appendChild(c2)}
+  var pr=el('span','hdpr');var pf=el('i');pf.style.width=(its.length?Math.round(dn/its.length*100):0)+'%';pr.appendChild(pf);ch.appendChild(pr);
+  det.appendChild(ch);
+
+  var list=el('div','hdl');
+  if(!its.length){
+    var em=el('div','hde');em.appendChild(el('b',null,'Chưa có kế hoạch'));em.appendChild(el('span',null,'Thêm mục đầu tiên cho ngày này.'));list.appendChild(em);
+  }
+  its.forEach(function(it){
+    var open=it.id===EXP,c=el('div','hdi'+(open?' open':'')+(it.done?' dn':''));
+    var top=el('div','hdit');
+    var ck=el('button','hdck');ck.type='button';ck.setAttribute('aria-label',(it.done?'Bỏ đánh dấu xong: ':'Đánh dấu xong: ')+it.text);
+    ck.innerHTML=it.done?'<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>':'';
+    ck.addEventListener('click',function(ev){ev.stopPropagation();toggle(it)});
+    var tx=el('button','hdtx');tx.type='button';tx.setAttribute('aria-expanded',open?'true':'false');
+    var tm=el('span','hdtm');var si=window.BKKPlan&&window.BKKPlan.slotIc?window.BKKPlan.slotIc(it):'';tm.innerHTML=ico(si,13)+'<span></span>';tm.lastChild.textContent=it.lbl||'—';
+    var nm=el('span','hdnm');if(it.ic)nm.innerHTML='<span class="hdic">'+ico(it.ic,16)+'</span>';nm.appendChild(document.createTextNode(it.text||'(chưa đặt tên)'));
+    tx.appendChild(tm);tx.appendChild(nm);
+    var chev=el('span','hdv');chev.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    tx.appendChild(chev);
+    tx.addEventListener('click',function(){EXP=open?'':it.id;drawDetail()});
+    top.appendChild(ck);top.appendChild(tx);c.appendChild(top);
+    if(open){
+      var bd=el('div','hdb');
+      if(it.note)bd.appendChild(el('p','hdnote',it.note));
+      var tg=el('div','hdtg');
+      [it.lbl,D.loc].forEach(function(s){if(s)tg.appendChild(el('span','hdtag',s))});
+      if(it.tiktok)tg.appendChild(el('span','hdtag','TikTok'));
+      if(it.photos&&it.photos.length)tg.appendChild(el('span','hdtag',it.photos.length+' ảnh'));
+      bd.appendChild(tg);
+      var ac=el('div','hdac');
+      var b1=el('button','hdbt p',it.done?'Bỏ đánh dấu xong':'Xong');b1.type='button';b1.addEventListener('click',function(){toggle(it)});
+      var b2=el('button','hdbt',window.BKKPlan?'Sửa':'Mở Lịch');b2.type='button';
+      b2.addEventListener('click',function(){if(window.BKKPlan&&window.BKKPlan.isReady())window.BKKPlan.open(SEL,it);else location.hash='ngay-'+SEL});
+      ac.appendChild(b1);ac.appendChild(b2);bd.appendChild(ac);c.appendChild(bd);
+    }
+    list.appendChild(c);
+  });
+  det.appendChild(list);
+  var ft=el('div','hdf');
+  var add=el('button','hdbt','+ Thêm mục');add.type='button';add.addEventListener('click',function(){if(window.BKKPlan&&window.BKKPlan.isReady())window.BKKPlan.open(SEL,null);else location.hash='ngay-'+SEL});
+  var go=el('button','hdbt p','Mở Lịch ngày '+SEL);go.type='button';go.addEventListener('click',function(){location.hash='ngay-'+SEL});
+  ft.appendChild(add);ft.appendChild(go);det.appendChild(ft);
+}
+function toggle(it){
+  if(window.BKKPlan&&window.BKKPlan.toggle(it))return;
+  if(window.BKKUX&&BKKUX.toast)BKKUX.toast('Chưa kết nối xong, thử lại sau vài giây.',null,3000);
+}
+function render(){drawGrid();drawDetail()}
+document.addEventListener('bkk-plan',render);
+render();
 })();
 ;
 /* todo.js — tab "To do" kiểu Trello: cột, thẻ kéo thả, popup chi tiết (nhãn, thành viên, hạn, mô tả, checklist, ảnh, bình luận, lưu trữ).
@@ -2718,7 +2851,7 @@ STAYS.forEach(function(s,i){
     if(was)return;
     row.classList.add('on');b.setAttribute('aria-expanded','true');
     if(frame)frame.src=embed(s.lat+','+s.lng,18);box.scrollIntoView({block:'nearest',behavior:'smooth'})});
-  var g=el('a','tm-g','Google Maps');g.href=gmaps(s);g.target='_blank';g.rel='noopener noreferrer';g.setAttribute('aria-label','Mở '+s.n+' bằng Google Maps');
+  var g=el('a','tm-g','Mở GMaps');g.href=gmaps(s);g.target='_blank';g.rel='noopener noreferrer';g.setAttribute('aria-label','Mở '+s.n+' bằng Google Maps');
   row.appendChild(b);row.appendChild(g);list.appendChild(row);
 });
 root.appendChild(list);

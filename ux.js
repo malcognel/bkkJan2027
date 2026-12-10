@@ -62,15 +62,21 @@ function swipe(node,o){
   o=o||{};
   node.style.touchAction='pan-y';
   var s=null,bg=null,sw=false,LIM=-130,TH=-88;
+  var zPrev='';
   function start(){
-    var cs=getComputedStyle(node);if(cs.position==='static')node.style.position='relative';
-    node.style.overflow='visible';node.style.transition='none';document.documentElement.style.overflowX='hidden';
-    bg=el('span','ux-swbg','Xoá');bg.setAttribute('aria-hidden','true');node.appendChild(bg);
+    var p=node.parentNode,cs=getComputedStyle(node);
+    if(getComputedStyle(p).position==='static')p.style.position='relative';
+    if(cs.position==='static')node.style.position='relative';
+    zPrev=node.style.zIndex;node.style.zIndex='1';node.style.transition='none';
+    document.documentElement.style.overflowX='hidden';
+    bg=el('span','ux-swbg','Xoá');bg.setAttribute('aria-hidden','true');
+    bg.style.cssText='left:'+node.offsetLeft+'px;top:'+node.offsetTop+'px;width:'+node.offsetWidth+'px;height:'+node.offsetHeight+'px;border-radius:'+cs.borderRadius;
+    p.insertBefore(bg,node);
   }
   function put(x){node.style.transform=x?'translateX('+x+'px)':''}
   function back(){
     node.style.transition='transform .2s ease';put(0);
-    setTimeout(function(){if(bg){bg.remove();bg=null}node.style.transition='';node.style.overflow='';document.documentElement.style.overflowX=''},220);
+    setTimeout(function(){if(bg){bg.remove();bg=null}node.style.transition='';node.style.zIndex=zPrev;document.documentElement.style.overflowX=''},220);
   }
   node.addEventListener('pointerdown',function(e){
     if(e.pointerType!=='touch'||e.target.closest('input,textarea,select,a'))return;

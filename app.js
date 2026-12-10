@@ -316,6 +316,19 @@ p3.appendChild(el('h3',null,'Xếp hạng chi tiêu mỗi người'));
 var PS=el('div','pst2');p3.appendChild(PS);
 p3.appendChild(el('p','sp-fn','Chia đều cho những người được chọn ở mỗi khoản. Khoản bằng baht được quy đổi sang đồng theo tỉ giá ở trên.'));
 root.appendChild(box);
+/* thanh tab dính đầu trang: cuộn xuống thì ẩn, kéo ngược lên thì hiện */
+(function(){
+  segc.classList.add('segs');
+  var vw=document.getElementById('views');if(!vw)return;
+  var last=vw.scrollTop,acc=0;
+  vw.addEventListener('scroll',function(){
+    var cur=vw.scrollTop,d=cur-last;last=cur;
+    if(d*acc<0)acc=0;acc+=d;
+    var stuck=segc.getBoundingClientRect().top-vw.getBoundingClientRect().top<=14;
+    if(!stuck||cur<=0||acc<-10){segc.classList.remove('segh');if(acc<-10)acc=0}
+    else if(acc>12)segc.classList.add('segh');
+  },{passive:true});
+})();
 showPane(0);updFab();
 
 function err(m){er.textContent=m||''}

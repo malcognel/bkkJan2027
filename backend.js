@@ -7,7 +7,7 @@ if(window.claude&&window.claude.use)return;
 var cfg=window.APP_CONFIG||{},URL=String(cfg.scriptUrl||'').trim();
 window.STANDALONE=true;
 if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(URL))return;   // không cấu hình: chế độ lưu trên máy
-window.blobUrl=function(id){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1200'};
+window.blobUrl=function(id,w){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||1200)};
 
 window.fetchPhotoB64=function(id){return api('?action=img&id='+encodeURIComponent(id)).then(function(r){if(!r||!r.ok)throw new Error('img');return {mime:r.mime,b64:r.b64}})};
 var KEY='';try{KEY=localStorage.getItem('bkk-key')||''}catch(e){}
@@ -67,7 +67,7 @@ function logOp(op,c,i,before,after){
   localSet('log',id,e);
   inflight++;jsonp('action=set&col=log&id='+encodeURIComponent(id)+'&d='+encodeURIComponent(JSON.stringify(e))).then(function(){inflight--;lastWrite=Date.now()},function(){inflight--});
   var ks=Object.keys(data.log||{});
-  if(ks.length>520){ks.sort();ks.slice(0,ks.length-500).forEach(function(k){localDel('log',k);jsonp('action=del&col=log&id='+encodeURIComponent(k)).catch(function(){})})}
+  if(ks.length>340){ks.sort();ks.slice(0,ks.length-300).forEach(function(k){localDel('log',k);jsonp('action=del&col=log&id='+encodeURIComponent(k)).catch(function(){})})}
 }
 window.BKK={who:function(){return WHO},changeWho:function(){return askWho(true)}};
 function api(path){return jsonp(path.replace(/^\?/,''))}
@@ -79,12 +79,12 @@ function post(body){
   return jsonp(q).then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},function(e){inflight--;throw e});
 }
 function upload(mime,b64){
-  var d=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),CH=6000,tot=Math.ceil(d.length/CH);
+  var d=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),CH=7500,tot=Math.ceil(d.length/CH);
   var nm='u'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),i=0;
   function next(){
     if(i>=tot)return jsonp('action=fin&nm='+nm+'&n='+tot+'&mime='+encodeURIComponent(mime)).then(function(r){if(!r||!r.ok)throw new Error((r&&r.err)||'fin');return r});
-    var ps=[];for(var j=i;j<Math.min(tot,i+8);j++)ps.push(jsonp('action=chunk&nm='+nm+'&i='+j+'&p='+d.slice(j*CH,(j+1)*CH)));
-    i+=8;
+    var ps=[];for(var j=i;j<Math.min(tot,i+12);j++)ps.push(jsonp('action=chunk&nm='+nm+'&i='+j+'&p='+d.slice(j*CH,(j+1)*CH)));
+    i+=12;
     return Promise.all(ps).then(function(rs){rs.forEach(function(r){if(!r||!r.ok)throw new Error('chunk')});return next()});
   }
   return next();

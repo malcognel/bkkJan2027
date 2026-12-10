@@ -105,9 +105,9 @@ function shrink(file){
     var u=URL.createObjectURL(file),im=new Image();
     im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
     im.onload=function(){
-      var M=1280,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
+      var M=1080,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
       var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
-      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.8);
+      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.75);
     };
     im.src=u;
   });

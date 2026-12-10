@@ -75,7 +75,7 @@ function renderDay(d){
       a.addEventListener('click',function(ev){ev.stopPropagation()});px.appendChild(a);
     }
     var ph=it.photos.filter(okId);
-    ph.slice(0,4).forEach(function(id){var im=el('img');im.src=blobUrl(id);im.alt='';im.loading='lazy';px.appendChild(im)});
+    ph.slice(0,4).forEach(function(id){var im=el('img');im.src=blobUrl(id,300);im.alt='';im.loading='lazy';im.decoding='async';px.appendChild(im)});
     if(ph.length>4)px.appendChild(el('span','more','+'+(ph.length-4)));
     if(px.childNodes.length)t.appendChild(px);
     var gr=el('button','grip');gr.type='button';gr.setAttribute('aria-label','Kéo để di chuyển mục (hoặc dùng phím mũi tên lên xuống)');gr.innerHTML=IC.grip;
@@ -239,7 +239,7 @@ lb.addEventListener('click',closeLb);document.body.appendChild(lb);
 function paintAlbum(){
   pal.textContent='';
   cur.photos.forEach(function(id,k){
-    var w=el('div','ph'),im=el('img');im.src=blobUrl(id);im.alt='Ảnh '+(k+1);
+    var w=el('div','ph'),im=el('img');im.src=blobUrl(id,500);im.alt='Ảnh '+(k+1);
     im.addEventListener('click',function(){lbi.src=blobUrl(id);lb.hidden=false});
     w.appendChild(im);
     if(AS){var x=el('button','rm','×');x.type='button';x.setAttribute('aria-label','Gỡ ảnh '+(k+1));x.addEventListener('click',function(){cur.photos.splice(k,1);paintAlbum()});w.appendChild(x)}
@@ -266,10 +266,10 @@ document.addEventListener('keydown',function(ev){
 function shrink(file){return new Promise(function(res,rej){
   var u=URL.createObjectURL(file),im=new Image();
   im.onload=function(){
-    var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    var m=1100,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.75)};
+    c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.7)};
   im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
   im.src=u})}
 function pasteImgs(ev){var it=(ev.clipboardData&&ev.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++){if(it[i].kind==='file'&&/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)fs.push(f)}}return fs}

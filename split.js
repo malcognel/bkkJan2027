@@ -108,7 +108,7 @@ function okId(s){return typeof s==='string'&&/^[A-Za-z0-9_-]{4,80}$/.test(s)}
 function paintRc(){
   rp.textContent='';
   S.rcs.forEach(function(id,k){
-    var w=el('div','rpi');var im=el('img');im.src=blobUrl(id);im.alt='Ảnh hoá đơn '+(k+1);
+    var w=el('div','rpi');var im=el('img');im.src=blobUrl(id,300);im.alt='Ảnh hoá đơn '+(k+1);
     var x=el('button','rpx','×');x.type='button';x.setAttribute('aria-label','Gỡ ảnh '+(k+1));
     x.addEventListener('click',function(){S.rcs.splice(k,1);paintRc()});
     w.appendChild(im);w.appendChild(x);rp.appendChild(w);
@@ -118,10 +118,10 @@ function paintRc(){
 function shrink(file){return new Promise(function(res,rej){
   var u=URL.createObjectURL(file),im=new Image();
   im.onload=function(){
-    var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    var m=1100,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.75)};
+    c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.7)};
   im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
   im.src=u})}
 function pasteImgs(ev){var it=(ev.clipboardData&&ev.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++){if(it[i].kind==='file'&&/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)fs.push(f)}}return fs}
@@ -213,7 +213,7 @@ function openDetail(e){
   if(im.length){
     sec('Hoá đơn',im.length);
     var gal=el('div','pal dgal');
-    im.forEach(function(id,k){var w=el('div','ph'),i2=el('img');i2.src=blobUrl(id);i2.alt='Hoá đơn '+(k+1);i2.addEventListener('click',function(){showImg(id)});w.appendChild(i2);gal.appendChild(w)});
+    im.forEach(function(id,k){var w=el('div','ph'),i2=el('img');i2.src=blobUrl(id,600);i2.alt='Hoá đơn '+(k+1);i2.addEventListener('click',function(){showImg(id)});w.appendChild(i2);gal.appendChild(w)});
     dvb.appendChild(gal);
   }
   dv.hidden=false;
@@ -456,7 +456,7 @@ function render(){updHint();
     o.forEach(function(i){m.appendChild(av(i))});
     imgsOf(e).forEach(function(id,k){
       var th=el('button','th');th.type='button';th.setAttribute('aria-label','Xem hoá đơn '+(k+1));
-      var ti=el('img');ti.src=blobUrl(id);ti.alt='';ti.loading='lazy';th.appendChild(ti);
+      var ti=el('img');ti.src=blobUrl(id,240);ti.alt='';ti.loading='lazy';ti.decoding='async';th.appendChild(ti);
       th.addEventListener('click',function(ev){ev.stopPropagation();showImg(id)});m.appendChild(th);
     });
     r.appendChild(m);

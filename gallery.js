@@ -296,7 +296,8 @@ function openView(pg,i){
   top.appendChild(el('span','gl-vc'));
   var ed=btn('gl-vb','Sửa',function(){var it=ITEMS[VIEW.pg][VIEW.i];if(it)openEdit(VIEW.pg,it)});
   var cl=btn('gl-vb gl-vx','Đóng');
-  top.appendChild(ed);top.appendChild(cl);v.appendChild(top);
+  var ab=btn('gl-vb','Album',function(){var g=VIEW.pg;closeView();openAlbum(g)});
+  top.appendChild(ab);top.appendChild(ed);top.appendChild(cl);v.appendChild(top);
   var pv=btn('gl-nav gl-prev','‹',function(){stepView(-1)}),nx=btn('gl-nav gl-next','›',function(){stepView(1)});
   pv.setAttribute('aria-label','Ảnh trước');nx.setAttribute('aria-label','Ảnh sau');v.appendChild(pv);v.appendChild(nx);
   var x0=null;
@@ -413,13 +414,13 @@ function carousel(host,pg){
   var tr=el('div','hero-track');tr.tabIndex=0;h.appendChild(tr);
   var cur=clamp(CUR[pg]||0,0,list.length-1);
   list.forEach(function(s,i){
-    var sl=el('figure','hero-slide');sl.setAttribute('role','button');sl.setAttribute('aria-label','Mở album '+PGN[pg]+', ảnh '+(s.title||i+1));
+    var sl=el('figure','hero-slide');sl.setAttribute('role','button');sl.setAttribute('aria-label','Xem ảnh '+(s.title||i+1));
     var im=el('img');im.src=src(s);im.alt=s.alt||s.title;im.decoding='async';if(i>0)im.loading='lazy';im.draggable=false;im.style.objectPosition=s.pos;sl.appendChild(im);
     var cap=el('figcaption','hero-cap');cap.appendChild(el('b',null,s.title));if(s.sub&&!compact)cap.appendChild(el('small',null,s.sub));sl.appendChild(cap);
-    sl.addEventListener('click',function(){CUR[pg]=cur;openAlbum(pg)});
+    sl.addEventListener('click',function(){CUR[pg]=cur;openView(pg,i)});
     tr.appendChild(sl);
   });
-  var pill=btn('hero-album','Album · '+list.length,function(){CUR[pg]=cur;openAlbum(pg)});pill.setAttribute('aria-label','Mở album '+PGN[pg]+', '+list.length+' ảnh');h.appendChild(pill);
+  var pill=btn('hero-album','▦ Album · '+list.length,function(){CUR[pg]=cur;openAlbum(pg)});pill.setAttribute('aria-label','Mở album '+PGN[pg]+', '+list.length+' ảnh');h.appendChild(pill);
   var many=list.length>8,dots=el('div','hero-dots'+(many?' many':''));
   if(list.length>1){
     list.forEach(function(s,i){if(many)return;var d=btn('hero-dot','',function(){go(i,true)});d.setAttribute('aria-label','Ảnh '+(i+1)+'/'+list.length);dots.appendChild(d)});
@@ -436,7 +437,7 @@ function carousel(host,pg){
   function stop(){if(timer){clearInterval(timer);timer=null}}
   var raf=0;tr.addEventListener('scroll',function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(function(){var i=Math.round(tr.scrollLeft/tr.clientWidth);if(i!==cur&&i>=0&&i<list.length){cur=i;mark()}})});
   tr.addEventListener('pointerdown',stop);
-  tr.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(cur+1,true);e.preventDefault()}else if(e.key==='ArrowLeft'){go(cur-1,true);e.preventDefault()}else if(e.key==='Enter'){openAlbum(pg)}});
+  tr.addEventListener('keydown',function(e){if(e.key==='ArrowRight'){go(cur+1,true);e.preventDefault()}else if(e.key==='ArrowLeft'){go(cur-1,true);e.preventDefault()}else if(e.key==='Enter'){openView(pg,cur)}});
   tr.scrollLeft=cur*tr.clientWidth;mark();
   if(!reduce&&list.length>1){timer=setInterval(function(){if(document.hidden||STACK.length||!h.offsetParent)return;go(cur+1)},3000);timers.push(timer)}
 }

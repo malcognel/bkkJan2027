@@ -67,10 +67,14 @@ body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Be Vietnam Pro',sy
 }
 
 @media (max-width:599px){
-  .chip{display:flex;align-items:center;justify-content:center;font-size:0;line-height:0;padding:5px 0;border-radius:8px;background:color-mix(in srgb,var(--k,var(--mut)) 16%,var(--card));border-left:0;border-top:3px solid var(--k,var(--mut))}
-  .chip .ic{margin:0;width:16px;height:16px;vertical-align:0;color:var(--ink)}
-  .loc{font-size:7.5px;overflow-wrap:anywhere;word-break:normal;hyphens:none}
-  .cell{padding:6px 3px 5px}
+  .cal{padding:16px 6px 12px}
+  .grid{gap:3px}
+  .cell{padding:6px 1px 5px;gap:3px;border-radius:12px}
+  .n{font-size:16px;padding-left:2px}
+  .loc{font-size:6.6px;letter-spacing:0;line-height:1.15;font-weight:800;word-break:keep-all;overflow-wrap:normal;hyphens:none;padding-left:2px}
+  .chip{display:block;font-size:7.8px;line-height:1.15;font-weight:700;letter-spacing:-.01em;text-align:center;padding:3px 1px 3px;border-radius:7px;word-break:keep-all;overflow-wrap:normal;hyphens:none;background:color-mix(in srgb,var(--k,var(--mut)) 18%,var(--card));border-left:0;border-top:3px solid var(--k,var(--mut));color:var(--ink)}
+  .chip .ic{display:none}
+  .chip>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }
 .stay{margin-top:12px}
 .stay-t{font-size:12px;color:var(--mut);margin:0 4px 6px;font-weight:600}
@@ -1234,3 +1238,16 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .tyact{display:flex;gap:8px;flex-wrap:wrap}
 .tyact .btn,.tyact .btn2{flex:1;min-width:90px}
 .tyact [hidden]{display:none}
+
+/* Trang chủ trên điện thoại: ô lịch hẹp, chữ nhỏ vừa khít, ngắt dòng theo cụm */
+@media (max-width:599px){
+  .cal{padding:16px 6px 12px}
+  .grid{gap:3px}
+  .cell{padding:6px 1px 5px;gap:3px;border-radius:12px}
+  .cell.on{border-top-width:3px}
+  .cell .n{font-size:16px;padding-left:2px}
+  .cell .loc{font-size:6.2px;letter-spacing:-.02em;line-height:1.15;font-weight:800;word-break:keep-all;overflow-wrap:normal;hyphens:none;padding-left:2px}
+  .cell .chip{display:block;font-size:7.3px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-align:center;padding:3px 0;border-radius:7px;word-break:keep-all;overflow-wrap:normal;hyphens:none;background:color-mix(in srgb,var(--k,var(--mut)) 18%,var(--card));border-left:0;border-top:3px solid var(--k,var(--mut));color:var(--ink)}
+  .cell .chip .ic{display:none}
+  .cell .chip>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+}

@@ -7,7 +7,10 @@ var DEF=[
  {id:'d1',f:'img/bangkok.webp',title:'Bangkok',sub:'12–18/01/2027 · 6 người',ph:'50% 38%',pb:'50% 30%',alt:'Tượng thần giữ chùa sơn màu rực rỡ dưới trời xanh'},
  {id:'d2',f:'img/thailand.webp',title:'Thailand',sub:'Tuk-tuk, đền chùa, trà sữa Thái',ph:'50% 62%',pb:'50% 70%',alt:'Xe tuk-tuk xanh vàng trên nền poster cam'},
  {id:'d3',f:'img/sawasdee.webp',title:'Sawasdee',sub:'Chào buổi tối ở phố',ph:'50% 48%',pb:'50% 45%',alt:'Chồng bảng chào mừng nhiều thứ tiếng trên thân cây'},
- {id:'d4',f:'img/golden.webp',title:'Golden hour',sub:'Tượng Phật vàng giữa phố',ph:'55% 42%',pb:'55% 40%',alt:'Đầu tượng Phật vàng nhìn qua khe giữa các toà nhà'}
+ {id:'d4',f:'img/golden.webp',title:'Golden hour',sub:'Tượng Phật vàng giữa phố',ph:'55% 42%',pb:'55% 40%',alt:'Đầu tượng Phật vàng nhìn qua khe giữa các toà nhà'},
+ {id:'d5',f:'img/cho-mau.webp',title:'Chợ nhiều màu',sub:'Chữ Thái trên từng chồng thùng',ph:'50% 50%',pb:'50% 45%',alt:'Những chồng thùng nhựa nhiều màu có chữ Thái'},
+ {id:'d6',f:'img/hoang-hon.webp',title:'Bangkok hoàng hôn',sub:'Chùa vàng bên sông',ph:'50% 60%',pb:'50% 65%',alt:'Các ngôi chùa vàng bên sông dưới trời hoàng hôn'},
+ {id:'d7',f:'img/song.webp',title:'Sông Chao Phraya',sub:'Thuyền đuôi dài lúc chiều tà',ph:'50% 40%',pb:'50% 36%',alt:'Thuyền trên sông trước đường chân trời Bangkok'}
 ];
 var BAN={'v-ngay':1,'v-tien':0,'v-chot':2};          /* tab -> vị trí ảnh trong danh sách */
 var LSK='bkk-gallery';                                /* chế độ chạy trên máy: lưu cả ảnh trong localStorage */

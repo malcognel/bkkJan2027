@@ -1220,3 +1220,17 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .ux-toast{width:calc(100vw - 32px);max-width:480px;bottom:calc(112px + env(safe-area-inset-bottom));border-radius:22px;padding:12px 10px 12px 18px;justify-content:space-between;box-sizing:border-box}
 .ux-toast .ux-tm{flex:1;min-width:0;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}
 .ux-ub{flex:none;white-space:nowrap;padding:0 14px;border-radius:999px;background:color-mix(in srgb,var(--bg) 14%,transparent)}
+
+.tyc{position:relative;padding-right:12px}
+.tyc .tye{margin-left:8px;width:24px;height:24px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;background:color-mix(in srgb,currentColor 14%,transparent);cursor:pointer}
+.tyc .tye:focus-visible{outline:2px solid currentColor}
+.tyadd{--k:var(--mut);border-style:dashed;color:var(--mut)}
+.tyed{margin:0 0 12px;padding:12px;border-radius:var(--r-md);border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.tyed input[type=text]{border-width:2px}
+.tysw{display:flex;flex-wrap:wrap;gap:10px}
+.tysb{all:unset;box-sizing:border-box;width:32px;height:32px;border-radius:50%;cursor:pointer;border:3px solid var(--card);box-shadow:0 0 0 1px var(--line)}
+.tysb.on{box-shadow:0 0 0 3px var(--ink)}
+.typk{width:100%;height:40px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:2px}
+.tyact{display:flex;gap:8px;flex-wrap:wrap}
+.tyact .btn,.tyact .btn2{flex:1;min-width:90px}
+.tyact [hidden]{display:none}

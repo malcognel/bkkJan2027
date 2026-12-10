@@ -113,7 +113,10 @@ function shrink(file){
   });
 }
 function blobToData(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(r.result)};r.onerror=rej;r.readAsDataURL(b)})}
-function storeImage(blob,data){return remote&&AS?AS.upload(blob).then(function(x){return x.id}):Promise.resolve(data)}
+function storeImage(blob,data,pg){
+  if(!(remote&&AS))return Promise.resolve(data);
+  return AS.upload(blob).then(function(x){if(window.BKKMedia)window.BKKMedia.register(x.id,{from:'album',pg:pg});return x.id});
+}
 
 /* ---------- lớp phủ (dialog) dùng chung ---------- */
 var STACK=[];
@@ -184,7 +187,7 @@ function bulkAdd(pg,files,msg,s){
     }
     msg.textContent='Đang tải ảnh '+(k+1)+'/'+files.length+'…';
     var f=files[k];k++;
-    shrink(f).then(function(b){return blobToData(b).then(function(d){return storeImage(b,d)})})
+    shrink(f).then(function(b){return blobToData(b).then(function(d){return storeImage(b,d,pg)})})
       .then(function(v){return put(uid(),{pg:pg,img:v,title:'',sub:'',pos:'50% 50%',ord:base+k*10,t:Date.now()})})
       .catch(function(){fail++}).then(next);
   }
@@ -261,11 +264,11 @@ function openEdit(pg,it,fresh){
     save.disabled=true;msg.textContent=(fresh||repl)?'Đang tải ảnh lên…':'Đang lưu…';
     var base={title:f1.i.value.trim(),sub:f2.i.value.trim(),pos:st.pos},job;
     if(fresh){
-      job=storeImage(fresh.blob,fresh.data).then(function(v){return put(uid(),Object.assign({pg:pg,img:v,ord:nextOrd(pg),t:Date.now()},base))});
+      job=storeImage(fresh.blob,fresh.data,pg).then(function(v){return put(uid(),Object.assign({pg:pg,img:v,ord:nextOrd(pg),t:Date.now()},base))});
     }else{
       var o=Object.assign({},DOCS[it.id]||{},base);
       if(!it.def){o.pg=pg;o.img=it.img;o.t=o.t||Date.now();if(o.ord==null)o.ord=it.ord<1e6?it.ord:nextOrd(pg)}
-      job=repl?storeImage(repl.blob,repl.data).then(function(v){o.img=v;return put(it.id,o)}):put(it.id,o);
+      job=repl?storeImage(repl.blob,repl.data,pg).then(function(v){o.img=v;return put(it.id,o)}):put(it.id,o);
     }
     job.then(function(){s.close()},function(){save.disabled=false;msg.textContent='Chưa lưu được. Thử lại.'});
   };
@@ -448,6 +451,11 @@ function rebuild(){
   if(AL)paintAlbum();
   if(VIEW)paintView();
 }
+window.BKKGallery={
+  add:function(pg,img){return put(uid(),{pg:pg,img:img,title:'',sub:'',pos:'50% 50%',ord:nextOrd(pg),t:Date.now()})},
+  pages:function(){return PG.slice()},
+  assets:function(){return Object.keys(DOCS).map(function(k){var o=DOCS[k];return o&&o.img&&!/^data:/.test(o.img)?o.img:null}).filter(Boolean)}
+};
 function init(){
   compute();rebuild();connect();
   /* nếu app vẽ lại nội dung tab thì gắn lại */

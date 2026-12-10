@@ -5,6 +5,7 @@
 var K='bkk-avatar:';
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
 
+var NAMES=['Lâm','Mai','Công','Tiên','Bảo','Jen'];
 var AV={},subs=[];            /* tên -> dataURL ảnh đại diện (đồng bộ qua collection 'avatars') */
 var adb=null,pend={},MAXLEN=3800,status=function(){};
 /* JPEG vuông, nhỏ dần tới khi chuỗi dataURL <= MAXLEN (URL gửi lên Apps Script có giới hạn độ dài) */
@@ -17,17 +18,19 @@ function encode(im){
   }
   return out;
 }
+/* Máy chủ chỉ nhận id gồm A-Z a-z 0-9 _ - : tên có dấu (Lâm, Công, Tiên, Bảo) bị từ chối nếu dùng làm id. Dùng khoá ASCII. */
+function avKey(n){return String(n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[đĐ]/g,'d').toLowerCase().replace(/[^a-z0-9]/g,'')||'u'}
 function curName(){return window.BKK&&window.BKK.who?window.BKK.who():''}
 /* gửi (hoặc xoá) ảnh lên máy chủ; chưa kết nối thì xếp hàng gửi sau */
 function sync(n,d){
   if(!adb){pend[n]=d;status('Chưa kết nối máy chủ, ảnh sẽ được gửi khi kết nối.');return Promise.resolve()}
   delete pend[n];
-  var r;try{r=d?adb.collection('avatars').doc(n).set({img:d}):adb.collection('avatars').doc(n).delete()}catch(e){r=Promise.reject(e)}
+  var r;try{r=d?adb.collection('avatars').doc(avKey(n)).set({img:d}):adb.collection('avatars').doc(avKey(n)).delete()}catch(e){r=Promise.reject(e)}
   status('Đang đồng bộ…');
-  return Promise.resolve(r).then(function(){status('Đã lưu và đồng bộ.')},function(){status('Chưa đồng bộ được lên máy chủ. Thử chọn lại ảnh.')});
+  return Promise.resolve(r).then(function(){status('Đã lưu và đồng bộ.')},function(e){status('Chưa đồng bộ được lên máy chủ'+(e&&e.message?' ('+e.message+')':'')+'. Thử chọn lại ảnh.')});
 }
 function getLocal(n){try{return localStorage.getItem(K+n)||''}catch(e){return ''}}
-function avOf(n){return AV[n]||getLocal(n)||''}
+function avOf(n){return AV[avKey(n)]||getLocal(n)||''}
 function paintEl(a,n){
   var d=avOf(n);
   a.style.backgroundImage=d?'url("'+d+'")':'';
@@ -51,12 +54,12 @@ function connect(){
       AV=m;
       /* ảnh đã lưu trên máy này nhưng chưa có trên máy chủ (lần gửi trước lỗi): thu nhỏ rồi gửi lại */
       var me=curName(),loc=me&&getLocal(me);
-      if(!healed&&me&&loc&&!m[me]&&!(me in pend)){
+      if(!healed&&me&&loc&&!m[avKey(me)]&&!(me in pend)){
         healed=true;
         if(loc.length<=MAXLEN)sync(me,loc);
-        else{var im=new Image();im.onload=function(){var e=encode(im);try{localStorage.setItem(K+me,e)}catch(x){}AV[me]=e;sync(me,e);applyAll()};im.src=loc}
+        else{var im=new Image();im.onload=function(){var e=encode(im);try{localStorage.setItem(K+me,e)}catch(x){}AV[avKey(me)]=e;sync(me,e);applyAll()};im.src=loc}
       }
-      Object.keys(m).forEach(function(n){try{localStorage.setItem(K+n,m[n])}catch(e){}});
+      NAMES.forEach(function(n){var d=m[avKey(n)];if(d){try{localStorage.setItem(K+n,d)}catch(e){}}});
       applyAll();
     });
   }).catch(function(){});
@@ -75,7 +78,7 @@ function init(){
   function putAv(d){
     var n=name();if(!n)return false;
     try{if(d)localStorage.setItem(K+n,d);else localStorage.removeItem(K+n)}catch(e){return false}
-    if(d)AV[n]=d;else delete AV[n];
+    if(d)AV[avKey(n)]=d;else delete AV[avKey(n)];
     status=function(t){msg.textContent=t};
     sync(n,d);
     applyAll();
@@ -130,6 +133,7 @@ function init(){
     try{if(window.caches&&caches.keys){caches.keys().then(function(ks){return Promise.all(ks.map(function(k){return caches.delete(k)}))}).then(go,go);return}}catch(e){}
     go();
   });
+  row('Media','Kho ảnh đã tải lên',function(){close();if(window.BKKMedia)window.BKKMedia.open()});
   var sw=row('Giao diện tối','',function(){if(window.BKKTheme)window.BKKTheme.toggle();paintSw()});
   sw.setAttribute('role','switch');sw.appendChild(el('span','um-sw'));
   function paintSw(){sw.setAttribute('aria-checked',window.BKKTheme&&window.BKKTheme.current()==='dark'?'true':'false')}
@@ -146,6 +150,7 @@ function init(){
       var im=new Image();
       im.onerror=function(){msg.textContent='Không mở được ảnh này.'};
       im.onload=function(){
+        if(window.BKKMedia&&window.BKKMedia.archive)window.BKKMedia.archive(f,'avatar');
         if(!putAv(encode(im))){msg.textContent='Không lưu được ảnh (bộ nhớ trình duyệt đầy).';return}
         refresh();
       };

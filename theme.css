@@ -94,7 +94,13 @@ body{background:var(--bg);color:var(--ink)}
 .hsov .hsbox{background:var(--card);color:var(--ink)}
 .hsov .hsrow{border-bottom-color:var(--line)}
 .hsov .hsrow small{color:var(--mut)}
-.hsov .hsrow button,.hsov .hsbox>button{background:var(--bg);color:var(--ink);border-color:var(--line)}
+.hsov{background:rgba(0,0,0,.5)}
+.hsov .hsbox{max-width:420px;max-height:85vh;border-radius:var(--r-xl) var(--r-xl) 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));border:1px solid var(--line);box-shadow:var(--shadow-md);font-family:inherit}
+@media (min-width:600px){.hsov{align-items:center}.hsov .hsbox{border-radius:var(--r-xl)}}
+.hsov .hsrow{font-size:14px;line-height:1.4}
+.hsov .hsrow button{min-height:44px;padding:0 16px;border-radius:999px;font:inherit;font-size:13px;font-weight:600;background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.hsov .hsbox>button{display:block;margin-top:14px;width:100%;min-height:48px;border:0;border-radius:999px;background:var(--nav-bg);color:var(--nav-fg);font:inherit;font-weight:700;cursor:pointer}
+.bkov .bkbox button,.bkov .bkbox .btn{font-family:inherit}
 
 /* ---------- tab bar: floating pill (4 tabs unchanged) ---------- */
 .tabs{position:fixed;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));max-width:360px;margin:0 auto;padding:6px;gap:2px;

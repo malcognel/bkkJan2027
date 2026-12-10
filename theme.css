@@ -146,3 +146,24 @@ body{background:var(--bg);color:var(--ink)}
 .exsw{background:var(--del)}
 @media (prefers-reduced-motion:reduce){.tab{transition:none}}
 .av[data-n],.umav{background-size:cover!important;background-position:center!important}
+
+/* ---------- ảnh trang trí (gallery.js) ---------- */
+.hero{position:relative;margin:4px 0 14px}
+.hero-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;border-radius:var(--r-xl);outline-offset:3px}
+.hero-track::-webkit-scrollbar{display:none}
+.hero-slide{position:relative;flex:0 0 100%;scroll-snap-align:center;margin:0;height:min(58vw,300px);min-height:220px;background:var(--line);overflow:hidden}
+.hero-slide img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-slide::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%);pointer-events:none}
+.hero-cap{position:absolute;left:18px;right:18px;bottom:16px;z-index:1;color:#fff;display:flex;flex-direction:column;gap:2px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+.hero-cap b{font-size:26px;line-height:1.1;letter-spacing:-.01em}
+.hero-cap small{font-size:13px;font-weight:500;opacity:.95}
+.hero-dots{position:absolute;right:14px;top:14px;display:flex;gap:4px;z-index:2;padding:6px 8px;border-radius:999px;background:rgba(0,0,0,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero-dot{position:relative;width:8px;height:8px;padding:0;border:0;border-radius:999px;background:rgba(255,255,255,.55);cursor:pointer;transition:width .25s,background .25s}
+.hero-dot::after{content:"";position:absolute;inset:-8px -2px}
+.hero-dot.on{width:20px;background:var(--sun)}
+.ban{position:relative;margin:4px 0 12px;height:96px;border-radius:var(--r-lg);overflow:hidden;background:var(--line)}
+.ban img{width:100%;height:100%;object-fit:cover;display:block}
+.ban::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.5),rgba(0,0,0,0) 65%)}
+.ban-cap{position:absolute;left:16px;bottom:12px;z-index:1;color:#fff;font-weight:700;font-size:18px;text-shadow:0 1px 8px rgba(0,0,0,.45)}
+@media (min-width:600px){.hero-slide{height:340px}.ban{height:120px}}
+@media (prefers-reduced-motion:reduce){.hero-dot{transition:none}}

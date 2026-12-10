@@ -197,3 +197,4 @@ body{background:var(--bg);color:var(--ink)}
 .gl-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;font-size:28px;line-height:1;cursor:pointer;backdrop-filter:blur(8px)}
 .gl-prev{left:10px}.gl-next{right:10px}
 .gl-vb:focus-visible,.gl-nav:focus-visible,.hero-add:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.hero-dots.many{color:#fff;font-size:12px;font-weight:700;padding:5px 12px}

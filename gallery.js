@@ -5,7 +5,7 @@
    Dữ liệu ở collection 'gallery' (đồng bộ mọi máy): {pg, img, title, sub, pos, ord, t}. File ảnh upload lên kho ảnh chung (assets).
    Ảnh mẫu trong img/ là mục mặc định của từng trang, sửa/xoá/đổi thứ tự được lưu dạng ghi đè cùng collection. */
 (function(){
-var PG=[['v-lich','Trang chủ'],['v-ngay','Lịch'],['v-tien','Chi tiêu'],['v-chot','Cần chốt']];
+var PG=[['v-lich','Trang chủ'],['v-ngay','Lịch'],['v-tien','Chi tiêu'],['v-chot','To do']];
 var PGN={};PG.forEach(function(p){PGN[p[0]]=p[1]});
 var DEF={
  'v-lich':[
@@ -71,6 +71,7 @@ function putMany(map){
   return Promise.all(Object.keys(map).map(function(id){return writeOne(id,map[id])}));
 }
 function put(id,o){var m={};m[id]=o;return putMany(m)}
+function mdrop(ids,from,pg){return window.BKKMedia&&window.BKKMedia.dropFrom?window.BKKMedia.dropFrom(ids,from,pg):function(){}}
 function drop(it){
   if(it.def)return put(it.id,Object.assign({},DOCS[it.id]||{},{del:1}));
   delete DOCS[it.id];compute();rebuild();
@@ -252,9 +253,9 @@ function openEdit(pg,it,fresh){
     var del=btn('gl-danger','Xoá ảnh này');
     del.onclick=function(){
       var prev=DOCS[it.id]?JSON.parse(JSON.stringify(DOCS[it.id])):null;
-      BKKUX.del({title:'Xoá ảnh này khỏi album?',text:'Ảnh vẫn còn trong Media.',done:'Đã xoá ảnh khỏi album.',run:function(){
+      BKKUX.del({title:'Xoá ảnh này khỏi album?',text:'Ảnh tải lên từ album này cũng sẽ mất khỏi Media.',done:'Đã xoá ảnh khỏi album.',run:function(){
         del.disabled=true;
-        return drop(it).then(function(){s.close();closeView();return function(){return put(it.id,it.def?Object.assign({},prev||{},{del:0}):prev)}},function(){del.disabled=false;msg.textContent='Chưa xoá được. Thử lại.';throw new Error('x')});
+        return drop(it).then(function(){var rs=mdrop([it.img],'album',it.pg);s.close();closeView();return function(){rs();return put(it.id,it.def?Object.assign({},prev||{},{del:0}):prev)}},function(){del.disabled=false;msg.textContent='Chưa xoá được. Thử lại.';throw new Error('x')});
       }});
     };
     s.bd.appendChild(del);

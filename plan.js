@@ -93,12 +93,14 @@ function removeItem(it){
   else{delete ov[it.id];if(db){try{db.collection('plan').doc(it.id).delete().catch(function(){pst.textContent='Không xoá được.'})}catch(e){}}else lsSet()}
   renderAll();
 }
+function mdrop(ids,from,pg){return window.BKKMedia&&window.BKKMedia.dropFrom?window.BKKMedia.dropFrom(ids,from,pg):function(){}}
 function askRemove(it,after){
   if(!ready)return;
   var prev=ov[it.id]?JSON.parse(JSON.stringify(ov[it.id])):null;
   BKKUX.del({title:'Xoá mục này?',text:it.text||'(chưa đặt tên)',done:'Đã xoá mục.',run:function(){
-    removeItem(it);if(after)after();
+    removeItem(it);if(after)after();var rs=mdrop(it.photos||[],'lich');
     return function(){
+      rs();
       if(prev){ov[it.id]=prev;persist(it.id,prev)}
       else{delete ov[it.id];if(db){try{db.collection('plan').doc(it.id).delete().catch(function(){})}catch(e){}}else lsSet()}
       renderAll();
@@ -313,6 +315,7 @@ bs.addEventListener('click',function(){
   if(!ready){pme.textContent='Đang kết nối, đợi vài giây.';return}
   var it=cur.it,id=it?it.id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   var prev=ov[id]||{};
+  if(it)mdrop((it.photos||[]).filter(function(x){return cur.photos.indexOf(x)<0}),'lich');
   var nd=+fDay.value||cur.d;
   var o={day:nd,lbl:fLbl.value.trim(),text:text,note:fNote.value.trim(),tiktok:tk,photos:cur.photos.slice(),t:prev.t||Date.now()};
   if(typeof prev.pos==='number'&&nd===cur.d)o.pos=prev.pos;

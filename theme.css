@@ -419,3 +419,18 @@ html.gl-lock{overflow:hidden}
 .ux-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:99980;display:flex;align-items:center;gap:14px;max-width:min(420px,calc(100vw - 24px));padding:12px 14px 12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:15px;font-weight:600}
 .ux-ub{border:0;background:transparent;color:var(--sun);font:inherit;font-weight:800;min-height:36px;padding:0 6px;cursor:pointer}
 .ux-swbg{position:absolute;top:0;bottom:0;left:100%;width:150px;display:flex;align-items:center;padding-left:22px;background:var(--del);color:#fff;font-weight:800;border-radius:0 var(--r-md) var(--r-md) 0}
+/* Media: thư mục, nhóm theo ngày, chọn nhiều, sửa */
+.md-fl{display:flex;gap:8px;overflow-x:auto;padding:0 16px 10px;flex:none;scrollbar-width:none}
+.md-fl::-webkit-scrollbar{display:none}
+.md-fc{flex:none;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer;white-space:nowrap}
+.md-fc.on{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
+.md-grp{margin:14px 2px 8px;font-size:15px;font-weight:700;color:var(--ink)}
+.md-grp:first-child{margin-top:2px}
+.md-ck{position:absolute;right:8px;top:8px;z-index:3;width:26px;height:26px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);color:var(--on-sun);font-weight:800;font-size:15px;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.gl-tile.md-on .md-ck{background:var(--sun);border-color:var(--sun)}
+.gl-tile.md-on{outline:3px solid var(--sun);outline-offset:-3px}
+.md-delb,.md-del{background:var(--del)!important;border-color:var(--del)!important;color:#fff!important}
+.md-ed{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.md-in{flex:1 1 140px;min-height:40px;padding:0 12px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font:inherit;font-size:14px}
+.md-in option{color:#000}
+.md-del{margin-top:10px}

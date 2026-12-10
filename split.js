@@ -321,6 +321,7 @@ function addExp(){
   err('');
   var old=S.edit?S.exp.filter(function(x){return x.id===S.edit})[0]:null;
   var e={id:old?old.id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),desc:d,amt:a,cur:fc.value,date:fdt.value,cat:S.cat,pay:+fp.value,own:S.sel.slice(),t:old?(old.t||Date.now()):Date.now(),imgs:S.rcs.slice()};
+  if(old)mdrop(imgsOf(old).filter(function(x){return e.imgs.indexOf(x)<0}),'chitieu');
   if(old){S.exp=S.exp.map(function(x){return x.id===e.id?e:x})}else S.exp.push(e);
   if(S.db){
     try{S.db.collection('expenses').doc(e.id).set(e).catch(function(){err('Không lưu được. Có thể bạn chưa có quyền ghi: nhờ chủ lịch cấp quyền Contributor.')})}
@@ -331,13 +332,14 @@ function addExp(){
 add.addEventListener('click',addExp);
 [fd,fa].forEach(function(i){i.addEventListener('keydown',function(ev){if(ev.key==='Enter')addExp()})});
 
+function mdrop(ids,from,pg){return window.BKKMedia&&window.BKKMedia.dropFrom?window.BKKMedia.dropFrom(ids,from,pg):function(){}}
 function askDelExp(id,after){
   var e=S.exp.filter(function(x){return x.id===id})[0];if(!e)return;
   var snap=JSON.parse(JSON.stringify(e));
   BKKUX.del({title:'Xoá khoản chi?',text:e.desc+' · '+vnd(e.amt),done:'Đã xoá khoản chi.',run:function(){
-    delExp(id);if(after)after();
+    delExp(id);if(after)after();var rs=mdrop(imgsOf(snap),'chitieu');
     return function(){
-      S.exp.push(snap);
+      rs();S.exp.push(snap);
       if(S.db){try{S.db.collection('expenses').doc(snap.id).set(snap).catch(function(){err('Không khôi phục được.')})}catch(x){}}else lsSet();
       render();
     };

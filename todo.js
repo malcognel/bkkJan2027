@@ -78,13 +78,15 @@ function delCard(c){
   render();
 }
 /* xoá có hộp xác nhận + thông báo hoàn tác */
+function mdrop(ids,from,pg){return window.BKKMedia&&window.BKKMedia.dropFrom?window.BKKMedia.dropFrom(ids,from,pg):function(){}}
 function askDelCard(c){
   var snap=ov[c.id]?JSON.parse(JSON.stringify(ov[c.id])):null,cms={};
   Object.keys(ov).forEach(function(k){var o=ov[k];if(k.charAt(0)==='m'&&o&&o.c===c.id)cms[k]=JSON.parse(JSON.stringify(o))});
   return BKKUX.del({title:'Xoá việc này?',text:c.text,done:'Đã xoá việc.',run:function(){
     if(pop&&pop.id===c.id)closePop();
-    delCard(c);
+    delCard(c);var rs=mdrop(c.im||[],'cancho');
     return function(){
+      rs();
       if(c.id.charAt(0)==='n'){if(snap){ov[c.id]=snap;writeDoc(c.id,snap)}}else patch(c.id,{del:0});
       Object.keys(cms).forEach(function(k){ov[k]=cms[k];writeDoc(k,cms[k])});
       if(!db)lsSet();render();if(pop)buildPop();
@@ -372,7 +374,7 @@ function buildPop(){
   c.im.forEach(function(iid,k){
     var w=el('div','td-th'),im=el('img');im.src=window.blobUrl?window.blobUrl(iid,300):'';im.alt='Ảnh '+(k+1);im.loading='lazy';
     var o=btn('td-tho',null,function(){bigImg(iid)});o.setAttribute('aria-label','Xem ảnh '+(k+1));
-    var rm=btn('td-rm','',function(){var old=c.im.slice();BKKUX.del({title:'Gỡ ảnh khỏi việc này?',text:'Ảnh vẫn còn trong Media.',ok:'Gỡ',done:'Đã gỡ ảnh.',run:function(){patch(c.id,{im:old.filter(function(z,j){return j!==k})});if(pop)buildPop();return function(){patch(c.id,{im:old});if(pop)buildPop()}}})});rm.innerHTML=svg(IC.x,14);rm.setAttribute('aria-label','Gỡ ảnh '+(k+1));
+    var rm=btn('td-rm','',function(){var old=c.im.slice();BKKUX.del({title:'Gỡ ảnh khỏi việc này?',text:'Ảnh cũng sẽ mất khỏi Media.',ok:'Gỡ',done:'Đã gỡ ảnh.',run:function(){patch(c.id,{im:old.filter(function(z,j){return j!==k})});var rs=mdrop([iid],'cancho');if(pop)buildPop();return function(){rs();patch(c.id,{im:old});if(pop)buildPop()}}})});rm.innerHTML=svg(IC.x,14);rm.setAttribute('aria-label','Gỡ ảnh '+(k+1));
     w.appendChild(im);w.appendChild(o);w.appendChild(rm);ph.appendChild(w);
   });
   var up=document.createElement('input');up.type='file';up.accept='image/*';up.multiple=true;up.hidden=true;up.className='td-file';

@@ -16,8 +16,9 @@ var cl=el('button','bkcl','Đóng');cl.type='button';
 var ta=el('textarea','bkta');ta.rows=3;ta.placeholder='Nội dung sao lưu hiện ở đây. Để khôi phục: dán nội dung vào đây rồi bấm Khôi phục từ nội dung dán.';
 var b3=el('button','bkact alt','Sao chép nội dung');b3.type='button';
 var b4=el('button','bkact alt','Khôi phục từ nội dung dán');b4.type='button';
+var b5=el('button','bkact','Đẩy sang web mới (kèm ảnh)');b5.type='button';b5.hidden=!!window.STANDALONE;
 var note=el('p','bknote','Khôi phục sẽ ghi đè các mục trùng mã và thêm mục mới, không xoá mục đang có. Ảnh được tải lên lại.');
-box.append(h,msg,b1,b3,ta,b4,b2,fi,note,cl);ov.appendChild(box);document.body.appendChild(ov);
+box.append(h,msg,b5,b1,b3,ta,b4,b2,fi,note,cl);ov.appendChild(box);document.body.appendChild(ov);
 btn.addEventListener('click',function(){msg.textContent='';ov.hidden=false});
 cl.addEventListener('click',function(){ov.hidden=true});
 ov.addEventListener('click',function(e){if(e.target===ov)ov.hidden=true});
@@ -98,4 +99,46 @@ b3.addEventListener('click',function(){
   say(ok?'Đã sao chép '+Math.round(ta.value.length/1024)+' KB.':'Không tự sao chép được: nhấn giữ vào ô, chọn Chọn tất cả rồi Sao chép.');
 });
 b4.addEventListener('click',function(){var t=ta.value.trim();if(!t){say('Dán nội dung sao lưu vào ô trước.');return}doImport(t)});
+
+/* Chỉ dùng trong artifact: đẩy toàn bộ dữ liệu và ảnh sang Google Drive của web mới. */
+var NEW_URL=String((window.APP_CONFIG||{}).scriptUrl||'');
+function jp(qs){return new Promise(function(res,rej){
+  var n='mg'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),s=document.createElement('script'),fin=false;
+  var to=setTimeout(function(){end();rej(new Error('timeout'))},25000);
+  function end(){fin=true;clearTimeout(to);try{delete window[n]}catch(e){}if(s.parentNode)s.parentNode.removeChild(s)}
+  window[n]=function(r){if(fin)return;end();res(r)};s.onerror=function(){if(fin)return;end();rej(new Error('network'))};
+  s.src=NEW_URL+'?'+qs+'&callback='+n;document.head.appendChild(s)})}
+function up(mime,data){return new Promise(function(res,rej){
+  var tok='t'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
+  var ifr=document.createElement('iframe');ifr.name='f'+tok;ifr.style.display='none';
+  var f=document.createElement('form');f.method='POST';f.action=NEW_URL;f.target=ifr.name;f.style.display='none';
+  [['a','up'],['mime',mime],['b64',data],['tok',tok]].forEach(function(p){var i=document.createElement('input');i.type='hidden';i.name=p[0];i.value=p[1];f.appendChild(i)});
+  var to=setTimeout(function(){cl();rej(new Error('timeout'))},60000);
+  function cl(){clearTimeout(to);window.removeEventListener('message',om);if(f.parentNode)f.parentNode.removeChild(f);if(ifr.parentNode)ifr.parentNode.removeChild(ifr)}
+  function om(ev){var d=ev.data;if(!d||d.bkk!==tok)return;cl();if(d.r&&d.r.ok)res(d.r);else rej(new Error((d.r&&d.r.err)||'fail'))}
+  window.addEventListener('message',om);document.body.appendChild(ifr);document.body.appendChild(f);f.submit()})}
+async function doMigrate(){
+  b1.disabled=b2.disabled=b5.disabled=true;
+  try{
+    if(!NEW_URL){say('Thiếu địa chỉ script trong config.js.');return}
+    var db=await getDb();if(!db){say('Không đọc được dữ liệu artifact.');return}
+    say('Đang đọc dữ liệu...');
+    var cols={},ids=[];
+    for(var i=0;i<COLS.length;i++){cols[COLS[i]]={};(await once(db,COLS[i])).forEach(function(d){cols[COLS[i]][d.id]=d.data;photoIds(d.data,ids)})}
+    var rate=await onceDoc(db,'settings/rate');
+    var map={},bad=0;
+    for(var k=0;k<ids.length;k++){say('Đang chuyển ảnh '+(k+1)+'/'+ids.length+'...');
+      try{var r=await fetch('/_blob/'+ids[k]);if(!r.ok)throw new Error('blob');var bl=await r.blob();
+        var u=await up(bl.type||'image/jpeg',await b64(bl));map[ids[k]]=u.id}catch(e){bad++}}
+    var n=0;
+    for(var c=0;c<COLS.length;c++){var keys=Object.keys(cols[COLS[c]]);
+      for(var m=0;m<keys.length;m++){say('Đang ghi '+COLS[c]+' '+(m+1)+'/'+keys.length+'...');
+        var rr=await jp('action=set&col='+encodeURIComponent(COLS[c])+'&id='+encodeURIComponent(keys[m])+'&d='+encodeURIComponent(JSON.stringify(remap(cols[COLS[c]][keys[m]],map))));
+        if(!rr||!rr.ok)throw new Error((rr&&rr.err)||'ghi lỗi');n++}}
+    if(rate&&rate.v>0){var r2=await jp('action=set&col=settings&id=rate&d='+encodeURIComponent(JSON.stringify({v:Number(rate.v)})));}
+    say('Xong: '+n+' mục, '+Object.keys(map).length+'/'+ids.length+' ảnh'+(bad?(', '+bad+' ảnh lỗi'):'')+'.');
+  }catch(e){say('Lỗi: '+(e&&e.message||e))}
+  finally{b1.disabled=b2.disabled=b5.disabled=false}
+}
+b5.addEventListener('click',doMigrate);
 })();

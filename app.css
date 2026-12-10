@@ -1010,3 +1010,10 @@ a.tm-it{text-decoration:none;color:inherit}
 .sphm::before{content:"";position:absolute;left:50%;top:-6px;width:10px;height:10px;margin-left:-5px;background:var(--card);border-left:1px solid var(--line);border-top:1px solid var(--line);transform:rotate(45deg)}
 .sphb{flex:none;min-height:40px;justify-content:flex-start;padding:0 14px;border-radius:10px;background:transparent;color:var(--ink);font-size:14px;font-weight:600}
 .sphb:hover,.sphb:active{background:var(--bkk-t)}
+
+/* menu hiện ngay dưới số tiền tổng, không đè nội dung */
+.sphm{position:relative;left:auto;top:auto;transform:none;z-index:auto;width:auto;flex-direction:row;justify-content:center;gap:6px;margin:14px auto 2px;padding:5px;box-shadow:none;background:var(--bg);border:0;border-radius:999px;display:inline-flex}
+.sphm[hidden]{display:none}
+.sphm::before{display:none}
+.sphb{flex:none;min-height:34px;padding:0 16px;border-radius:999px;background:var(--card);box-shadow:var(--shadow-sm);font-size:14px}
+.sphb:hover,.sphb:active{background:var(--sun);color:var(--on-sun)}

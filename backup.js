@@ -126,17 +126,24 @@ async function doMigrate(){
     var cols={},ids=[];
     for(var i=0;i<COLS.length;i++){cols[COLS[i]]={};(await once(db,COLS[i])).forEach(function(d){cols[COLS[i]][d.id]=d.data;photoIds(d.data,ids)})}
     var rate=await onceDoc(db,'settings/rate');
-    var map={},bad=0,sent=[];
+    var map={},bad=0,sent=[],lastErr='';
     for(var k=0;k<ids.length;k++){say('Đang chuyển ảnh '+(k+1)+'/'+ids.length+'...');
       try{var r=await fetch('/_blob/'+ids[k]);if(!r.ok)throw new Error('blob');var bl=await r.blob();
-        var nm='mig-'+ids[k]+'.jpg';await fetch(NEW_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'a=up&name='+encodeURIComponent(nm)+'&mime='+encodeURIComponent(bl.type||'image/jpeg')+'&b64='+encodeURIComponent(await b64(bl))});sent.push(ids[k]);map[ids[k]]=''}catch(e){bad++}}
+        var bm=await createImageBitmap(bl),sc=Math.min(1,1400/Math.max(bm.width,bm.height)),cv=document.createElement('canvas');cv.width=Math.round(bm.width*sc);cv.height=Math.round(bm.height*sc);cv.getContext('2d').drawImage(bm,0,0,cv.width,cv.height);
+        var jb=await new Promise(function(o){cv.toBlob(o,'image/jpeg',0.8)});
+        var d64=(await b64(jb)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+        var nm='mig'+ids[k].slice(0,12),CH=3000,tot=Math.ceil(d64.length/CH);
+        for(var ci=0;ci<tot;ci+=4){var ps=[];for(var cj=ci;cj<Math.min(tot,ci+4);cj++)ps.push(jp('action=chunk&nm='+nm+'&i='+cj+'&p='+d64.slice(cj*CH,(cj+1)*CH)));
+          var rs=await Promise.all(ps);rs.forEach(function(x){if(!x||!x.ok)throw new Error('chunk')});say('Ảnh '+(k+1)+'/'+ids.length+': '+Math.min(tot,ci+4)+'/'+tot)}
+        var fr=await jp('action=fin&nm='+nm+'&n='+tot+'&mime=image%2Fjpeg');if(!fr||!fr.ok)throw new Error(fr&&fr.err||'fin');
+        map[ids[k]]=fr.id;sent.push(ids[k])}catch(e){bad++;lastErr=e&&e.message}}
     var n=0;
     for(var c=0;c<COLS.length;c++){var keys=Object.keys(cols[COLS[c]]);
       for(var m=0;m<keys.length;m++){say('Đang ghi '+COLS[c]+' '+(m+1)+'/'+keys.length+'...');
         var rr=await jp('action=set&col='+encodeURIComponent(COLS[c])+'&id='+encodeURIComponent(keys[m])+'&d='+encodeURIComponent(JSON.stringify(remap(cols[COLS[c]][keys[m]],map))));
         if(!rr||!rr.ok)throw new Error((rr&&rr.err)||'ghi lỗi');n++}}
     if(rate&&rate.v>0){var r2=await jp('action=set&col=settings&id=rate&d='+encodeURIComponent(JSON.stringify({v:Number(rate.v)})));}
-    say('Xong: '+n+' mục, đã gửi '+sent.length+'/'+ids.length+' ảnh'+(bad?(', '+bad+' ảnh lỗi'):'')+'.');
+    say('Xong: '+n+' mục, đã gửi '+sent.length+'/'+ids.length+' ảnh'+(bad?(', '+bad+' ảnh lỗi '+lastErr):'')+'.');
   }catch(e){say('Lỗi: '+(e&&e.message||e))}
   finally{b1.disabled=b2.disabled=b5.disabled=false}
 }

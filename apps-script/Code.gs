@@ -107,6 +107,20 @@ function doGet_(q, cb) {
       return out_({ ok: true, mime: bl.getContentType(), b64: Utilities.base64Encode(bl.getBytes()) }, cb);
     } catch (e2) { return out_({ ok: false, err: 'nofile' }, cb); }
   }
+  if (q.action === 'chunk' && okName_(q.nm) && /^[0-9]{1,4}$/.test(q.i || '') && String(q.p || '').length <= 8000) {
+    CacheService.getScriptCache().put('c_' + q.nm + '_' + q.i, q.p, 900);
+    return out_({ ok: true }, cb);
+  }
+  if (q.action === 'fin' && okName_(q.nm) && /^[0-9]{1,4}$/.test(q.n || '')) {
+    var cache = CacheService.getScriptCache(), parts = [];
+    for (var k = 0; k < Number(q.n); k++) {
+      var s = cache.get('c_' + q.nm + '_' + k);
+      if (s === null) return out_({ ok: false, err: 'missing ' + k }, cb);
+      parts.push(s);
+    }
+    var b64 = parts.join('').replace(/-/g, '+').replace(/_/g, '/');
+    return out_(write_({ a: 'up', mime: q.mime, b64: b64, name: q.nm + '.jpg' }), cb);
+  }
   if (q.action === 'set' || q.action === 'del') {
     var body = { a: q.action, c: q.col, i: q.id };
     if (q.action === 'set') { try { body.d = JSON.parse(q.d || ''); } catch (e3) { return out_({ ok: false, err: 'json' }, cb); } }

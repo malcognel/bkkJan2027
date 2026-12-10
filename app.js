@@ -324,7 +324,7 @@ qf.addEventListener('submit',function(ev){
   else lsSet();
   qd.value='';qa.value='';QR=[];paintQR();qd.focus();render();
 });
-p1.appendChild(qf);
+/* form nhanh trên trang đã bỏ: thêm khoản chi qua nút + ở thanh dưới */
 var L=el('div');p1.appendChild(L);
 var TT=el('div','tt');p3.insertBefore(TT,p3.firstChild);
 var bh=el('div','bkh');bh.appendChild(el('h3',null,'Chi tiêu theo'));

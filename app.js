@@ -831,9 +831,9 @@ function applyMove(it,day,idx){
   if(b&&a&&a.p-b.p<1e-6){list.forEach(function(x,i){x.p=(i+1)*1000;saveMeta(x,{pos:x.p})});b=list[idx-1];a=list[idx]}
   if(b&&a)np=(b.p+a.p)/2;else if(b)np=b.p+1000;else if(a)np=a.p-1000;else np=600000;
   var patch={day:day,pos:np},nl=fitLbl(it,list,idx);
-  if(nl){patch.lbl=nl;try{window.BKKUX&&BKKUX.toast('Đã đổi giờ thành '+nl+' cho hợp thứ tự.')}catch(e){}}
   saveMeta(it,patch);
   renderAll();
+  if(nl&&window.BKKUX&&BKKUX.confirm)BKKUX.confirm({title:'Đổi giờ cho hợp thứ tự?',text:'"'+it.text+'" đang là '+it.lbl+' nhưng nằm lệch so với các mục quanh nó. Đổi thành '+nl+'?',ok:'Đổi thành '+nl,cancel:'Giữ '+it.lbl,danger:false}).then(function(yes){if(yes){saveMeta(it,{lbl:nl});renderAll()}});
 }
 function fitLbl(it,list,idx){
   if(!it.lbl)return '';

@@ -83,6 +83,14 @@ function write_(b) {
 function doGet(e) {
   var q = (e && e.parameter) || {};
   var cb = q.callback;
+  try {
+    return doGet_(q, cb);
+  } catch (err) {
+    return out_({ ok: false, err: String(err && err.stack || err) }, cb);
+  }
+}
+
+function doGet_(q, cb) {
   if (q.action === 'list') {
     var v = ver_();
     if (q.v && q.v === v) return out_({ ok: true, same: true, ver: v }, cb);

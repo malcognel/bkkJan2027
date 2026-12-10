@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="color-scheme" content="light dark">
-<link rel="stylesheet" href="app.css?v=6d982c39">
+<link rel="stylesheet" href="app.css?v=3882c366">
 <script src="theme-toggle.js?v=20261210g"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>BKK TRIP 01/27</title>
@@ -11,47 +11,12 @@
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <meta name="claude:search" content="Ứng dụng kế hoạch du lịch Thái Lan 12 đến 18 tháng 1 năm 2027 (Bangkok, Pattaya, đảo Koh Larn) giao diện như app điện thoại, có thanh menu dưới với 4 mục: Lịch, Ngày, Chi tiêu, Cần chốt. Xem lịch tháng, lịch trình từng ngày có kéo thả và vuốt để xoá, thêm link TikTok và album ảnh kỉ niệm, chia tiền cho 5 người kèm ảnh hoá đơn, checklist việc cần chốt. Tông kem, tím, xanh ngọc, có chế độ tối. Tên khác: travel planner, trip itinerary, expense splitter.">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
-<style>
-:root{
-  color-scheme:light;
-  --bg:#f6f2ea;--card:#fffdf8;--ink:#2b2a26;--mut:#7a756a;--line:#e3dccd;
-  --bkk:#7c5cbf;--bkk-t:#ebe4f6;--kl:#14a38b;--kl-t:#d6f1ec;--mv:#b8643f;--mv-t:#f4e1d6;
-  --s1:#d9a441;--s2:#c9783c;--s3:#7c5cbf;--s4:#46557a;
-}
-@media not all{
-  :root{
-    --bg:#1c1b18;--card:#24231f;--ink:#ece7dc;--mut:#9b9588;--line:#38352d;
-    --bkk:#b39ae6;--bkk-t:#2d2640;--kl:#4fd1b8;--kl-t:#17352f;--mv:#e08a62;--mv-t:#3b2a21;
-    --s1:#e3b95c;--s2:#e08a62;--s3:#b39ae6;--s4:#8ea0d0;
-  }
-}
-*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;margin:0}
-body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Be Vietnam Pro',system-ui,-apple-system,sans-serif;overflow:hidden}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<noscript><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
 </head>
 <body>
 
-<style>
-.app{height:100vh;height:100dvh;display:flex;flex-direction:column}
-.bar{flex:none;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;background:var(--card);border-bottom:1px solid var(--line)}
-.bar b{font-size:17px;font-weight:700;letter-spacing:-.01em;display:block;line-height:1.2}
-.bar small{display:block;color:var(--mut);font-size:11.5px;line-height:1.3}
-.bar .dt{flex:none;font-size:12px;font-weight:700;color:var(--bkk);background:var(--bkk-t);border-radius:999px;padding:4px 10px}
-.views{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
-.view{max-width:760px;margin:0 auto;padding:14px 14px 28px}
-.view[hidden]{display:none}
-.tabs{flex:none;display:grid;grid-template-columns:repeat(4,1fr);background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);z-index:30}
-.tab{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px 7px;font-size:11px;font-weight:600;color:var(--mut);position:relative}
-.tab svg{width:23px;height:23px}
-.tab.on{color:var(--bkk)}
-.tab.on::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--bkk)}
-.tab:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
-.vt{font-size:18px;font-weight:700;margin:2px 0 12px}
-</style>
 <div class="app">
 <header class="bar">
   <div>
@@ -63,44 +28,6 @@ body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Be Vietnam Pro',sy
 
 <main class="views" id="views">
 
-<style>
-.stats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500}
-.stat b{font-weight:700}
-.legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 2px 0;font-size:12px;color:var(--mut)}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-.cal{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
-.cal-h{display:flex;justify-content:space-between;align-items:baseline;margin:2px 4px 10px}
-.cal-h b{font-size:16px}
-.cal-h span{font-size:12px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
-.dow{font-size:11px;font-weight:600;color:var(--mut);text-align:center;padding:2px 0 4px}
-.cell{all:unset;box-sizing:border-box;display:flex;flex-direction:column;gap:3px;min-height:118px;padding:6px 4px 5px;border-radius:10px;border:1px solid var(--line);cursor:default;overflow:hidden;position:relative}
-.cell.off{opacity:.38;min-height:44px;background:transparent}
-.cell.on{cursor:pointer;border-top:4px solid var(--c)}
-.cell.on:active{transform:scale(.97)}
-.cell.on:focus-visible{outline:2px solid var(--ink);outline-offset:1px}
-.cell.bkk{--c:var(--bkk);background:var(--bkk-t)}
-.cell.kl{--c:var(--kl);background:var(--kl-t)}
-.cell.mixa{--c:var(--bkk);background:linear-gradient(155deg,var(--bkk-t) 40%,var(--kl-t) 60%);border-image:linear-gradient(90deg,var(--bkk),var(--kl)) 1;border-image-width:4px 0 0 0;border-image-slice:1}
-.cell.mixb{--c:var(--kl);background:linear-gradient(155deg,var(--kl-t) 40%,var(--bkk-t) 60%);border-image:linear-gradient(90deg,var(--kl),var(--bkk)) 1;border-image-width:4px 0 0 0;border-image-slice:1}
-.n{font-size:15px;font-weight:700;line-height:1}
-.loc{font-size:8.5px;font-weight:700;letter-spacing:.03em;color:var(--mut);line-height:1.1}
-.chip{font-size:9.5px;line-height:1.2;font-weight:500;padding:2px 4px;border-radius:5px;background:var(--card);border-left:3px solid var(--k,var(--mut));word-break:break-word}
-.chip .ic{vertical-align:-2px;margin-right:1px}
-.chip.air{--k:var(--mv)}.chip.mv{--k:var(--mv)}.chip.sea{--k:var(--kl)}.chip.food{--k:var(--s1)}.chip.stay{--k:var(--bkk)}
-.chip.free{background:transparent;border:1px dashed var(--mut);color:var(--mut);border-left:1px dashed var(--mut)}
-@media (min-width:600px){
-  .cell{padding:8px 8px 7px;min-height:140px}.chip{font-size:11px;padding:3px 6px}.loc{font-size:10px}.n{font-size:17px}
-}
-.stay{margin-top:12px}
-.stay-t{font-size:12px;color:var(--mut);margin:0 4px 6px;font-weight:600}
-.bar2{display:flex;gap:3px}
-.seg{border-radius:8px;padding:6px 8px;font-size:12px;font-weight:600;color:#fff;min-width:0}
-.seg small{display:block;font-weight:400;opacity:.9;font-size:11px}
-.seg.b{background:var(--bkk)}.seg.k{background:var(--kl)}
-@media not all{.seg{color:#16150f}}
-</style>
 <section class="view" id="v-lich">
   <div class="stats">
     <span class="stat"><b>7</b> ngày</span>
@@ -127,24 +54,6 @@ body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Be Vietnam Pro',sy
   </div>
 </section>
 
-<style>
-.strip{position:sticky;top:0;z-index:5;display:flex;gap:6px;margin:-14px -14px 12px;padding:10px 14px;background:var(--bg);border-bottom:1px solid var(--line)}
-.pill{all:unset;box-sizing:border-box;flex:1 1 0;min-width:0;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 0 7px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:11px;font-weight:600;color:var(--mut)}
-.pill b{font-size:16px;line-height:1.2;color:var(--ink)}
-.pill i{display:block;width:60%;height:4px;border-radius:2px;margin-top:3px;background:var(--bg-d,var(--bkk))}
-.pill.on{background:var(--ink);border-color:var(--ink);color:var(--bg)}
-.pill.on b{color:var(--bg)}
-.pill:focus-visible{outline:2px solid var(--bkk);outline-offset:2px}
-.day{display:none;background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:14px 16px;margin-bottom:12px}
-.day.cur{display:block}
-.day.bkk{--c:var(--bkk)}.day.kl{--c:var(--kl)}.day.mixa{--c:var(--bkk)}.day.mixb{--c:var(--kl)}
-.day-h{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}
-.day-h b{font-size:16px}
-.day-h span{font-size:12px;color:var(--mut);font-weight:500}
-.slot{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;color:var(--mut)}
-.slot i{font-style:normal;font-size:16px;line-height:1;flex:none}
-.empty{margin:10px 0 0;padding:12px;border:1px dashed var(--mut);border-radius:10px;color:var(--mut);font-size:13.5px}
-</style>
 <section class="view" id="v-ngay" hidden>
   <div class="strip" id="strip" role="tablist" aria-label="Chọn ngày"></div>
   <div id="days"></div>
@@ -155,30 +64,6 @@ body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Be Vietnam Pro',sy
   <div id="split-root"></div>
 </section>
 
-<style>
-.todo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px}
-.foot{margin-top:14px;font-size:12px;color:var(--mut)}
-.todo{padding:14px 16px}
-.tdf{display:flex;gap:8px}
-.tdi{flex:1;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
-.tdi:focus{outline:2px solid var(--bkk);outline-offset:-1px}
-.tdb{min-height:44px;padding:0 18px;border:0;border-radius:12px;background:var(--bkk);color:#fff;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
-.tdc{margin:12px 0 2px;font-size:12px;font-weight:600;color:var(--mut)}
-.tdr{display:flex;align-items:flex-start;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
-.tdl .tdr:first-child{border-top:0}
-.tdk{all:unset;box-sizing:border-box;flex:none;width:24px;height:24px;margin-top:1px;border:1.5px solid var(--mut);border-radius:7px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
-.tdr.dn .tdk{background:var(--bkk);border-color:var(--bkk)}
-.tdk:focus-visible,.tdx:focus-visible{outline:2px solid var(--ink)}
-.tdt{flex:1;min-width:0;font-size:14.5px;line-height:1.45;overflow-wrap:anywhere;cursor:pointer;padding-top:2px}
-.tdr.dn .tdt{text-decoration:line-through;color:var(--mut)}
-.tdx{all:unset;box-sizing:border-box;flex:none;width:32px;height:32px;display:flex;align-items:center;justify-content:center;border-radius:50%;color:var(--mut);cursor:pointer}
-.tdx:active{background:var(--bg)}
-.tde{align-items:center;gap:8px}
-.tde .tdi{min-height:40px}
-.tde .tdb{min-height:40px;padding:0 14px}
-.tdn{padding:18px 0 6px;font-size:14px;color:var(--mut)}
-@media not all{.tdb{color:#16150f}.tdk{color:#16150f}}
-</style>
 <section class="view" id="v-chot" hidden>
   <div class="vt">To do</div>
   <div class="todo" id="todo"></div>
@@ -195,7 +80,7 @@ body{background:var(--bg);color:var(--ink);font:400 15px/1.5 'Be Vietnam Pro',sy
 </nav>
 </div>
 
-<script src="boot.js?v=38a8da89"></script>
+<script src="boot.js?v=4c0ee5ee"></script>
 <script>
 var DAYS={
 12:{dow:'Thứ Ba',cls:'bkk',loc:'HCM→BKK',title:'Bay sang Bangkok',

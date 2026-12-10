@@ -119,7 +119,20 @@ document.addEventListener('keydown',function(e){
   if(o){o.hidden=true}
 });
 
-window.BKKUX={confirm:confirmBox,toast:toast,del:del,swipe:swipe};
+/* thông báo có nút hành động (không phải hoàn tác) */
+function notice(msg,label,fn,ms){
+  if(TO)TO.close();
+  var t=el('div','ux-toast');t.setAttribute('role','status');t.appendChild(el('span','ux-tm',msg));
+  var tm=null,done=false;function close(){if(done)return;done=true;clearTimeout(tm);t.remove();TO=null}
+  var b=el('button','ux-ub',label);b.type='button';b.onclick=function(){close();fn()};t.appendChild(b);
+  document.body.appendChild(t);TO={close:close};tm=setTimeout(close,ms||20000);
+}
+/* service worker: mở lại trang nhanh, báo khi có bản mới */
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='bkk-update')notice('Có bản mới của app.','Cập nhật',function(){location.reload()})});
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
+}
+window.BKKUX={confirm:confirmBox,toast:toast,del:del,swipe:swipe,notice:notice};
 })();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).

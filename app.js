@@ -1020,6 +1020,7 @@ function planner(){
   var nx=pend.length?pend[(skipN[d]||0)%pend.length]:null;
   var top=el('div','ptop'),chs=el('span','pchip',nx?'Tiếp theo':'Đã xong hết');top.appendChild(chs);
   if(nx&&nx.lbl)top.appendChild(el('span','pchip',nx.lbl));
+  if(nx&&(skipN[d]||0)>0){var bk=el('button','pchip pback');bk.type='button';bk.innerHTML=ic('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>',14)+'<span>Quay lại mục trước</span>';bk.addEventListener('click',function(){skipN[d]=Math.max(0,(skipN[d]||0)-1);planner()});top.appendChild(bk)}
   top.appendChild(el('span','pchip pcd',cdText(d)));hero.appendChild(top);
   var tx=el('div','ptx');
   tx.appendChild(el('h3',null,nx?(nx.text||'(chưa đặt tên)'):'Cả ngày đã xong'));
@@ -1029,7 +1030,11 @@ function planner(){
   if(nx){
     pb('pb1','Xong','<path d="M5 12.5l4.5 4.5L19 7.5"/>',function(){skipN[d]=0;toggleDone(nx)});
     pb('pb2','Chi tiết','<path d="M9 5l7 7-7 7"/>',function(){openPop(d,nx)});
-    if(pend.length>1)pb('pb3','Bỏ qua','<path d="M5 5l7 7-7 7M13 5l7 7-7 7"/>',function(){skipN[d]=(skipN[d]||0)+1;planner()});
+    if(pend.length>1)pb('pb3','Bỏ qua','<path d="M5 5l7 7-7 7M13 5l7 7-7 7"/>',function(){
+      var prev=skipN[d]||0,name=nx.text||'mục này';
+      var go=function(){skipN[d]=prev+1;planner();if(window.BKKUX&&BKKUX.toast)BKKUX.toast('Đã bỏ qua "'+name+'".',function(){skipN[d]=prev;planner()})};
+      if(window.BKKUX&&BKKUX.confirm)BKKUX.confirm({title:'Bỏ qua mục này?',text:'"'+name+'" sẽ chuyển xuống cuối hàng chờ, chưa bị xoá. Cậu có thể hoàn tác ngay sau đó.',ok:'Bỏ qua',danger:false}).then(function(yes){if(yes)go()});
+      else go()});
   }else{
     pb('pb2','Thêm mục','<path d="M12 5v14M5 12h14"/>',function(){openPop(d,null)});
     if(its.length)pb('pb3','Làm lại','<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>',function(){if(!ready)return;its.forEach(function(x){if(x.done)saveMeta(x,{done:0})});renderAll()});

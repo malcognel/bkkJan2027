@@ -3,7 +3,7 @@
    - Trang chính (index.html) và ảnh: lấy từ máy ngay, tải bản mới ở nền; có bản mới thì báo "Cập nhật".
    - Chỉ file cùng nguồn; Apps Script, Drive, font đi thẳng ra mạng.
    - Trang gửi danh sách file đang dùng để lưu sẵn cho lần mở sau. */
-var C='bkk-shell-v2';
+var C='bkk-shell-v3';
 self.addEventListener('install',function(){self.skipWaiting()});
 self.addEventListener('activate',function(e){
   e.waitUntil(caches.keys().then(function(ks){return Promise.all(ks.filter(function(k){return k!==C}).map(function(k){return caches.delete(k)}))}).then(function(){return self.clients.claim()}));
@@ -26,6 +26,19 @@ self.addEventListener('message',function(e){
 self.addEventListener('fetch',function(e){
   var r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==self.location.origin)return;
+  if(r.mode==='navigate'){
+    /* trang chính: lấy bản mới từ mạng trước (bỏ qua cache HTTP); chậm >3s hoặc mất mạng thì dùng bản đã lưu */
+    e.respondWith(caches.open(C).then(function(c){
+      return new Promise(function(ok){
+        var done=false,t=setTimeout(function(){c.match(r).then(function(h){if(h&&!done){done=true;ok(h)}})},3000);
+        fetch(r.url,{cache:'no-cache'}).then(function(res){
+          if(res&&res.ok)c.put(r,res.clone());
+          clearTimeout(t);if(!done){done=true;ok(res)}
+        }).catch(function(){clearTimeout(t);c.match(r).then(function(h){if(!done){done=true;ok(h||Response.error())}})});
+      });
+    }));
+    return;
+  }
   var fixed=u.search.indexOf('v=')>=0;
   e.respondWith(caches.open(C).then(function(c){
     return c.match(r).then(function(hit){

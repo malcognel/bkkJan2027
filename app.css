@@ -905,3 +905,6 @@ html.gl-lock{overflow:hidden}
 .md-x:hover,.md-x:focus-visible{background:var(--del);opacity:1}
 .md-x:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media (hover:hover){.md-x{opacity:0}.md-t:hover .md-x,.md-x:focus-visible{opacity:1}}
+/* nút + thêm nhanh: lớn hơn, nằm trên thanh tab, không bị che */
+.fab{width:64px;height:64px;right:18px;bottom:calc(104px + env(safe-area-inset-bottom));z-index:60;box-shadow:0 8px 22px rgba(0,0,0,.28)}
+.fab svg{width:30px;height:30px}

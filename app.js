@@ -2449,11 +2449,13 @@ function paint(){
   items.forEach(function(o){
     var k=dayKey(o.t);
     if(k!==cur){cur=k;var h=el('h3','md-grp',dayLabel(k));g.appendChild(h);grid=el('div','gl-grid');g.appendChild(grid)}
-    var t=el('div','gl-tile');
+    var t=el('div','gl-tile md-t'+(o.cap?' has-cap':''));
     var im=el('img');im.src=thumb(o.img);im.alt='';im.loading='lazy';im.draggable=false;t.appendChild(im);
-    var cap=el('div','gl-tc');cap.appendChild(el('b',null,o.cap||FN[folderOf(o)]));t.appendChild(cap);
+    if(o.cap){var cap=el('div','md-cap');cap.appendChild(el('span',null,o.cap));t.appendChild(cap)}
+    if(UI.folder==='all')t.appendChild(el('span','md-tag',FN[folderOf(o)]));
     var on=!!UI.sel[o.img];
     if(UI.selMode){t.classList.toggle('md-on',on);var ck=el('span','md-ck',on?'✓':'');t.appendChild(ck)}
+    else{var dx=btn('md-x',null,function(e){e.stopPropagation();removeDocs([o])});dx.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>';dx.setAttribute('aria-label','Xoá ảnh khỏi Media');t.appendChild(dx)}
     var m=btn('gl-tm',null,function(){
       if(UI.selMode){if(UI.sel[o.img])delete UI.sel[o.img];else UI.sel[o.img]=1;paint()}else lightbox(o);
     });m.setAttribute('aria-label',(UI.selMode?'Chọn ảnh ':'Xem ảnh ')+FN[folderOf(o)]+' '+fmt(o.t));
@@ -2482,8 +2484,7 @@ function open(){
   };
   tb.appendChild(add);tb.appendChild(selBtn);tb.appendChild(delBtn);tb.appendChild(msg);tb.appendChild(inp);
   var bd=el('div','gl-bd'),grid=el('div','md-wrap');bd.appendChild(grid);
-  var ft=el('div','gl-ft');ft.appendChild(btn('gl-btn gl-pri','Xong',close));
-  box.appendChild(hd);box.appendChild(tb);box.appendChild(fl);box.appendChild(bd);box.appendChild(ft);ov.appendChild(box);
+  box.appendChild(hd);box.appendChild(tb);box.appendChild(fl);box.appendChild(bd);ov.appendChild(box);
   ov.addEventListener('pointerdown',function(e){ov._d=e.target===ov});
   ov.addEventListener('click',function(e){if(e.target===ov&&ov._d)close()});
   document.body.appendChild(ov);document.documentElement.classList.add('gl-lock');

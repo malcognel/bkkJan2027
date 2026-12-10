@@ -1149,3 +1149,6 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .pcv:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .pcm{position:absolute;right:12px;top:54px;z-index:3;width:min(260px,calc(100% - 24px));padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-md)}
 .pcm[hidden]{display:none}
+
+/* ẩn thanh tiêu đề đen của My Maps: đẩy iframe lên, box cắt phần thừa */
+.tm-map iframe{inset:auto;top:-62px;left:0;height:calc(100% + 62px)}

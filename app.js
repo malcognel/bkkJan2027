@@ -2682,7 +2682,7 @@ var STAYS=[
 ];
 function gmaps(p){return 'https://maps.google.com/?cid='+p.cid}
 var h=el('div','tm-h');h.appendChild(el('b',null,'Bản đồ chuyến đi'));
-var open=el('a','tm-open','Mở bằng Google Maps');open.href='https://www.google.com/maps/d/viewer?mid='+MID;open.target='_blank';open.rel='noopener noreferrer';h.appendChild(open);root.appendChild(h);
+root.appendChild(h);
 var box=el('div','tm-map');box.setAttribute('role','region');box.setAttribute('aria-label','Bản đồ các điểm lưu trú');
 box.appendChild(el('div','tm-load','Đang tải bản đồ…'));root.appendChild(box);
 var list=el('div','tm-list'),frame=null;

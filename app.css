@@ -1257,3 +1257,4 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .tabadd-b svg{width:12px;height:12px}
 
 .tabadd-b{font:800 12px/1 inherit;font-family:inherit;padding-bottom:1px}
+.tabadd .tabadd-b{width:16px;height:16px;top:-2px;right:-2px;border-width:1.5px;font-family:inherit;font-size:10px;font-weight:800;line-height:1;padding:0}

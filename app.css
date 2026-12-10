@@ -1165,3 +1165,8 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .tclr[hidden]{display:none}
 .tq{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-bottom:6px}
 .tqb{min-height:40px;font-size:13px;border-radius:12px}
+
+/* nút Google Maps chỉ hiện ở chỗ ở đang chọn */
+.tm-row .tm-g{display:none}
+.tm-row.on .tm-g{display:inline-flex}
+.tm-row.on .tm-it{border-color:var(--bkk);background:var(--bkk-t)}

@@ -1247,7 +1247,7 @@ body:has(.pm:not([hidden])) .fab{display:none}
   .cell.on{border-top-width:3px}
   .cell .n{font-size:16px;padding-left:2px}
   .cell .loc{font-size:6.2px;letter-spacing:-.02em;line-height:1.15;font-weight:800;word-break:keep-all;overflow-wrap:normal;hyphens:none;padding-left:2px}
-  .cell .chip{display:block;font-size:7.3px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-align:center;padding:3px 0;border-radius:7px;word-break:keep-all;overflow-wrap:normal;hyphens:none;background:color-mix(in srgb,var(--k,var(--mut)) 18%,var(--card));border-left:0;border-top:3px solid var(--k,var(--mut));color:var(--ink)}
+  .cell .chip{display:block;font-size:7.3px;line-height:1.15;font-weight:700;letter-spacing:-.02em;text-align:center;padding:3px 0;border-radius:7px;word-break:keep-all;overflow-wrap:normal;hyphens:none;background:var(--card);border-left:0;border-top:3px solid var(--k,var(--mut));color:var(--ink)}
   .cell .chip .ic{display:none}
   .cell .chip>span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 }

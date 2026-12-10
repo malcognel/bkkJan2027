@@ -1283,3 +1283,8 @@ body:has(.pm:not([hidden])) .fab{display:none}
 
 .ux-in{width:100%;box-sizing:border-box;margin:0 0 16px;padding:12px 14px;font:inherit;font-size:20px;font-weight:800;text-align:center;border:2px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
 .ux-in:focus{outline:none;border-color:var(--sun)}
+/* thẻ đang kéo nằm ngoài danh sách nên cần tự có bố cục và bo góc */
+.pr.ghost{grid-template-columns:28px minmax(0,1fr) 28px;gap:10px;border-radius:var(--r-lg);background:var(--card);box-sizing:border-box}
+.pr.ghost .t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tlt{-webkit-user-select:none;user-select:none}
+.pl .prw.dragging{opacity:.3}

@@ -274,7 +274,18 @@ async function qUpload(fl){
   paintQR();
 }
 qfi.addEventListener('change',function(){qUpload(Array.prototype.slice.call(qfi.files||[]))});
-qr2.appendChild(qk);qr2.appendChild(qp);qr2.appendChild(qcam);qr2.appendChild(qfi);qr2.appendChild(qb);
+/* chọn nhóm bằng menu riêng có icon (select gốc của iPhone không hiện icon được) */
+var qkw=el('div','qkw'),qkb=el('button','qkb'),qkm=el('div','qkm');qkb.type='button';qkb.setAttribute('aria-haspopup','listbox');qkb.setAttribute('aria-expanded','false');qkb.setAttribute('aria-label','Nhóm chi tiêu');qkm.hidden=true;qkm.setAttribute('role','listbox');
+function qkPaint(){qkb.textContent='';qkb.appendChild(ci(CM[qk.value].i,18));qkb.appendChild(el('span','qkt',CM[qk.value].n));var ch=el('span','qkc');ch.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';qkb.appendChild(ch);
+  [].forEach.call(qkm.children,function(b){var on=b.getAttribute('data-k')===qk.value;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false')})}
+function qkClose(){qkm.hidden=true;qkb.setAttribute('aria-expanded','false')}
+CATS.forEach(function(c){var b=el('button','qko');b.type='button';b.setAttribute('role','option');b.setAttribute('data-k',c[0]);b.appendChild(ci(c[1],20));b.appendChild(el('span','qkt',c[2]));
+  b.addEventListener('click',function(ev){ev.stopPropagation();qk.value=c[0];qkPaint();qkClose();qkb.focus()});qkm.appendChild(b)});
+qkb.addEventListener('click',function(ev){ev.stopPropagation();var o=qkm.hidden;qkm.hidden=!o;qkb.setAttribute('aria-expanded',o?'true':'false');if(o){var on=qkm.querySelector('.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest'})}});
+document.addEventListener('click',function(ev){if(!qkm.hidden&&!qkw.contains(ev.target))qkClose()},true);
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!qkm.hidden){qkClose();qkb.focus()}});
+qkPaint();qkw.appendChild(qkb);qkw.appendChild(qkm);
+qr2.appendChild(qkw);qr2.appendChild(qp);qr2.appendChild(qcam);qr2.appendChild(qfi);qr2.appendChild(qb);
 var QS=DEFSEL.slice(),qw=el('div','who qwho');qw.setAttribute('role','group');qw.setAttribute('aria-label','Chia cho ai');
 var qch=M.map(function(n,i){var b=el('button');b.type='button';b.appendChild(av(i));b.appendChild(document.createTextNode(n));
   b.addEventListener('click',function(){var k=QS.indexOf(i);if(k>=0)QS.splice(k,1);else QS.push(i);paintQ()});qw.appendChild(b);return b});

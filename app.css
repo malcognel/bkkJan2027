@@ -910,3 +910,29 @@ html.gl-lock{overflow:hidden}
 .fab svg{width:30px;height:30px}
 
 .ux-p{white-space:pre-line}
+
+/* Bản đồ chuyến đi (Trang chủ) */
+.trip-map{margin:18px 0 8px;padding:14px;background:var(--card);border:1px solid var(--line);border-radius:var(--r-xl);box-shadow:var(--shadow-sm,none)}
+.tm-h{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.tm-h b{font-size:17px}
+.tm-h span{font-size:12px;color:var(--mut)}
+.tm-map{position:relative;height:340px;border-radius:var(--r-lg);overflow:hidden;background:var(--line);isolation:isolate}
+.tm-load{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:14px;text-align:center;padding:16px}
+.tm-pin{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;color:#fff;font-weight:800;font-size:15px;border:3px solid #fff;box-shadow:0 3px 10px rgba(0,0,0,.35);flex:none}
+.tm-b{background:var(--bkk)}
+.tm-k{background:var(--kl)}
+.tm-ic{background:none;border:0}
+.tm-list{display:grid;gap:8px;margin-top:12px}
+.tm-it{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);cursor:pointer;background:var(--bg)}
+.tm-it:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.tm-t{display:flex;flex-direction:column;min-width:0}
+.tm-t b{font-size:15px}
+.tm-t small{font-size:12px;color:var(--mut)}
+.tm-pop{display:flex;flex-direction:column;gap:4px;font-family:inherit}
+.tm-pop b{font-size:15px}
+.tm-d{font-size:12px;font-weight:700;color:var(--mut)}
+.tm-a{font-size:12px;line-height:17px}
+.tm-go{margin-top:6px;display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 14px;border-radius:999px;background:var(--sun);color:var(--on-sun)!important;font-weight:700;text-decoration:none}
+.leaflet-container{font-family:inherit}
+[data-theme=dark] .tm-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tm-map .leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.9) contrast(.9)}}

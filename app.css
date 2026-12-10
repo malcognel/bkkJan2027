@@ -1019,3 +1019,6 @@ a.tm-it{text-decoration:none;color:inherit}
 .sphb:hover,.sphb:active{background:var(--sun);color:var(--on-sun)}
 
 .sphx{margin-top:4px;font-weight:700;color:var(--ink)}
+
+/* ẩn nút + nổi khi đang mở khung (thêm/sửa/chi tiết...) */
+body:has(.pm:not([hidden])) .fab{display:none}

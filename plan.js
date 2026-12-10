@@ -272,6 +272,8 @@ function shrink(file){return new Promise(function(res,rej){
     c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.82)};
   im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
   im.src=u})}
+function pasteImgs(ev){var it=(ev.clipboardData&&ev.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++){if(it[i].kind==='file'&&/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)fs.push(f)}}return fs}
+document.addEventListener('paste',function(ev){if(pm.hidden||!cur||busy)return;var fs=pasteImgs(ev);if(!fs.length)return;ev.preventDefault();upload(fs)});
 async function upload(files){
   if(!AS||!cur)return;
   var me=cur,fail=0,over=0;busy=true;pme.textContent='Đang tải ảnh…';

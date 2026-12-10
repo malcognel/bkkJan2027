@@ -124,6 +124,8 @@ function shrink(file){return new Promise(function(res,rej){
     c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.82)};
   im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
   im.src=u})}
+function pasteImgs(ev){var it=(ev.clipboardData&&ev.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++){if(it[i].kind==='file'&&/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)fs.push(f)}}return fs}
+document.addEventListener('paste',function(ev){if(!AS)return;var fs;if(!sh.hidden){if(upBusy)return;fs=pasteImgs(ev);if(!fs.length)return;ev.preventDefault();upload(fs);return}if(!dv.hidden||qBusy||qcam.offsetParent===null)return;fs=pasteImgs(ev);if(!fs.length)return;ev.preventDefault();qUpload(fs)});
 async function upload(files){
   if(!AS)return;
   upBusy=true;rs.textContent='Đang tải ảnh…';
@@ -241,8 +243,8 @@ var qfi=el('input');qfi.type='file';qfi.accept='image/*';qfi.setAttribute('captu
 var QR=[],qBusy=false;
 function paintQR(){qbd.hidden=!QR.length;qbd.textContent=String(QR.length);qcam.className='qcam'+(QR.length?' has':'')}
 qcam.addEventListener('click',function(){if(qBusy)return;qfi.value='';qfi.click()});
-qfi.addEventListener('change',async function(){
-  var fl=Array.prototype.slice.call(qfi.files||[]);if(!fl.length||!AS)return;
+async function qUpload(fl){
+  if(!fl.length||!AS)return;
   qBusy=true;qcam.classList.add('busy');qe.textContent='Đang tải ảnh…';
   var fail=0;
   for(var k=0;k<fl.length;k++){
@@ -252,7 +254,8 @@ qfi.addEventListener('change',async function(){
   qBusy=false;qcam.classList.remove('busy');
   if(fail)qe.textContent='Có '+fail+' ảnh không tải được.';else if(qe.textContent==='Đang tải ảnh…')qe.textContent='';
   paintQR();
-});
+}
+qfi.addEventListener('change',function(){qUpload(Array.prototype.slice.call(qfi.files||[]))});
 qr2.appendChild(qk);qr2.appendChild(qp);qr2.appendChild(qcam);qr2.appendChild(qfi);qr2.appendChild(qb);
 var QS=DEFSEL.slice(),qw=el('div','who qwho');qw.setAttribute('role','group');qw.setAttribute('aria-label','Chia cho ai');
 var qch=M.map(function(n,i){var b=el('button');b.type='button';b.appendChild(av(i));b.appendChild(document.createTextNode(n));

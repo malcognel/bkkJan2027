@@ -2260,7 +2260,7 @@ function carousel(host,pg){
 function rebuild(){
   timers.forEach(clearInterval);timers=[];
   [].forEach.call(document.querySelectorAll('.hero,.ban'),function(n){n.remove()});
-  PG.forEach(function(p){var host=document.getElementById(p[0]);if(host)carousel(host,p[0])});
+  PG.forEach(function(p){if(p[0]!=='v-lich')return;var host=document.getElementById(p[0]);if(host)carousel(host,p[0])});
   if(AL)paintAlbum();
   if(VIEW)paintView();
 }

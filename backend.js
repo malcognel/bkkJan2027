@@ -44,6 +44,29 @@ function unlock(){
     });
   });
 }
+var WHO='';try{WHO=localStorage.getItem('bkk-who')||''}catch(e){}
+var NAMES=['Lâm','Mai','Công','Tiên','Bảo','Jen'];
+function askWho(force){
+  if(WHO&&!force)return Promise.resolve();
+  return new Promise(function(res){
+    var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f6f2ea;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
+    o.innerHTML='<div style="background:#fffdf8;border:1px solid #e3dccd;border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center"><div style="font-size:18px;font-weight:700;margin-bottom:6px;color:#2b2a26">Bạn là ai?</div><div style="font-size:13.5px;color:#7a756a;margin-bottom:14px">Để lịch sử ghi đúng người thêm, sửa, xoá</div><div class="n" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div></div>';
+    var g=o.querySelector('.n');
+    NAMES.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='font-size:16px;font-weight:600;padding:12px;border:1px solid #e3dccd;border-radius:12px;background:#fff;color:#2b2a26;cursor:pointer';b.onclick=function(){WHO=n;try{localStorage.setItem('bkk-who',n)}catch(x){}o.remove();res()};g.appendChild(b)});
+    document.body.appendChild(o);
+  });
+}
+function logOp(op,c,i,before,after){
+  if(c==='log')return;
+  var id='L'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+  var e={t:Date.now(),who:WHO||'?',op:op,c:c,i:i};
+  if(before!==undefined)e.before=before;if(after!==undefined)e.after=after;
+  localSet('log',id,e);
+  inflight++;jsonp('action=set&col=log&id='+encodeURIComponent(id)+'&d='+encodeURIComponent(JSON.stringify(e))).then(function(){inflight--;lastWrite=Date.now()},function(){inflight--});
+  var ks=Object.keys(data.log||{});
+  if(ks.length>520){ks.sort();ks.slice(0,ks.length-500).forEach(function(k){localDel('log',k);jsonp('action=del&col=log&id='+encodeURIComponent(k)).catch(function(){})})}
+}
+window.BKK={who:function(){return WHO},changeWho:function(){return askWho(true)}};
 function api(path){return jsonp(path.replace(/^\?/,''))}
 function post(body){
   inflight++;
@@ -97,14 +120,14 @@ function localDel(c,i){if(data[c]&&data[c][i]!==undefined){delete data[c][i];fir
 var db={
   collection:function(c){return {
     doc:function(i){return {
-      set:function(o){var copy=JSON.parse(JSON.stringify(o));localSet(c,i,copy);return post({a:'set',c:c,i:i,d:copy})},
-      delete:function(){localDel(c,i);return post({a:'del',c:c,i:i})}
+      set:function(o){var copy=JSON.parse(JSON.stringify(o)),b=(data[c]||{})[i];b=b===undefined?undefined:JSON.parse(JSON.stringify(b));localSet(c,i,copy);logOp(b===undefined?'add':'edit',c,i,b,copy);return post({a:'set',c:c,i:i,d:copy})},
+      delete:function(){var b=(data[c]||{})[i];b=b===undefined?undefined:JSON.parse(JSON.stringify(b));localDel(c,i);logOp('del',c,i,b);return post({a:'del',c:c,i:i})}
     }},
     onSnapshot:function(cb){(ls[c]=ls[c]||[]).push(cb);setTimeout(function(){try{cb({docs:docsOf(c)})}catch(e){}},0);
       return function(){ls[c]=(ls[c]||[]).filter(function(x){return x!==cb})}}
   }},
   doc:function(p){var c=p.split('/')[0],i=p.split('/')[1];return {
-    set:function(o){var copy=JSON.parse(JSON.stringify(o));localSet(c,i,copy);return post({a:'set',c:c,i:i,d:copy})},
+    set:function(o){var copy=JSON.parse(JSON.stringify(o)),b=(data[c]||{})[i];b=b===undefined?undefined:JSON.parse(JSON.stringify(b));localSet(c,i,copy);logOp(b===undefined?'add':'edit',c,i,b,copy);return post({a:'set',c:c,i:i,d:copy})},
     onSnapshot:function(cb){(ds[p]=ds[p]||[]).push(cb);var o=(data[c]||{})[i];
       setTimeout(function(){try{cb(o?{exists:true,data:function(){return o}}:{exists:false,data:function(){return undefined}})}catch(e){}},0);
       return function(){ds[p]=(ds[p]||[]).filter(function(x){return x!==cb})}}
@@ -118,7 +141,7 @@ var ready=null;
 window.claude={use:function(k){
   if(k==='assets')return Promise.resolve(assets);
   if(k!=='db')return Promise.resolve(null);
-  if(!ready)ready=unlock().then(function(){return poll(true)}).then(function(){start();return db},function(e){window.BACKEND_ERR=String(e&&e.message||e);return null});
+  if(!ready)ready=unlock().then(function(){return askWho()}).then(function(){return poll(true)}).then(function(){start();return db},function(e){window.BACKEND_ERR=String(e&&e.message||e);return null});
   return ready;
 }};
 })();

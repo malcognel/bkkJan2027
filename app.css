@@ -1143,3 +1143,9 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .pback{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:700}
 .pback:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .ptop .pcd{margin-left:auto}
+
+/* menu ảnh bìa trong banner */
+.pcv{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:rgba(255,255,255,.24);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:700}
+.pcv:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.pcm{position:absolute;right:12px;top:54px;z-index:3;width:min(260px,calc(100% - 24px));padding:6px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:var(--r-md);box-shadow:var(--shadow-md)}
+.pcm[hidden]{display:none}

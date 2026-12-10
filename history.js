@@ -13,7 +13,7 @@ function showWho(){who.textContent=(window.BKK&&BKK.who())||'?'}
 who.onclick=function(){if(window.BKK)BKK.changeWho().then(showWho)};
 var ov=el('div','hsov');ov.hidden=true;var box=el('div','hsbox');ov.appendChild(box);document.body.appendChild(ov);
 ov.addEventListener('click',function(e){if(e.target===ov)ov.hidden=true});
-var LBL={expenses:'Chi tiêu',plan:'Lịch',todo:'Cần chốt',settings:'Cài đặt'};
+var LBL={expenses:'Chi tiêu',plan:'Lịch',todo:'To do',settings:'Cài đặt'};
 var OP={add:'thêm',edit:'sửa',del:'xoá',undo:'hoàn tác'};
 function title(o){if(!o)return '';var k=['name','title','text','label','desc','note','what'];for(var j=0;j<k.length;j++)if(typeof o[k[j]]==='string'&&o[k[j]])return o[k[j]].slice(0,60);return ''}
 function fmt(t){var d=new Date(t),p=function(n){return ('0'+n).slice(-2)};return p(d.getHours())+':'+p(d.getMinutes())+' '+p(d.getDate())+'/'+p(d.getMonth()+1)}

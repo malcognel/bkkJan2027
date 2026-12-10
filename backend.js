@@ -60,7 +60,7 @@ function askWho(force){
   });
 }
 function logOp(op,c,i,before,after){
-  if(c==='log'||c==='avatars'||c==='gallery'||c==='media')return;
+  if(c==='log'||c==='avatars'||c==='gallery'||c==='media'||(c==='todo'&&(i==='cfg'||String(i).charAt(0)==='m')))return;
   var id='L'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
   var e={t:Date.now(),who:WHO||'?',op:op,c:c,i:i};
   if(before!==undefined)e.before=before;if(after!==undefined)e.after=after;

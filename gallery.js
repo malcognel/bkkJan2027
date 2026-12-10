@@ -319,30 +319,23 @@ function openAlbum(pg){
   hd.appendChild(tw);hd.appendChild(x);
   var tb=el('div','gl-tb'),bd=el('div','gl-bd'),grid=el('div','gl-grid');grid.setAttribute('role','list');
   var add=btn('gl-btn gl-pri','＋ Thêm ảnh',function(){openAdd(pg)});
-  var sortB=btn('gl-btn','⇅ Sắp xếp');sortB.setAttribute('aria-pressed','false');
-  tb.appendChild(add);tb.appendChild(sortB);
+  tb.appendChild(add);tb.appendChild(el('span','gl-tbh','Giữ và kéo ảnh để đổi thứ tự'));
   var ft=el('div','gl-ft'),done=btn('gl-btn gl-pri','Xong');ft.appendChild(done);
   bd.appendChild(grid);box.appendChild(hd);box.appendChild(tb);box.appendChild(bd);box.appendChild(ft);ov.appendChild(box);
   var L=layer(ov,function(){AL=null},add);
   x.onclick=L.close;done.onclick=L.close;
   ov.addEventListener('pointerdown',function(e){ov._down=e.target===ov});
   ov.addEventListener('click',function(e){if(e.target===ov&&ov._down)L.close()});
-  AL={pg:pg,sort:false,L:L,grid:grid,sub:sb,sortB:sortB};
-  sortB.onclick=function(){AL.sort=!AL.sort;paintAlbum()};
+  AL={pg:pg,L:L,grid:grid,sub:sb};
   paintAlbum();
 }
 function paintAlbum(){
   if(!AL)return;var pg=AL.pg,list=ITEMS[pg],g=AL.grid;
   g.textContent='';
-  if(list.length<2)AL.sort=false;
   AL.sub.textContent=list.length?list.length+' ảnh':'Chưa có ảnh';
-  AL.sortB.hidden=list.length<2;AL.sortB.textContent=AL.sort?'✓ Xong sắp xếp':'⇅ Sắp xếp';
-  AL.sortB.setAttribute('aria-pressed',AL.sort?'true':'false');
-  g.classList.toggle('sorting',AL.sort);
   if(!list.length){
     var em=el('div','gl-empty');em.appendChild(el('b',null,'Album trống'));em.appendChild(el('small',null,'Bấm “＋ Thêm ảnh” để chụp hoặc tải lên.'));g.appendChild(em);return;
   }
-  if(AL.sort)g.appendChild(el('p','gl-tip gl-sorttip','Kéo ảnh để đổi chỗ, hoặc bấm ‹ › để dời từng bước.'));
   list.forEach(function(it,i){g.appendChild(tile(pg,it,i,list.length))});
 }
 function tile(pg,it,i,n){
@@ -350,16 +343,11 @@ function tile(pg,it,i,n){
   var im=el('img');im.src=src(it);im.alt='';im.loading='lazy';im.draggable=false;im.style.objectPosition=it.pos;t.appendChild(im);
   t.appendChild(el('span','gl-no',String(i+1)));
   var cap=el('div','gl-tc');cap.appendChild(el('b',null,it.title||'Chưa đặt tên'));t.appendChild(cap);
-  if(!AL.sort){
-    var m=btn('gl-tm',null,function(){openView(pg,i)});m.setAttribute('aria-label','Xem ảnh '+(it.title||i+1));t.appendChild(m);
-    var e=btn('gl-te','✎',function(){openEdit(pg,it)});e.setAttribute('aria-label','Sửa ảnh '+(it.title||i+1));t.appendChild(e);
-  }else{
-    t.appendChild(el('span','gl-hdl','⠿'));
-    var l=btn('gl-mv gl-ml','‹',function(){move(pg,it.id,-1)}),r=btn('gl-mv gl-mr','›',function(){move(pg,it.id,1)});
-    l.setAttribute('aria-label','Dời ảnh '+(i+1)+' lên trước');r.setAttribute('aria-label','Dời ảnh '+(i+1)+' ra sau');
-    l.disabled=i===0;r.disabled=i===n-1;t.appendChild(l);t.appendChild(r);
-    dragify(t,pg);
-  }
+  var m=btn('gl-tm',null,function(){if(t._moved){t._moved=false;return}openView(pg,i)});m.setAttribute('aria-label','Xem ảnh '+(it.title||i+1)+'. Alt + mũi tên trái phải để đổi thứ tự');
+  m.addEventListener('keydown',function(e){if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();move(pg,it.id,e.key==='ArrowLeft'?-1:1)}});
+  t.appendChild(m);
+  var e=btn('gl-te','✎',function(){openEdit(pg,it)});e.setAttribute('aria-label','Sửa ảnh '+(it.title||i+1));t.appendChild(e);
+  dragify(t,pg);
   return t;
 }
 function move(pg,id,d){
@@ -368,21 +356,29 @@ function move(pg,id,d){
   ids.splice(i,1);ids.splice(j,0,id);
   reorder(pg,ids).then(function(){
     if(!AL)return;
-    var a=AL.grid.querySelector('[data-id="'+id+'"] .'+(d<0?'gl-ml':'gl-mr')),b=AL.grid.querySelector('[data-id="'+id+'"] .'+(d<0?'gl-mr':'gl-ml'));
-    if(a&&!a.disabled)a.focus();else if(b)b.focus();
+    var a=AL.grid.querySelector('[data-id="'+id+'"] .gl-tm');if(a)a.focus();
   });
 }
 /* kéo thả đổi chỗ ngay trên lưới (chuột và cảm ứng) */
 function dragify(t,pg){
   var st=null;
+  function lift(e){st.on=true;t._moved=true;t.classList.add('lift');if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}}
   t.addEventListener('pointerdown',function(e){
-    if(e.target.closest('button'))return;
-    var r=t.getBoundingClientRect();st={x:e.clientX,y:e.clientY,gx:e.clientX-r.left,gy:e.clientY-r.top,on:false};
-    try{t.setPointerCapture(e.pointerId)}catch(x){}
+    if(e.target.closest('.gl-te'))return;
+    var r=t.getBoundingClientRect(),touch=e.pointerType==='touch';
+    st={x:e.clientX,y:e.clientY,gx:e.clientX-r.left,gy:e.clientY-r.top,on:false,touch:touch,id:e.pointerId,tm:null};
+    t._moved=false;
+    if(touch)st.tm=setTimeout(function(){if(st&&!st.on){try{t.setPointerCapture(st.id)}catch(x){}lift()}},280);
+    else try{t.setPointerCapture(e.pointerId)}catch(x){}
   });
+  t.addEventListener('touchmove',function(e){if(st&&st.on&&e.cancelable)e.preventDefault()},{passive:false});
   t.addEventListener('pointermove',function(e){
     if(!st)return;
-    if(!st.on){if(Math.hypot(e.clientX-st.x,e.clientY-st.y)<6)return;st.on=true;t.classList.add('lift')}
+    if(!st.on){
+      var d=Math.hypot(e.clientX-st.x,e.clientY-st.y);
+      if(st.touch){if(d>8){clearTimeout(st.tm);st=null}return}
+      if(d<6)return;lift();
+    }
     var over=null,els=document.elementsFromPoint(e.clientX,e.clientY);
     for(var k=0;k<els.length;k++){var c=els[k].closest&&els[k].closest('.gl-tile');if(c&&c!==t&&c.parentNode===t.parentNode){over=c;break}}
     if(over){
@@ -395,14 +391,15 @@ function dragify(t,pg){
     if(e.clientY<sr.top+56)sc.scrollTop-=14;else if(e.clientY>sr.bottom-56)sc.scrollTop+=14;
   });
   function end(){
-    if(!st)return;var was=st.on,grid=t.parentNode;st=null;
+    if(!st)return;clearTimeout(st.tm);var was=st.on,grid=t.parentNode;st=null;
     t.classList.remove('lift');t.style.transform='';
     if(was){
       var ids=[].slice.call(grid.querySelectorAll('.gl-tile')).map(function(n){return n.getAttribute('data-id')});
-      reorder(pg,ids);
+      reorder(pg,ids);setTimeout(function(){t._moved=false},50);
     }
   }
   t.addEventListener('pointerup',end);t.addEventListener('pointercancel',end);
+  t.addEventListener('contextmenu',function(e){e.preventDefault()});
 }
 
 /* ---------- carousel đầu mỗi trang ---------- */

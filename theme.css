@@ -258,3 +258,6 @@ html.gl-lock{overflow:hidden}
 .gl-nav[hidden]{display:none}
 .gl-prev{left:10px}.gl-next{right:10px}
 .gl-vb:focus-visible,.gl-nav:focus-visible{outline:2px solid #fff;outline-offset:2px}
+
+.gl-tbh{align-self:center;font-size:12px;line-height:16px;color:var(--mut)}
+.gl-tile{cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}

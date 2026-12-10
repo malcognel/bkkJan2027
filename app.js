@@ -56,16 +56,16 @@ function showWho(){
   hinfo.appendChild(el('span',null,'Đã ứng trả '+vnd(p)));
 }
 M.forEach(function(n,i){var hb=el('button','sphab');hb.type='button';hb.setAttribute('aria-label','Xem chi tiêu của '+n);hb.appendChild(av(i));
-  hb.addEventListener('click',function(ev){ev.stopPropagation();hsel=hsel===i?-1:i;showWho()});hav.appendChild(hb)});
+  hb.addEventListener('click',function(ev){ev.stopPropagation();hsel=hsel===i?-1:i;hm.hidden=true;hero.setAttribute('aria-expanded','false');showWho()});hav.appendChild(hb)});
 hero.appendChild(hl);hero.appendChild(hv);hero.appendChild(hs);hero.appendChild(hav);hero.appendChild(hinfo);
 box.appendChild(hero);
 hero.setAttribute('role','button');hero.tabIndex=0;hero.setAttribute('aria-expanded','false');
 var hm=el('div','sphm');hm.hidden=true;
 [['Thống kê',1],['Tổng kết',2]].forEach(function(o){var mb=el('button','sphb',o[0]);mb.type='button';mb.addEventListener('click',function(ev){ev.stopPropagation();hm.hidden=true;hero.setAttribute('aria-expanded','false');showPane(o[1]);segc.scrollIntoView({block:'start',behavior:'smooth'})});hm.appendChild(mb)});
 hero.appendChild(hm);
-function togHero(){hm.hidden=!hm.hidden;hero.setAttribute('aria-expanded',hm.hidden?'false':'true')}
+function togHero(){if(hm.hidden&&hsel>=0){hsel=-1;showWho()}hm.hidden=!hm.hidden;hero.setAttribute('aria-expanded',hm.hidden?'false':'true')}
 hero.addEventListener('click',togHero);
-document.addEventListener('click',function(ev){if(!hm.hidden&&!hero.contains(ev.target)){hm.hidden=true;hero.setAttribute('aria-expanded','false')}});
+document.addEventListener('click',function(ev){if(!hm.hidden&&!hero.contains(ev.target)){hm.hidden=true;hero.setAttribute('aria-expanded','false')}},true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!hm.hidden){hm.hidden=true;hero.setAttribute('aria-expanded','false');hero.focus()}});
 hero.addEventListener('keydown',function(ev){if(ev.target===hero&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();togHero()}});
 p2.className='spp';p3.className='spp';box.appendChild(segc);box.appendChild(p1);box.appendChild(p2);box.appendChild(p3);

@@ -45,7 +45,12 @@ fab.addEventListener('click',function(){if(S.edit)resetForm();openSheet();try{fd
 window.addEventListener('hashchange',updFab);
 var vtn=document.getElementById('v-tien');
 if(vtn&&window.MutationObserver)new MutationObserver(updFab).observe(vtn,{attributes:true,attributeFilter:['hidden']});
-box.appendChild(segc);box.appendChild(p1);box.appendChild(p2);box.appendChild(p3);
+var hero=el('div','sph');
+var hl=el('div','sphl','Tổng chi cả nhóm'),hv=el('div','sphv','0 ₫'),hs=el('div','sphs');
+var hav=el('div','sphav');M.forEach(function(n,i){hav.appendChild(av(i))});
+hero.appendChild(hl);hero.appendChild(hv);hero.appendChild(hs);hero.appendChild(hav);
+box.appendChild(hero);
+p2.className='spp';p3.className='spp';box.appendChild(segc);box.appendChild(p1);box.appendChild(p2);box.appendChild(p3);
 
 var rr=el('div','sp-rate');
 rr.appendChild(el('span',null,'Tỉ giá: 1 ฿ ='));
@@ -452,7 +457,7 @@ function render(){updHint();
     if(!o.length||!payOk(e))return;
     cntOk++;tot+=v;byC[catOf(e)]=(byC[catOf(e)]||0)+v;var dk=dOf(e)||'-';byD[dk]=(byD[dk]||0)+v;paid[e.pay]+=v;o.forEach(function(i){owe[i]+=v/o.length});
     var r=el('div','ex'+(S.edit===e.id?' editing':''));
-    var tb=el('b');tb.appendChild(ci(CM[catOf(e)].i,15));tb.appendChild(document.createTextNode(' '+e.desc));r.appendChild(tb);
+    var ti0=el('span','exi');ti0.appendChild(ci(CM[catOf(e)].i,20));r.appendChild(ti0);var tb=el('b',null,e.desc);r.appendChild(tb);
     var am=el('div','amt',fmt(e.amt,e.cur));
     if(e.cur==='THB'){am.appendChild(document.createElement('br'));var s=el('span','meta','≈ '+vnd(v));am.appendChild(s)}
     r.appendChild(am);
@@ -478,6 +483,7 @@ function render(){updHint();
     L.appendChild(wx);
   });
   TT.textContent='';TT.appendChild(el('span','l','Tổng chi cả nhóm'));TT.appendChild(el('b',null,vnd(tot)));
+  hv.textContent=vnd(tot);hs.textContent=cntOk?cntOk+' khoản chi · '+M.length+' người':'Chưa có khoản chi nào';
   if(tot>0){var t=el('div','tot top');t.appendChild(el('span',null,'Tổng chi'));t.appendChild(el('span',null,vnd(tot)));L.insertBefore(t,L.firstChild)}
 
   TTx.textContent='';TTx.appendChild(el('span',null,'Tổng chi · '+cntOk+' khoản'));TTx.appendChild(el('span',null,vnd(tot)));

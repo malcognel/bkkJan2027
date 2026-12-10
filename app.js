@@ -47,8 +47,17 @@ var vtn=document.getElementById('v-tien');
 if(vtn&&window.MutationObserver)new MutationObserver(updFab).observe(vtn,{attributes:true,attributeFilter:['hidden']});
 var hero=el('div','sph');
 var hl=el('div','sphl','Tổng chi cả nhóm'),hv=el('div','sphv','0 ₫'),hs=el('div','sphs');
-var hav=el('div','sphav');M.forEach(function(n,i){hav.appendChild(av(i))});
-hero.appendChild(hl);hero.appendChild(hv);hero.appendChild(hs);hero.appendChild(hav);
+var hav=el('div','sphav'),hsel=-1,hOwe=[],hPaid=[],hinfo=el('div','sphi');hinfo.hidden=true;hinfo.setAttribute('aria-live','polite');
+function showWho(){
+  var bs=hav.children;for(var k=0;k<bs.length;k++){bs[k].classList.toggle('on',k===hsel);bs[k].setAttribute('aria-pressed',k===hsel?'true':'false')}
+  if(hsel<0){hinfo.hidden=true;return}
+  var o=hOwe[hsel]||0,p=hPaid[hsel]||0;hinfo.hidden=false;hinfo.textContent='';
+  hinfo.appendChild(el('b',null,M[hsel]+' đã tiêu '+vnd(o)+' cho chuyến đi'));
+  hinfo.appendChild(el('span',null,'Đã ứng trả '+vnd(p)));
+}
+M.forEach(function(n,i){var hb=el('button','sphab');hb.type='button';hb.setAttribute('aria-label','Xem chi tiêu của '+n);hb.appendChild(av(i));
+  hb.addEventListener('click',function(ev){ev.stopPropagation();hsel=hsel===i?-1:i;showWho()});hav.appendChild(hb)});
+hero.appendChild(hl);hero.appendChild(hv);hero.appendChild(hs);hero.appendChild(hav);hero.appendChild(hinfo);
 box.appendChild(hero);
 hero.setAttribute('role','button');hero.tabIndex=0;hero.setAttribute('aria-expanded','false');
 var hm=el('div','sphm');hm.hidden=true;
@@ -496,6 +505,7 @@ function render(){updHint();
     grp.appendChild(wx);
   });
   TT.textContent='';TT.appendChild(el('span','l','Tổng chi cả nhóm'));TT.appendChild(el('b',null,vnd(tot)));
+  hOwe=owe;hPaid=paid;showWho();
   hv.textContent=vnd(tot);hs.textContent=cntOk?cntOk+' khoản chi · '+M.length+' người':'Chưa có khoản chi nào';
   if(tot>0){var t=el('div','tot top');t.appendChild(el('span',null,'Tổng chi'));t.appendChild(el('span',null,vnd(tot)));L.insertBefore(t,L.firstChild)}
 

@@ -26,7 +26,7 @@ var st=el('p','sp-st','Đang kết nối…');
 box.appendChild(st);
 var segc=el('div','segc');segc.setAttribute('role','tablist');
 var p1=el('div'),p3=el('div'),p2=el('div'),panes=[p1,p2,p3],segb=[];
-['Khoản chi','Thống kê','Tổng kết'].forEach(function(n,i){
+['Khoản chi','Thống kê','Chia tiền'].forEach(function(n,i){
   var b=el('button',null,n);b.type='button';b.setAttribute('role','tab');
   b.addEventListener('click',function(){showPane(i)});segb.push(b);segc.appendChild(b);
 });
@@ -61,7 +61,7 @@ hero.appendChild(hl);hero.appendChild(hv);hero.appendChild(hs);hero.appendChild(
 box.appendChild(hero);
 hero.setAttribute('role','button');hero.tabIndex=0;hero.setAttribute('aria-expanded','false');
 var hm=el('div','sphm');hm.hidden=true;
-[['Thống kê',1],['Tổng kết',2]].forEach(function(o){var mb=el('button','sphb',o[0]);mb.type='button';mb.addEventListener('click',function(ev){ev.stopPropagation();hm.hidden=true;hero.setAttribute('aria-expanded','false');showPane(o[1]);segc.scrollIntoView({block:'start',behavior:'smooth'})});hm.appendChild(mb)});
+[['Thống kê',1],['Chia tiền',2]].forEach(function(o){var mb=el('button','sphb',o[0]);mb.type='button';mb.addEventListener('click',function(ev){ev.stopPropagation();hm.hidden=true;hero.setAttribute('aria-expanded','false');showPane(o[1]);segc.scrollIntoView({block:'start',behavior:'smooth'})});hm.appendChild(mb)});
 hero.insertBefore(hm,hs);
 function togHero(){if(hm.hidden&&hsel>=0){hsel=-1;showWho()}hm.hidden=!hm.hidden;hero.setAttribute('aria-expanded',hm.hidden?'false':'true')}
 hero.addEventListener('click',togHero);
@@ -170,7 +170,7 @@ function showImg(id){if(!okId(id))return;lbi.src=blobUrl(id);lb.hidden=false}
 
 var ft=el('div','ft','Thêm khoản chi');
 var rh=el('div','sp-hint full');rh.hidden=true;f.appendChild(rh);
-function updHint(){rh.hidden=fc.value!=='THB';rh.textContent='Quy đổi theo tỉ giá 1 ฿ = '+S.rate.toLocaleString('vi-VN')+' ₫ (chỉnh ở tab Tổng kết).'}
+function updHint(){rh.hidden=fc.value!=='THB';rh.textContent='Quy đổi theo tỉ giá 1 ฿ = '+S.rate.toLocaleString('vi-VN')+' ₫ (chỉnh ở tab Chia tiền).'}
 fc.addEventListener('change',updHint);
 var ar=el('div','full ar');
 var add=el('button','btn','Thêm khoản chi');add.type='button';

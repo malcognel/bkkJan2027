@@ -20,14 +20,16 @@ function fmt(t){var d=new Date(t),p=function(n){return ('0'+n).slice(-2)};return
 var db=null,logs=[];
 function render(){
   box.textContent='';
-  var h=el('b',null,'Lịch sử thay đổi');h.style.fontSize='17px';box.appendChild(h);
-  if(!logs.length)box.appendChild(el('div','hsrow','Chưa có thay đổi nào.'));
-  logs.forEach(function(e){
+  var me=(window.BKK&&BKK.who&&BKK.who())||'',admin=me==='Lâm';
+  var view=admin?logs:logs.filter(function(e){return e.who===me});
+  var h=el('b',null,admin?'Lịch sử thay đổi (tất cả)':'Lịch sử của bạn');h.style.fontSize='17px';box.appendChild(h);
+  if(!view.length)box.appendChild(el('div','hsrow','Chưa có thay đổi nào.'));
+  view.forEach(function(e){
     var r=el('div','hsrow');
     var t=title(e.after)||title(e.before)||e.i;
     r.appendChild(el('span',null,e.who+' '+(OP[e.op]||e.op)+' '+(LBL[e.c]||e.c)+': '+t));
     r.appendChild(el('small',null,fmt(e.t)));
-    if(e.op!=='undo'&&(e.c!=='log')){
+    if(admin&&e.op!=='undo'&&(e.c!=='log')){
       var b=el('button',null,e.op==='add'?'Hoàn tác (xoá khoản này)':'Hoàn tác (khôi phục bản cũ)');b.type='button';
       b.onclick=function(){
         if(!confirm('Hoàn tác thao tác này?'))return;

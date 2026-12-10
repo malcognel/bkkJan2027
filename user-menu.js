@@ -63,7 +63,7 @@ function init(){
     if(hint)r.appendChild(el('small',null,hint));
     r.onclick=fn;list.appendChild(r);return r;
   }
-  if(whoBtn)row('Đổi người dùng','',function(){close();whoBtn.click()});
+  /* Không có 'Đổi người dùng': đã chọn là giữ nguyên. */
   if(histBtn)row('Lịch sử thay đổi','',function(){close();histBtn.click()});
   if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});
   var sw=row('Giao diện tối','',function(){if(window.BKKTheme)window.BKKTheme.toggle();paintSw()});

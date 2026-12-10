@@ -830,8 +830,23 @@ function applyMove(it,day,idx){
   var b=list[idx-1],a=list[idx],np;
   if(b&&a&&a.p-b.p<1e-6){list.forEach(function(x,i){x.p=(i+1)*1000;saveMeta(x,{pos:x.p})});b=list[idx-1];a=list[idx]}
   if(b&&a)np=(b.p+a.p)/2;else if(b)np=b.p+1000;else if(a)np=a.p-1000;else np=600000;
-  saveMeta(it,{day:day,pos:np});
+  var patch={day:day,pos:np},nl=fitLbl(it,list,idx);
+  if(nl){patch.lbl=nl;try{window.BKKUX&&BKKUX.toast('Đã đổi giờ thành '+nl+' cho hợp thứ tự.')}catch(e){}}
+  saveMeta(it,patch);
   renderAll();
+}
+function fitLbl(it,list,idx){
+  if(!it.lbl)return '';
+  var r=key(it.lbl),pk=null,nk=null,i;
+  for(i=idx-1;i>=0;i--)if(list[i].lbl){pk=key(list[i].lbl);break}
+  for(i=idx;i<list.length;i++)if(list[i].lbl){nk=key(list[i].lbl);break}
+  if(!((pk!=null&&r<pk)||(nk!=null&&r>nk)))return '';
+  var m;
+  if(pk!=null&&nk!=null)m=nk>pk?Math.round((pk+nk)/2/15)*15:pk;
+  else if(pk!=null)m=Math.min(pk+30,1425);
+  else m=Math.max(nk-30,360);
+  m=Math.max(0,Math.min(1439,m));
+  return ('0'+Math.floor(m/60)).slice(-2)+':'+('0'+m%60).slice(-2);
 }
 var openClose=null,lastSw=0;
 function wire(it,i,n,w,r,gr){

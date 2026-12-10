@@ -13,6 +13,8 @@ function init(){
   function paint(){var d=cur()==='dark';b.setAttribute('aria-label',d?'Chuyển sang giao diện sáng':'Chuyển sang giao diện tối');b.setAttribute('aria-pressed',d?'true':'false');b.innerHTML=d?SUN:MOON}
   b.addEventListener('click',function(){var n=cur()==='dark'?'light':'dark';r.setAttribute('data-theme',n);try{localStorage.setItem(K,n)}catch(e){}paint()});
   bar.appendChild(b);paint();
+  /* Lịch sử chỉ còn icon: giữ nhãn cho trình đọc màn hình */
+  var hs=bar.querySelectorAll('.hsbtn');if(hs.length>1){hs[hs.length-1].setAttribute('aria-label','Lịch sử');hs[hs.length-1].title='Lịch sử'}
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();

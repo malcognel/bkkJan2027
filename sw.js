@@ -27,14 +27,22 @@ self.addEventListener('fetch',function(e){
   var r=e.request,u=new URL(r.url);
   if(r.method!=='GET'||u.origin!==self.location.origin)return;
   if(r.mode==='navigate'){
-    /* trang chính: lấy bản mới từ mạng trước (bỏ qua cache HTTP); chậm >3s hoặc mất mạng thì dùng bản đã lưu */
+    /* trang chính: mở ngay bản đã lưu; kiểm tra bản mới ở nền (bỏ qua cache HTTP), khác thì cập nhật và báo trang tự tải lại */
     e.respondWith(caches.open(C).then(function(c){
-      return new Promise(function(ok){
-        var done=false,t=setTimeout(function(){c.match(r).then(function(h){if(h&&!done){done=true;ok(h)}})},3000);
-        fetch(r.url,{cache:'no-cache'}).then(function(res){
-          if(res&&res.ok)c.put(r,res.clone());
-          clearTimeout(t);if(!done){done=true;ok(res)}
-        }).catch(function(){clearTimeout(t);c.match(r).then(function(h){if(!done){done=true;ok(h||Response.error())}})});
+      return c.match(r).then(function(hit){
+        var net=fetch(r.url,{cache:'no-cache'}).then(function(res){
+          if(res&&res.ok){
+            var copy=res.clone();
+            if(hit){Promise.all([hit.clone().text(),res.clone().text()]).then(function(t){
+              if(t[0]===t[1])return;
+              var ls=[],re=/(?:src|href)="([^"]+\?v=[^"]+)"/g,m;while((m=re.exec(t[1])))ls.push(new URL(m[1],u.href).href);
+              return Promise.all(ls.map(function(x){return c.match(x).then(function(h){return h||c.add(x).catch(function(){})})})).then(function(){return c.put(r,copy)}).then(tell);
+            })}else c.put(r,copy);
+          }
+          return res;
+        }).catch(function(){return hit||Response.error()});
+        if(hit){e.waitUntil(net);return hit}
+        return net;
       });
     }));
     return;

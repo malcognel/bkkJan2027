@@ -129,7 +129,7 @@ function notice(msg,label,fn,ms){
 }
 /* service worker: mở lại trang nhanh, báo khi có bản mới */
 if('serviceWorker' in navigator&&location.protocol==='https:'){
-  navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='bkk-update')notice('Có bản mới của app.','Cập nhật',function(){location.reload()})});
+  navigator.serviceWorker.addEventListener('message',function(e){if(e.data==='bkk-update'){var ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName);if(performance.now()<15000&&!typing)location.reload();else notice('Có bản mới của app.','Cập nhật',function(){location.reload()})}});
   /* đăng ký ngay (không đợi tải xong), rồi gửi danh sách file đang dùng để lưu sẵn cho lần mở sau */
   var sendList=function(reg){
     var go=function(w){if(!w)return;try{var l=[location.href.split('#')[0]].concat(performance.getEntriesByType('resource').map(function(r){return r.name}));w.postMessage({cache:l})}catch(e){}};

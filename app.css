@@ -975,3 +975,14 @@ a.tm-it{text-decoration:none;color:inherit}
 .spp{background:var(--card);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-sm);padding:16px}
 .spp[hidden]{display:none}
 .spp .tt{display:none}
+
+/* Timeline theo ngày, mới nhất ở trên */
+.tlg{position:relative;padding-left:26px;margin-bottom:6px}
+.tlg::before{content:"";position:absolute;left:7px;top:14px;bottom:-6px;width:2px;background:var(--line);border-radius:2px}
+.tlg:last-child::before{bottom:14px}
+.tlh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;position:relative}
+.tld{position:absolute;left:-26px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--sun);border:3px solid var(--bg);box-shadow:0 0 0 2px var(--sun)}
+.tlt{font-size:14px;font-weight:700;color:var(--ink)}
+.tls{font-size:13px;font-weight:600;color:var(--mut)}
+.tlg .exw .ex .dt2{display:none}
+.exw .ex{grid-template-areas:"i t a p" "i m m m"}

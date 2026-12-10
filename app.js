@@ -448,7 +448,8 @@ function drawCharts(byD,byC,tot){
 }
 function render(){updHint();
   L.textContent='';P.textContent='';T.textContent='';BK.textContent='';PS.textContent='';CH.textContent='';
-  var ex=S.exp.slice().sort(function(a,b){return dOf(a).localeCompare(dOf(b))||(a.t||0)-(b.t||0)});
+  var ex=S.exp.slice().sort(function(a,b){var da=dOf(a),db=dOf(b);if(!da!==!db)return da?-1:1;return db.localeCompare(da)||(b.t||0)-(a.t||0)});
+  var dsum={},grp=null,gk=null;ex.forEach(function(e){var v=toV(e);if(v>0&&ownOf(e).length&&payOk(e)){var k=dOf(e)||'-';dsum[k]=(dsum[k]||0)+v}});
   var paid=M.map(function(){return 0}),owe=M.map(function(){return 0}),tot=0,cntOk=0,byC={},byD={};
   if(!ex.length)L.appendChild(el('div','none','Chưa có khoản chi nào.'));
   ex.forEach(function(e){
@@ -480,7 +481,12 @@ function render(){updHint();
     sb.addEventListener('click',function(){if(exOpen){exOpen();exOpen=null}askDelExp(e.id)});
     wx.appendChild(sb);wx.appendChild(r);
     wireSwipe(r,e);
-    L.appendChild(wx);
+    var k0=dOf(e)||'-';
+    if(!grp||gk!==k0){gk=k0;grp=el('section','tlg');var gh=el('div','tlh');gh.appendChild(el('span','tld'));var gt=el('span','tlt');
+      if(k0==='-'){gt.textContent='Chưa có ngày'}else{var dp=k0.split('-'),dw=new Date(+dp[0],+dp[1]-1,+dp[2]),WD=['Chủ nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'],td=new Date(),tk=td.getFullYear()+'-'+('0'+(td.getMonth()+1)).slice(-2)+'-'+('0'+td.getDate()).slice(-2),yd=new Date(td.getTime()-864e5),yk=yd.getFullYear()+'-'+('0'+(yd.getMonth()+1)).slice(-2)+'-'+('0'+yd.getDate()).slice(-2);
+        gt.textContent=(k0===tk?'Hôm nay':k0===yk?'Hôm qua':WD[dw.getDay()])+' · '+dp[2]+'/'+dp[1]+'/'+dp[0]}
+      gh.appendChild(gt);gh.appendChild(el('span','tls',vnd(dsum[k0]||0)));grp.appendChild(gh);L.appendChild(grp)}
+    grp.appendChild(wx);
   });
   TT.textContent='';TT.appendChild(el('span','l','Tổng chi cả nhóm'));TT.appendChild(el('b',null,vnd(tot)));
   hv.textContent=vnd(tot);hs.textContent=cntOk?cntOk+' khoản chi · '+M.length+' người':'Chưa có khoản chi nào';

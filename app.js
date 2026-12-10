@@ -47,13 +47,19 @@ var vtn=document.getElementById('v-tien');
 if(vtn&&window.MutationObserver)new MutationObserver(updFab).observe(vtn,{attributes:true,attributeFilter:['hidden']});
 var hero=el('div','sph');
 var hl=el('div','sphl','Tổng chi cả nhóm'),hv=el('div','sphv','0 ₫'),hs=el('div','sphs');
-var hav=el('div','sphav'),hsel=-1,hOwe=[],hPaid=[],hinfo=el('div','sphi');hinfo.hidden=true;hinfo.setAttribute('aria-live','polite');
+var hav=el('div','sphav'),hsel=-1,hOwe=[],hPaid=[],hTr=[],hinfo=el('div','sphi');hinfo.hidden=true;hinfo.setAttribute('aria-live','polite');
 function showWho(){
   var bs=hav.children;for(var k=0;k<bs.length;k++){bs[k].classList.toggle('on',k===hsel);bs[k].setAttribute('aria-pressed',k===hsel?'true':'false')}
   if(hsel<0){hinfo.hidden=true;return}
   var o=hOwe[hsel]||0,p=hPaid[hsel]||0;hinfo.hidden=false;hinfo.textContent='';
   hinfo.appendChild(el('b',null,M[hsel]+' đã tiêu '+vnd(o)+' cho chuyến đi'));
   hinfo.appendChild(el('span',null,'Đã ứng trả '+vnd(p)));
+  var out=hTr.filter(function(q){return q[0]===hsel}),inn=hTr.filter(function(q){return q[1]===hsel});
+  var ln=el('span','sphx');
+  if(out.length)ln.textContent='Cần trả: '+out.map(function(q){return M[q[1]]+' '+vnd(q[2])}).join(' · ');
+  else if(inn.length)ln.textContent='Sẽ nhận: '+inn.map(function(q){return 'từ '+M[q[0]]+' '+vnd(q[2])}).join(' · ');
+  else ln.textContent='Không nợ ai, không ai nợ';
+  hinfo.appendChild(ln);
 }
 M.forEach(function(n,i){var hb=el('button','sphab');hb.type='button';hb.setAttribute('aria-label','Xem chi tiêu của '+n);hb.appendChild(av(i));
   hb.addEventListener('click',function(ev){ev.stopPropagation();hsel=hsel===i?-1:i;hm.hidden=true;hero.setAttribute('aria-expanded','false');showWho()});hav.appendChild(hb)});
@@ -582,6 +588,7 @@ function render(){updHint();
     var x=Math.min(cr[a].v,dr[b].v);tr.push([dr[b].i,cr[a].i,x]);
     cr[a].v-=x;dr[b].v-=x;if(cr[a].v<0.5)a++;if(dr[b].v<0.5)b++;
   }
+  hTr=tr;showWho();
   if(!tr.length)T.appendChild(el('div','none',ex.length?'Không ai nợ ai.':'Thêm khoản chi để xem ai chuyển cho ai.'));
   tr.forEach(function(q){
     var r=el('div','tr');r.appendChild(av(q[0]));r.appendChild(el('span',null,M[q[0]]));

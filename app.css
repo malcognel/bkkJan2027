@@ -1017,3 +1017,5 @@ a.tm-it{text-decoration:none;color:inherit}
 .sphm::before{display:none}
 .sphb{flex:none;min-height:34px;padding:0 16px;border-radius:999px;background:var(--card);box-shadow:var(--shadow-sm);font-size:14px}
 .sphb:hover,.sphb:active{background:var(--sun);color:var(--on-sun)}
+
+.sphx{margin-top:4px;font-weight:700;color:var(--ink)}

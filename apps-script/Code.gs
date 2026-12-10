@@ -108,7 +108,7 @@ function doGet_(q, cb) {
     } catch (e2) { return out_({ ok: false, err: 'nofile' }, cb); }
   }
   if (q.action === 'set' || q.action === 'del') {
-    var body = { a: q.action, c: q.c, i: q.i };
+    var body = { a: q.action, c: q.col, i: q.id };
     if (q.action === 'set') { try { body.d = JSON.parse(q.d || ''); } catch (e3) { return out_({ ok: false, err: 'json' }, cb); } }
     return out_(write_(body), cb);
   }

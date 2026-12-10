@@ -27,8 +27,8 @@ function api(path){return jsonp(path.replace(/^\?/,''))}
 function post(body){
   inflight++;
   var q;
-  if(body.a==='set')q='action=set&c='+encodeURIComponent(body.c)+'&i='+encodeURIComponent(body.i)+'&d='+encodeURIComponent(JSON.stringify(body.d));
-  else q='action=del&c='+encodeURIComponent(body.c)+'&i='+encodeURIComponent(body.i);
+  if(body.a==='set')q='action=set&col='+encodeURIComponent(body.c)+'&id='+encodeURIComponent(body.i)+'&d='+encodeURIComponent(JSON.stringify(body.d));
+  else q='action=del&col='+encodeURIComponent(body.c)+'&id='+encodeURIComponent(body.i);
   return jsonp(q).then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},function(e){inflight--;throw e});
 }
 function upload(mime,b64){

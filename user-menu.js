@@ -43,6 +43,8 @@ function applyAll(){
 }
 /* split.js gọi hook này khi tạo avatar trong Chi tiêu */
 window.BKKAvatar={paint:function(a,n){a.setAttribute('data-n',n);paintEl(a,n)}};
+if(document.readyState!=='loading')setTimeout(applyAll,0);else document.addEventListener('DOMContentLoaded',function(){setTimeout(applyAll,0)});
+setTimeout(applyAll,1500);
 function connect(){
   if(!(window.claude&&window.claude.use))return;
   window.claude.use('db').then(function(d){

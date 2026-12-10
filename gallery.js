@@ -249,11 +249,13 @@ function openEdit(pg,it,fresh){
   }
   s.bd.appendChild(msg);
   if(it){
-    var del=btn('gl-danger','Xoá ảnh này'),armed=false,tm=null;
+    var del=btn('gl-danger','Xoá ảnh này');
     del.onclick=function(){
-      if(!armed){armed=true;del.textContent='Bấm lần nữa để xoá';del.classList.add('arm');tm=setTimeout(function(){armed=false;del.textContent='Xoá ảnh này';del.classList.remove('arm')},4000);return}
-      clearTimeout(tm);del.disabled=true;
-      drop(it).then(function(){s.close();closeView()},function(){del.disabled=false;msg.textContent='Chưa xoá được. Thử lại.'});
+      var prev=DOCS[it.id]?JSON.parse(JSON.stringify(DOCS[it.id])):null;
+      BKKUX.del({title:'Xoá ảnh này khỏi album?',text:'Ảnh vẫn còn trong Media.',done:'Đã xoá ảnh khỏi album.',run:function(){
+        del.disabled=true;
+        return drop(it).then(function(){s.close();closeView();return function(){return put(it.id,it.def?Object.assign({},prev||{},{del:0}):prev)}},function(){del.disabled=false;msg.textContent='Chưa xoá được. Thử lại.';throw new Error('x')});
+      }});
     };
     s.bd.appendChild(del);
   }

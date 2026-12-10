@@ -62,7 +62,7 @@ function renderDay(d){
     var k=key(it.lbl),c=cls(k);
     var w=el('div','prw');
     var sb=el('button','sw','Xoá');sb.type='button';sb.setAttribute('aria-label','Xoá mục: '+it.text);
-    sb.addEventListener('click',function(ev){ev.stopPropagation();removeItem(it)});
+    sb.addEventListener('click',function(ev){ev.stopPropagation();askRemove(it)});
     var r=el('div','pr');r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Mở mục: '+it.text);
     var sl=el('span','slot');sl.style.setProperty('--d','var(--s'+c+')');
     var si=el('i');si.innerHTML=icoSvg(TIME.test(it.lbl)?'clock':SLE[c],14);sl.appendChild(si);sl.appendChild(document.createTextNode(it.lbl||'—'));
@@ -92,6 +92,18 @@ function removeItem(it){
   if(it.base){var o=Object.assign({},ov[it.id]||{},{day:it.day,del:true});ov[it.id]=o;persist(it.id,o)}
   else{delete ov[it.id];if(db){try{db.collection('plan').doc(it.id).delete().catch(function(){pst.textContent='Không xoá được.'})}catch(e){}}else lsSet()}
   renderAll();
+}
+function askRemove(it,after){
+  if(!ready)return;
+  var prev=ov[it.id]?JSON.parse(JSON.stringify(ov[it.id])):null;
+  BKKUX.del({title:'Xoá mục này?',text:it.text||'(chưa đặt tên)',done:'Đã xoá mục.',run:function(){
+    removeItem(it);if(after)after();
+    return function(){
+      if(prev){ov[it.id]=prev;persist(it.id,prev)}
+      else{delete ov[it.id];if(db){try{db.collection('plan').doc(it.id).delete().catch(function(){})}catch(e){}}else lsSet()}
+      renderAll();
+    };
+  }});
 }
 function saveMeta(x,patch){
   var o=Object.assign({},ov[x.id]||{});if(o.day==null)o.day=x.day;
@@ -307,13 +319,7 @@ bs.addEventListener('click',function(){
   ov[id]=o;persist(id,o);renderAll();closePop();
 });
 var askDel=false,askT=0;
-bd.addEventListener('click',function(){
-  if(!cur||!cur.it)return;
-  if(!askDel){askDel=true;bd.textContent='Chắc chắn xoá?';bd.className='btn2 dl ask';clearTimeout(askT);askT=setTimeout(function(){askDel=false;bd.textContent='Xoá mục';bd.className='btn2 dl'},3000);return}
-  if(!ready)return;
-  var it=cur.it;
-  removeItem(it);closePop();
-});
+bd.addEventListener('click',function(){if(!cur||!cur.it)return;askRemove(cur.it,closePop)});
 
 /* init */
 renderAll();

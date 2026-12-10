@@ -14,7 +14,7 @@ var root=document.getElementById('split-root');
 if(!root)return;
 
 function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
-function av(i){var a=el('span','av',M[i].charAt(0));a.style.background=COL[i];if(window.BKKAvatar)window.BKKAvatar.paint(a,M[i]);return a}
+function av(i){var a=el('span','av',M[i].charAt(0));a.style.background=COL[i];a.setAttribute('data-n',M[i]);if(window.BKKAvatar)window.BKKAvatar.paint(a,M[i]);return a}
 function vnd(n){return Math.round(n).toLocaleString('vi-VN')+' ₫'}
 function fmt(n,c){return c==='THB'?(Math.round(n*100)/100).toLocaleString('vi-VN')+' ฿':vnd(n)}
 function toV(e){return e.cur==='THB'?e.amt*S.rate:e.amt}
@@ -180,11 +180,7 @@ dvx.addEventListener('click',closeDetail);
 dv.addEventListener('click',function(ev){if(ev.target===dv)closeDetail()});
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&lb.hidden&&!dv.hidden)closeDetail()});
 dEdit.addEventListener('click',function(){var e=dCur;closeDetail();if(e)loadEdit(e)});
-dDel.addEventListener('click',function(){
-  if(!dCur)return;
-  if(!dAsk){dAsk=true;dDel.textContent='Chắc chắn xoá?';dDel.className='btn2 dlx ask';clearTimeout(dAskT);dAskT=setTimeout(function(){dAsk=false;dDel.textContent='Xoá';dDel.className='btn2 dlx'},3000);return}
-  var id=dCur.id;closeDetail();delExp(id);
-});
+dDel.addEventListener('click',function(){if(!dCur)return;askDelExp(dCur.id,closeDetail)});
 var ICAL='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>';
 function who1(i,extra){var w=el('span','who1');w.appendChild(av(i));w.appendChild(el('span','wn',M[i]));if(extra)w.appendChild(el('span','wtag',extra));return w}
 function sec(t,n){var h=el('div','dsec');h.appendChild(el('span',null,t));if(n!=null)h.appendChild(el('span','dn',String(n)));dvb.appendChild(h)}
@@ -218,13 +214,7 @@ function openDetail(e){
   }
   dv.hidden=false;
 }
-var askD=false,askDT=0;
-dx.addEventListener('click',function(){
-  if(!S.edit)return;
-  if(!askD){askD=true;dx.textContent='Chắc chắn xoá?';dx.className='btn2 dlx ask';clearTimeout(askDT);askDT=setTimeout(function(){askD=false;dx.textContent='Xoá';dx.className='btn2 dlx'},3000);return}
-  askD=false;dx.textContent='Xoá';dx.className='btn2 dlx';
-  var id=S.edit;delExp(id);sh.hidden=true;
-});
+dx.addEventListener('click',function(){if(!S.edit)return;askDelExp(S.edit,function(){sh.hidden=true})});
 function paintChips(){chips.forEach(function(b,i){var on=S.sel.indexOf(i)>=0;b.className=on?'on':'';b.setAttribute('aria-pressed',on)})}
 paintChips();
 
@@ -341,6 +331,18 @@ function addExp(){
 add.addEventListener('click',addExp);
 [fd,fa].forEach(function(i){i.addEventListener('keydown',function(ev){if(ev.key==='Enter')addExp()})});
 
+function askDelExp(id,after){
+  var e=S.exp.filter(function(x){return x.id===id})[0];if(!e)return;
+  var snap=JSON.parse(JSON.stringify(e));
+  BKKUX.del({title:'Xoá khoản chi?',text:e.desc+' · '+vnd(e.amt),done:'Đã xoá khoản chi.',run:function(){
+    delExp(id);if(after)after();
+    return function(){
+      S.exp.push(snap);
+      if(S.db){try{S.db.collection('expenses').doc(snap.id).set(snap).catch(function(){err('Không khôi phục được.')})}catch(x){}}else lsSet();
+      render();
+    };
+  }});
+}
 function delExp(id){
   if(S.edit===id)resetForm();
   S.exp=S.exp.filter(function(e){return e.id!==id});
@@ -468,7 +470,7 @@ function render(){updHint();
     r.appendChild(el('div','dt2'+(dd?'':' nd'),dd?dv0.slice(8,10)+'/'+dv0.slice(5,7)+'/'+dv0.slice(2,4):'Chưa có ngày'));
     r.tabIndex=0;r.setAttribute('role','button');r.setAttribute('aria-label','Xem chi tiết: '+e.desc);
     var wx=el('div','exw'),sb=el('button','exsw','Xoá');sb.type='button';sb.setAttribute('aria-label','Xoá '+e.desc);
-    sb.addEventListener('click',function(){exOpen=null;delExp(e.id)});
+    sb.addEventListener('click',function(){if(exOpen){exOpen();exOpen=null}askDelExp(e.id)});
     wx.appendChild(sb);wx.appendChild(r);
     wireSwipe(r,e);
     L.appendChild(wx);

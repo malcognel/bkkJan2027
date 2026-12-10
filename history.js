@@ -32,10 +32,12 @@ function render(){
     if(admin&&e.op!=='undo'&&(e.c!=='log')){
       var b=el('button',null,e.op==='add'?'Hoàn tác (xoá khoản này)':'Hoàn tác (khôi phục bản cũ)');b.type='button';
       b.onclick=function(){
-        if(!confirm('Hoàn tác thao tác này?'))return;
-        var d=db.collection(e.c).doc(e.i);
-        (e.op==='add'?d.delete():d.set(e.before)).then(function(){},function(){});
-        ov.hidden=true;
+        BKKUX.confirm({title:'Hoàn tác thao tác này?',ok:'Hoàn tác',danger:false}).then(function(yes){
+          if(!yes)return;
+          var d=db.collection(e.c).doc(e.i);
+          (e.op==='add'?d.delete():d.set(e.before)).then(function(){},function(){});
+          ov.hidden=true;
+        });
       };
       r.appendChild(b);
     }

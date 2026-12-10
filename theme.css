@@ -401,3 +401,21 @@ html.gl-lock{overflow:hidden}
 .td-ck0:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .td-card.dn{opacity:.75}
 .td-psub{gap:10px}
+
+.td-dsv{padding:10px 12px;border:1px solid var(--line);border-radius:var(--r-md);background:var(--bg);font-size:15px;line-height:21px;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text;min-height:44px}
+.td-dsv[hidden],.td-ds[hidden]{display:none}
+.td-a{color:var(--bkk);text-decoration:underline;text-underline-offset:2px;font-weight:600;overflow-wrap:anywhere}
+.td-dsv:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* ux.js: xác nhận xoá, hoàn tác, vuốt trái */
+.ux-ov{position:fixed;inset:0;z-index:99990;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:20px}
+.ux-box{width:min(360px,100%);background:var(--card);color:var(--ink);border-radius:var(--r-xl);box-shadow:0 20px 50px rgba(0,0,0,.35);padding:22px 20px 18px}
+.ux-t{margin:0 0 6px;font-size:18px;line-height:24px}
+.ux-p{margin:0 0 4px;color:var(--mut);font-size:15px;line-height:21px;overflow-wrap:anywhere;max-height:84px;overflow:auto}
+.ux-row{display:flex;gap:10px;margin-top:16px}
+.ux-b{flex:1;min-height:48px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-weight:700;cursor:pointer}
+.ux-y{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
+.ux-d{background:var(--del);border-color:var(--del);color:#fff}
+.ux-b:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ux-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));z-index:99980;display:flex;align-items:center;gap:14px;max-width:min(420px,calc(100vw - 24px));padding:12px 14px 12px 18px;border-radius:999px;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.3);font-size:15px;font-weight:600}
+.ux-ub{border:0;background:transparent;color:var(--sun);font:inherit;font-weight:800;min-height:36px;padding:0 6px;cursor:pointer}
+.ux-swbg{position:absolute;top:0;bottom:0;left:100%;width:150px;display:flex;align-items:center;padding-left:22px;background:var(--del);color:#fff;font-weight:800;border-radius:0 var(--r-md) var(--r-md) 0}

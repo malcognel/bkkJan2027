@@ -2162,6 +2162,10 @@ function init(){
   });
 
   if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});
+  /* thứ tự hàng trong menu */
+  ['Giao diện','Media','Ảnh màn khoá','Tải bản mới nhất','Lịch sử thay đổi','Sao lưu & khôi phục','Tốc độ tải'].forEach(function(t){
+    var r=[].filter.call(list.children,function(x){var s=x.firstChild;return s&&s.textContent===t})[0];if(r)list.appendChild(r);
+  });
   var bClose=el('button','um-close','Đóng');bClose.type='button';bClose.onclick=close;box.appendChild(bClose);
 
 

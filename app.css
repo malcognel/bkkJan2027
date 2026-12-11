@@ -1565,10 +1565,24 @@ body.kb .totop{display:none}
 
 .plchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px -14px 0;padding:0 14px 2px}
 .plchips::-webkit-scrollbar{display:none}
-.plq{flex:none;display:flex;align-items:center;gap:6px;width:150px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--mut)}
-.plq input{all:unset;flex:1;min-width:0;font-size:14px;color:var(--ink)}
-.plq:focus-within{outline:2px solid var(--ink)}
+.plq{flex:none;box-sizing:border-box;display:flex;align-items:center;gap:6px;width:200px;height:36px;padding:0 12px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--mut)}
+.plq input{all:unset;flex:1;min-width:0;width:100%;font-size:14px;line-height:1.2;color:var(--ink);text-overflow:ellipsis}
+.plq input::placeholder{color:var(--mut);opacity:.8}
+.plq svg{flex:none}
+.plq:focus-within{outline:2px solid var(--ink);outline-offset:-2px}
 .plchip{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:36px;padding:0 14px;display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
 .plchip.on{background:var(--bkk-t);color:var(--bkk);border-color:var(--bkk)}
 .plchip.clr{color:var(--del)}
 .plchip:focus-visible{outline:2px solid var(--ink)}
+
+.plso.ck{grid-template-columns:auto 1fr auto;gap:0 12px}
+.plso.ck .plck{grid-row:1/3;width:22px;height:22px;border:2px solid var(--line);border-radius:7px;display:flex;align-items:center;justify-content:center;color:transparent;background:var(--card)}
+.plso.ck .plsx{grid-column:2;display:flex;flex-direction:column;gap:2px}
+.plso.ck i{grid-column:3;grid-row:1/3}
+.plso.ck.on{background:var(--bkk-t)}
+.plso.ck.on .plck{background:var(--bkk);border-color:var(--bkk);color:#fff}
+.plso:not(.ck) .plsx{display:contents}
+.plft{display:flex;gap:10px;position:sticky;bottom:-14px;margin:10px -14px -14px;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line)}
+.plfc{all:unset;cursor:pointer;padding:0 16px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--mut)}
+.plfd{all:unset;cursor:pointer;flex:1;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--ink);color:var(--card);font-weight:800;font-size:15px}
+.plfd:focus-visible,.plfc:focus-visible{outline:2px solid var(--ink)}

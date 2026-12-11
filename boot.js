@@ -244,7 +244,7 @@ var GATE_DEF=[{f:'img/stamp-chua.webp',bg:'#FFCB5E',fit:'contain'},{f:'img/stamp
 var GK='bkk-gate';
 function gateList(){
   try{var a=JSON.parse(localStorage.getItem(GK)||'null');
-    if(Array.isArray(a)){a=a.filter(function(x){return x&&(typeof x.u==='string'&&/^data:image\//.test(x.u)||typeof x.f==='string'&&/^img\/[\w.-]+$/.test(x.f))}).slice(0,20);if(a.length)return a}}catch(e){}
+    if(Array.isArray(a)){a=a.filter(function(x){return x&&(typeof x.u==='string'&&/^data:image\//.test(x.u)||typeof x.d==='string'&&/^[\w-]{10,}$/.test(x.d)||typeof x.f==='string'&&/^img\/[\w.-]+$/.test(x.f))}).slice(0,20);if(a.length)return a}}catch(e){}
   return GATE_DEF.slice();
 }
 /* ảnh màn khoá = album "Màn khoá" trong gallery.js (đồng bộ mọi máy); đây chỉ là bản nhớ đệm trên máy để hiện được trước khi nhập mật khẩu */
@@ -281,7 +281,7 @@ function gate(inner,foot){
     document.head.appendChild(st);
   }
   var o=document.createElement('div');o.className='gt';
-  var GL=gateList();var imgs=GL.map(function(m){return '<i style="background:'+(m.bg||'#5B45B0')+' url('+(m.u||m.f)+') center/'+(m.fit==='contain'?'contain':'cover')+' no-repeat"></i>'}).join('');
+  var GL=gateList();var imgs=GL.map(function(m){return '<i style="background:'+(m.bg||'#5B45B0')+' url('+(m.d?window.blobUrl(m.d,1000):(m.u||m.f))+') center/'+(m.fit==='contain'?'contain':'cover')+' no-repeat"></i>'}).join('');
   o.innerHTML='<div class="gt-hero"><div class="gt-trk" aria-hidden="true">'+imgs+'</div><div class="gt-tag">BKK TRIP 01/27</div></div>'+
     '<div class="gt-sheet"><div class="gt-dots" aria-hidden="true">'+GL.map(function(m,i){return '<b'+(i?'':' class="on"')+'></b>'}).join('')+'</div>'+inner+
     '<div class="gt-foot">'+(foot===undefined?'Chưa có mật khẩu? <b>Hỏi người tạo nhóm</b>':foot)+'</div></div>';

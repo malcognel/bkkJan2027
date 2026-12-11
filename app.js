@@ -1226,13 +1226,24 @@ var lbi=el('img');lb.appendChild(lbi);lb.appendChild(el('span',null,'Chạm đ�
 function closeLb(){lb.hidden=true;lbi.removeAttribute('src')}
 lb.addEventListener('click',closeLb);document.body.appendChild(lb);
 
+/* gỡ ảnh khỏi album: hỏi xác nhận, rồi cho hoàn tác (ảnh trở lại đúng vị trí cũ) */
+function rmPhoto(id){
+  var me=cur;if(!me)return;
+  var run=function(){
+    var i=me.photos.indexOf(id);if(i<0)return null;
+    me.photos.splice(i,1);if(cur===me)paintAlbum();
+    return function(){if(me.photos.indexOf(id)<0)me.photos.splice(Math.min(i,me.photos.length),0,id);if(cur===me)paintAlbum()};
+  };
+  if(window.BKKUX&&BKKUX.del)BKKUX.del({title:'Gỡ ảnh này khỏi album?',text:'Ảnh sẽ bị gỡ khỏi mục khi cậu bấm Lưu. Có thể hoàn tác ngay sau khi gỡ.',ok:'Gỡ ảnh',done:'Đã gỡ ảnh.',run:run});
+  else run();
+}
 function paintAlbum(){
   pal.textContent='';
   cur.photos.forEach(function(id,k){
     var w=el('div','ph'),im=el('img');im.src=blobUrl(id,500);im.alt='Ảnh '+(k+1);
     im.addEventListener('click',function(){lbi.src=blobUrl(id);lb.hidden=false});
     w.appendChild(im);
-    if(AS){var x=el('button','rm','×');x.type='button';x.setAttribute('aria-label','Gỡ ảnh '+(k+1));x.addEventListener('click',function(){cur.photos.splice(k,1);paintAlbum()});w.appendChild(x)}
+    if(AS){var x=el('button','rm','×');x.type='button';x.setAttribute('aria-label','Gỡ ảnh '+(k+1));x.addEventListener('click',function(){rmPhoto(id)});w.appendChild(x)}
     pal.appendChild(w);
   });
 }

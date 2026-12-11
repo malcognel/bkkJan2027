@@ -1049,7 +1049,20 @@ function plMenu(title,rows,opt){
   var sq=null,items=[];
   if(rows.length>=6){var sw=el('label','plq pss'),si=el('input');si.type='search';si.placeholder='Tìm nhanh';si.autocomplete='off';si.setAttribute('aria-label','Tìm trong danh sách');sw.appendChild(si);bx.appendChild(sw);sq=si}
   function apply(){ov2.hidden=true;opt.onApply(opt.multi?cur.slice():null)}
-  function sync(){btns.forEach(function(x){var on=cur.indexOf(x.v)>=0;x.b.classList.toggle('on',on);x.b.setAttribute('aria-checked',on?'true':'false')});if(done)done.textContent=cur.length?'Xong · '+cur.length+' đã chọn':'Xong'}
+  var allB=null;
+  function sync(){btns.forEach(function(x){var on=cur.indexOf(x.v)>=0;x.b.classList.toggle('on',on);x.b.setAttribute('aria-checked',on?'true':'false')});
+    if(allB){var vis=btns.filter(function(x){return !x.b.hidden}),n=vis.filter(function(x){return cur.indexOf(x.v)>=0}).length,full=vis.length>0&&n===vis.length;allB.classList.toggle('on',full);allB.classList.toggle('part',n>0&&!full);allB.setAttribute('aria-checked',full?'true':n>0?'mixed':'false')}
+    if(done)done.textContent=cur.length?'Xong · '+cur.length+' đã chọn':'Xong'}
+  if(opt.multi){
+    allB=el('button','plso ck plall');allB.type='button';allB.setAttribute('role','checkbox');
+    var ack=el('span','plck');ack.innerHTML=ic('<path d="M5 12.5l4.5 4.5L19 7.5"/>',14);allB.appendChild(ack);
+    var atx=el('span','plsx');atx.appendChild(el('b',null,'Chọn tất cả'));allB.appendChild(atx);
+    allB.addEventListener('click',function(){
+      var vis=btns.filter(function(x){return !x.b.hidden}),allOn=vis.length>0&&vis.every(function(x){return cur.indexOf(x.v)>=0});
+      vis.forEach(function(x){var k=cur.indexOf(x.v);if(allOn){if(k>=0)cur.splice(k,1)}else if(k<0)cur.push(x.v)});sync();
+    });
+    bx.appendChild(allB);
+  }
   rows.forEach(function(r){
     if(opt.multi&&r.val==='')return;
     var b=el('button','plso'+(opt.multi?' ck':'')+(!opt.multi&&r.on?' on':''));b.type='button';
@@ -1061,7 +1074,7 @@ function plMenu(title,rows,opt){
     });
     btns.push({v:r.val,b:b});items.push({b:b,t:plNorm(r.label+' '+(r.sub||''))});bx.appendChild(b);
   });
-  if(sq)sq.addEventListener('input',function(){var q=plNorm(sq.value.trim());items.forEach(function(x){x.b.hidden=!!q&&x.t.indexOf(q)<0})});
+  if(sq)sq.addEventListener('input',function(){var q=plNorm(sq.value.trim());items.forEach(function(x){x.b.hidden=!!q&&x.t.indexOf(q)<0});sync()});
   if(opt.multi){
     var ft=el('div','plft'),clr=el('button','plfc','Xoá chọn');clr.type='button';clr.addEventListener('click',function(){cur=[];sync()});
     done=el('button','plfd','Xong');done.type='button';done.addEventListener('click',apply);

@@ -1605,3 +1605,10 @@ body.kb .totop{display:none}
 .plnv.pv{left:6px}.plnv.nx{right:6px}
 .plp:hover .plnv{opacity:1}
 @media (pointer:coarse){.plnv{display:none}}
+
+.plso.plall{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;margin-bottom:2px}
+.plso.plall b{font-size:15px}
+.plso.ck.part .plck{border-color:var(--bkk);color:transparent}
+.plso.ck.part .plck svg{display:none}
+.plso.ck.part .plck::after{content:'';width:10px;height:2.5px;border-radius:2px;background:var(--bkk)}
+.plso.plall.on{background:var(--bkk-t)}

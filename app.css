@@ -506,15 +506,6 @@ input,select,textarea{font-size:16px!important}
 .cpkt img{width:100%;height:100%;object-fit:cover;display:block}
 .cpkt:focus-visible{outline:2px solid var(--bkk)}
 .cpke{grid-column:1/-1;text-align:center;color:var(--mut);padding:24px 0}
-/* thẻ có ảnh tham khảo: 1/4 bên trái là ảnh */
-.pr.hasref{grid-template-columns:26% 28px minmax(0,1fr) 28px!important;padding-left:0!important;column-gap:10px;overflow:hidden}
-.pr.hasref .pref{grid-column:1;grid-row:1 / span 2;position:relative;align-self:stretch;margin:-14px 0 -14px 0;min-height:84px;background:var(--bg);cursor:zoom-in}
-.pr.hasref .pref img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
-.pr.hasref .pck{grid-column:2}
-.pr.hasref .t{grid-column:3}
-.pr.hasref .pacts{grid-column:4}
-.pr.hasref .pbar{grid-column:3 / -1}
-.refrow .pal .ph img{cursor:zoom-in}
 
 /* theme.css — reskin only (design-system.md v0.4: warm cream + sunny yellow). Loaded LAST. No structure/JS changes.
    Remove the <link> to this file in index.html to get the original look back. */

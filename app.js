@@ -996,16 +996,17 @@ function placeCard(it){
   if(tyN||it.tag){var tg=el('span','ty',it.tag||tyN.n);tg.style.setProperty('--k',tyN?tyN.c:'#c2762b');b.appendChild(tg)}
   b.appendChild(el('h3',null,it.text||'(chưa đặt tên)'));
   if(it.note)b.appendChild(el('p',/^⚠/.test(it.note)?'plw':null,it.note));
-  var ml=mapLinks(it);
-  if(ml.length){
-    var f=el('div','plf');
-    ml.slice(0,3).forEach(function(m){
-      var a=el('a','plbtn');a.href=m.u;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',m.n==='Mở Google Maps'?m.n:'Mở Maps · '+m.n);a.title=a.getAttribute('aria-label');
-      a.innerHTML=ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',15)+'<span></span>';a.lastChild.textContent=ml.length>1?m.n:'Maps';
-      ['click','pointerdown'].forEach(function(e){a.addEventListener(e,function(ev){ev.stopPropagation()})});f.appendChild(a);
-    });
-    b.appendChild(f);
+  var ml=mapLinks(it),f=el('div','plf');
+  function ib(cls,href,label,svg){
+    var a=el(href?'a':'span','plbtn '+cls);a.setAttribute('aria-label',label);a.title=label;a.innerHTML=ic(svg,17);
+    if(href){a.href=href;a.target='_blank';a.rel='noopener noreferrer';['click','pointerdown'].forEach(function(e){a.addEventListener(e,function(ev){ev.stopPropagation()})})}
+    else a.setAttribute('aria-disabled','true');
+    return a;
   }
+  var mu=okUrl(it.gmaps)?it.gmaps:(ml.length?ml[0].u:'');
+  f.appendChild(ib('plmap',mu,'Mở Google Maps'+(mu?'':' (chưa có)'),'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'));
+  f.appendChild(ib('pllnk',okUrl(it.tiktok)?it.tiktok:'','Mở link'+(okUrl(it.tiktok)?'':' (chưa có)'),'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'));
+  b.appendChild(f);
   c.appendChild(b);
   var open=function(){if(ready)openPop(it.day,it)};
   c.addEventListener('click',open);

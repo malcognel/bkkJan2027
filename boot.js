@@ -191,6 +191,20 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* nút lên đầu trang: hiện khi cuộn sâu quá ~1,2 màn hình */
+(function(){
+function init(){
+  var vs=document.getElementById('views');if(!vs)return;
+  var b=document.createElement('button');b.type='button';b.className='totop';b.hidden=true;b.setAttribute('aria-label','Lên đầu trang');
+  b.innerHTML='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>';
+  b.addEventListener('click',function(){var r=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;vs.scrollTo({top:0,behavior:r?'auto':'smooth'})});
+  document.body.appendChild(b);
+  var on=false;
+  vs.addEventListener('scroll',function(){var v=vs.scrollTop>Math.max(600,vs.clientHeight*1.2);if(v!==on){on=v;b.hidden=!v}},{passive:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).
    Để trống thì ứng dụng chạy chế độ lưu trên từng máy, không đồng bộ. */

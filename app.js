@@ -1582,7 +1582,7 @@ function aiBuild(){
       var r=await window.aiPlace(aiQuery(mode,mode==='image'?v:v,id));
       if(cur!==me)return;
       if(!r||!r.ok||!r.r){msg.textContent=(r&&aiErr[r.err])||(r&&/^gemini/.test(r.err||'')?'Gemini đang bận ('+r.err+'), thử lại sau ít phút.':'Máy chủ chưa cập nhật tính năng này hoặc đang lỗi, thử lại sau.');return}
-      var f=aiFill(r.r,r.photos||[]);msg.textContent=f.msg;
+      var f=aiFill(r.r,r.photos||[],mode==='maps'?v:'');msg.textContent=f.msg;
       f.notes.forEach(function(n){rep.appendChild(el('p',n.w?'aiw':'aik',n.t))});
       if(f.ok){ta.value='';setImg(null)}
     }catch(e){msg.textContent=e&&e.message==='timeout'?'Quá lâu chưa có kết quả, thử lại.':'Không nhập được, kiểm tra mạng rồi thử lại.'}
@@ -1595,7 +1595,7 @@ function aiBuild(){
   box.sync=function(){pick.hidden=!AS;box.hidden=!window.aiPlace};
   return box;
 }
-function aiFill(o,photos){
+function aiFill(o,photos,srcLink){
   var notes=[],name=String(o.name||'').trim().slice(0,120);
   if(!name)return {ok:false,msg:'AI không nhận diện được địa điểm.',notes:[],imgs:[]};
   fText.value=name;
@@ -1609,7 +1609,8 @@ function aiFill(o,photos){
   if(ty){curType=ty.id}else if(o.type)notes.push({w:1,t:'Loại "'+String(o.type).slice(0,30)+'" chưa có, hãy chọn loại thủ công.'});
   tySync();
   fNote.value=String(o.note||'').trim().slice(0,300);
-  var gm=aiHttps(o.gmaps);if(gm)fGm.value=gm;else notes.push({w:1,t:'Thiếu link Google Maps hợp lệ.'});
+  /* link Maps: dùng link người dùng dán; nếu không có thì tạo link tìm kiếm theo tên (link AI tự đưa hay sai) */
+  var gm=aiHttps(srcLink)||'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(name+' Bangkok');fGm.value=gm;
   var lk=aiHttps(o.link);if(lk)fTk.value=lk;
   var add=0;(photos||[]).forEach(function(id){if(okId(id)&&cur&&cur.photos.indexOf(id)<0&&cur.photos.length<MAXP){cur.photos.push(id);add++}});
   if(add){paintAlbum()}else notes.push({w:1,t:'Chưa tìm được ảnh tải về được, thêm ảnh vào Album thủ công.'});

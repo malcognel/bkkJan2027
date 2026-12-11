@@ -405,6 +405,7 @@ window.STANDALONE=true;
 if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(URL))return;   // không cấu hình: chế độ lưu trên máy
 window.blobUrl=function(id,w){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||1200)};
 
+window.aiPlace=function(qs){return api('?action=place&'+qs,90000)};
 window.aiReceipt=function(id){return api('?action=ocr&id='+encodeURIComponent(id))};
 window.fetchPhotoB64=function(id){return api('?action=img&id='+encodeURIComponent(id)).then(function(r){if(!r||!r.ok)throw new Error('img');return {mime:r.mime,b64:r.b64}})};
 var KEY='';try{KEY=localStorage.getItem('bkk-key')||''}catch(e){}
@@ -412,11 +413,11 @@ var data={},ver='',inflight=0,lastWrite=0,ls={},ds={},started=false,timer=null,C
 /* bộ nhớ đệm: mở app là có dữ liệu ngay, bản mới từ máy chủ về sau thì cập nhật đè lên */
 try{var cc=JSON.parse(localStorage.getItem(CK)||'null');if(cc&&cc.data&&KEY){data=cc.data;ver=String(cc.ver||'');hasCache=true}}catch(e){}
 function saveCache(){clearTimeout(svT);svT=setTimeout(function(){try{localStorage.setItem(CK,JSON.stringify({ver:ver,data:data}))}catch(e){}},600)}
-function jsonp(qs){
+function jsonp(qs,tmo){
   return new Promise(function(res,rej){
     var name='bkkcb'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);
     var s=document.createElement('script'),done=false;
-    var to=setTimeout(function(){fin();rej(new Error('timeout'))},25000);
+    var to=setTimeout(function(){fin();rej(new Error('timeout'))},tmo||25000);
     function fin(){done=true;clearTimeout(to);try{delete window[name]}catch(e){window[name]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
     window[name]=function(r){if(done)return;fin();res(r)};
     s.onerror=function(){if(done)return;fin();rej(new Error('network'))};
@@ -552,7 +553,7 @@ function logOp(op,c,i,before,after){
   if(ks.length>340){ks.sort();ks.slice(0,ks.length-300).forEach(function(k){localDel('log',k);jsonp('action=del&col=log&id='+encodeURIComponent(k)).catch(function(){})})}
 }
 window.BKK={who:function(){return WHO},changeWho:function(){return askWho(true)}};
-function api(path){return jsonp(path.replace(/^\?/,''))}
+function api(path,tmo){return jsonp(path.replace(/^\?/,''),tmo)}
 function post(body){
   inflight++;
   var q;

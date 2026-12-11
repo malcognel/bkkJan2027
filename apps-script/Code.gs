@@ -99,13 +99,13 @@ function ocr_(id) {
   p.setProperty('OCR_' + day, String(used + 1));
   var bl = f.getBlob();
   var model = p.getProperty('GEMINI_MODEL') || 'gemini-flash-lite-latest';
-  var prompt = 'Đây là ảnh hoá đơn hoặc biên lai (có thể tiếng Thái, Anh hoặc Việt). Trích: ' +
+  var prompt = 'Đây là ảnh hoá đơn hoặc biên lai (có thể tiếng Thái, Anh hoặc Việt). Trích các trường sau, chỉ dựa vào chữ nhìn thấy trong ảnh: ' +
     'desc = tên cửa hàng hoặc nội dung ngắn gọn bằng tiếng Việt (tối đa 60 ký tự); ' +
-    'amt = TỔNG số tiền phải trả (số, không dấu phân cách, dùng dấu chấm cho phần thập phân); ' +
-    'cur = VND hoặc THB (hoá đơn Thái dùng ฿ hay Baht là THB); ' +
-    'date = ngày trên hoá đơn dạng YYYY-MM-DD, để chuỗi rỗng nếu không thấy; ' +
+    'amt = SỐ TIỀN CUỐI CÙNG khách thực sự phải trả, là dòng tổng thanh toán sau cùng của hoá đơn (Grand Total, Net Total, Total Payable, Amount Due, Total, ยอดสุทธิ, รวมทั้งสิ้น, Tổng thanh toán, Thành tiền, Cần thanh toán). Số này đã gồm thuế VAT và phí dịch vụ (service charge), và đã trừ giảm giá, voucher, khuyến mãi. KHÔNG lấy tạm tính (subtotal), giá chưa thuế, số tiền khách đưa (cash, tendered), tiền thối (change), điểm tích luỹ hay số thẻ. Nếu tiền boa đã in trên hoá đơn và được cộng vào tổng thì lấy tổng đó. Viết dạng số, không dấu phân cách hàng nghìn, dùng dấu chấm cho phần thập phân. Nếu thấy nhiều dòng tổng, lấy dòng tổng thanh toán nằm cuối cùng; ' +
+    'cur = tiền tệ của số tiền đó, chỉ có VND hoặc THB (THB nếu thấy ฿, Baht, THB hoặc hoá đơn của Thái; VND nếu thấy đ, ₫, VND hoặc hoá đơn Việt). Nếu là tiền tệ khác thì amt = 0; ' +
+    'date = ngày trên hoá đơn dạng YYYY-MM-DD (nếu là năm Phật lịch 25xx thì trừ 543 ra năm dương lịch), để chuỗi rỗng nếu không thấy; ' +
     'cat = một trong: an (ăn uống), cf (cafe, đồ uống), dc (di chuyển), bay (vé máy bay), ls (lưu trú), ve (vé tham quan), vc (biển, vui chơi), ms (mua sắm), sim (sim, internet), visa (visa, bảo hiểm), khac (khác). ' +
-    'Nếu không đọc được thì amt = 0. Không bịa.';
+    'Nếu không đọc rõ dòng tổng thanh toán thì amt = 0, tuyệt đối không đoán và không tự cộng các món. Không bịa.';
   var body = {
     contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: bl.getContentType(), data: Utilities.base64Encode(bl.getBytes()) } }] }],
     generationConfig: {

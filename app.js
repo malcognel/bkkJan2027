@@ -987,7 +987,7 @@ function placeCard(it){
   if(ph.length>1){
     pic.classList.add('multi');
     var car=el('div','plcar');car.setAttribute('aria-label','Ảnh của địa điểm, vuốt để xem');
-    ph.forEach(function(id,k){var im=el('img');im.alt='Ảnh '+(k+1)+'/'+ph.length;im.loading='lazy';im.decoding='async';im.draggable=false;im.src=blobUrl(id,600);car.appendChild(im)});
+    ph.forEach(function(id,k){var im=el('img');im.alt='Ảnh '+(k+1)+'/'+ph.length;im.loading='lazy';im.decoding='async';im.draggable=false;im.src=blobUrl(id,600);if(k===0){var fit=function(){if(im.naturalWidth&&im.naturalHeight)pic.style.aspectRatio=Math.max(.5,Math.min(2,im.naturalWidth/im.naturalHeight)).toFixed(4)};im.addEventListener('load',fit);if(im.complete)fit()}car.appendChild(im)});
     pic.appendChild(car);
     var dots=el('div','pldots');ph.forEach(function(){dots.appendChild(el('i'))});dots.children[0].classList.add('on');pic.appendChild(dots);
     car.addEventListener('scroll',function(){var i=Math.round(car.scrollLeft/(car.clientWidth||1));[].forEach.call(dots.children,function(d,k){d.classList.toggle('on',k===i)})},{passive:true});

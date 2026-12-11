@@ -1264,7 +1264,7 @@ var albL=el('label',null,'Ảnh');pc.appendChild(albL);
 var albBtns=el('div','rc');
 var fileIn=[];
 function pickBtn(svg,aria,capture){
-  var b=el('button','btn2');b.innerHTML=svg;b.setAttribute('aria-label',aria);b.title=aria;b.type='button';
+  var b=el('button','abtn',capture?'Chụp ảnh':'Tải lên');b.setAttribute('aria-label',aria);b.type='button';
   var i=el('input');i.type='file';i.accept='image/*';i.hidden=true;if(capture)i.setAttribute('capture','environment');else i.multiple=true;
   b.addEventListener('click',function(){i.value='';i.click()});
   i.addEventListener('change',function(){if(i.files&&i.files.length)upload(Array.prototype.slice.call(i.files))});
@@ -1272,7 +1272,7 @@ function pickBtn(svg,aria,capture){
 }
 pickBtn(IC.cam,'Chụp ảnh',true);pickBtn(IC.img,'Chọn ảnh từ thư viện',false);
 pc.appendChild(albBtns);
-var pal=el('div','pal');pc.appendChild(pal);
+var pal=el('div','pal');pc.appendChild(pal);var phh=el('div','phh','Bấm ◀ ▶ để đổi thứ tự ảnh');phh.hidden=true;
 /* đưa khối Ảnh lên ngay trên mục Ngày để thấy ảnh mà không phải cuộn xuống cuối */
 (function(){var dl=fDay.previousSibling;if(dl){pc.insertBefore(albL,dl);pc.insertBefore(albBtns,dl);pc.insertBefore(pal,dl)}})();
 var pme=el('div','pme');pme.setAttribute('role','status');pc.appendChild(pme);
@@ -1292,13 +1292,13 @@ var pmBody=el('div','pmbody');
   }
   var lText=lab(fText),lLbl=lab(fLbl),lDay=lab(fDay),lNote=lab(fNote),lTk=lab(fTk),lGm=lab(fGm);
   [lText,fTyL,albL].forEach(function(l){if(l&&l.parentNode)l.parentNode.removeChild(l)});
-  var phr=el('div','phrow');phr.appendChild(albBtns);phr.appendChild(pal);
+  var phr=el('div','phrow');phr.appendChild(albBtns);phr.appendChild(phh);phr.appendChild(pal);
   sec('Làm gì',[fText]);
   var pg=el('div','pgrid'),c1=el('div','pcol'),c2=el('div','pcol');
   tfw.appendChild(fLbl);if(tNat){tfw.appendChild(tNat);tfw.appendChild(tfc)}c1.appendChild(lLbl);c1.appendChild(tfw);c1.appendChild(tdd);c2.appendChild(lGm);c2.appendChild(fGm);pg.appendChild(c1);pg.appendChild(c2);
   sec('Giờ & địa điểm',[pg]);
   sec('Loại',[tyBox,tyEd]);
-  sec('Ảnh kỉ niệm',[phr]);
+  sec('Album',[phr]);
   sec('Chi tiết',[lDay,fDay,lNote,fNote,lTk,fTk]);
   pc.insertBefore(pmBody,pme);
   pb.insertBefore(pme,bs.parentNode.firstChild);
@@ -1321,15 +1321,32 @@ function rmPhoto(id){
   if(window.BKKUX&&BKKUX.del)BKKUX.del({title:'Gỡ ảnh này khỏi album?',text:'Ảnh sẽ bị gỡ khỏi mục khi cậu bấm Lưu. Có thể hoàn tác ngay sau khi gỡ.',ok:'Gỡ ảnh',done:'Đã gỡ ảnh.',run:run});
   else run();
 }
+function movePhoto(k,d){
+  var me=cur,j=k+d;if(!me||j<0||j>=me.photos.length)return;
+  var t=me.photos[k];me.photos[k]=me.photos[j];me.photos[j]=t;paintAlbum();
+  var n=pal.children[j];if(n&&n.scrollIntoView)try{n.scrollIntoView({block:'nearest'})}catch(e){}
+}
 function paintAlbum(){
   pal.textContent='';
+  var n=cur.photos.length;
   cur.photos.forEach(function(id,k){
     var w=el('div','ph'),im=el('img');im.src=blobUrl(id,500);im.alt='Ảnh '+(k+1);
     im.addEventListener('click',function(){lbi.src=blobUrl(id);lb.hidden=false});
-    w.appendChild(im);
-    if(AS){var x=el('button','rm','×');x.type='button';x.setAttribute('aria-label','Gỡ ảnh '+(k+1));x.addEventListener('click',function(){rmPhoto(id)});w.appendChild(x)}
+    w.appendChild(im);w.appendChild(el('span','phn',String(k+1)));
+    if(AS){
+      var x=el('button','rm','✕');x.type='button';x.setAttribute('aria-label','Gỡ ảnh '+(k+1));x.addEventListener('click',function(){rmPhoto(id)});w.appendChild(x);
+      if(n>1){
+        var mv=el('div','phm');
+        var l=el('button',null,'◀'),r=el('button',null,'▶');l.type=r.type='button';
+        l.setAttribute('aria-label','Dời ảnh '+(k+1)+' lên trước');r.setAttribute('aria-label','Dời ảnh '+(k+1)+' ra sau');
+        l.disabled=k===0;r.disabled=k===n-1;
+        l.addEventListener('click',function(){movePhoto(k,-1)});r.addEventListener('click',function(){movePhoto(k,1)});
+        mv.appendChild(l);mv.appendChild(r);w.appendChild(mv);
+      }
+    }
     pal.appendChild(w);
   });
+  phh.hidden=n<2||!AS;
 }
 function openPop(d,it){
   cur={d:d,it:it,photos:it?it.photos.filter(okId):[]};

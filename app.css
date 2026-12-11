@@ -1518,3 +1518,18 @@ body.kb .totop{display:none}
 /* album: 2 nút thêm ảnh ở thanh trên, gợi ý xuống dòng riêng */
 .gl-big .gl-tb{flex-wrap:wrap}
 .gl-big .gl-tb .gl-tbh{flex:1 1 100%;order:5;min-width:0}
+
+/* album trong popup: giống album trang chủ */
+.pm .phrow{display:block;overflow:visible;margin:0;padding:0}
+.pm .phrow .rc{display:flex;gap:8px;flex-wrap:wrap}
+.pm .abtn{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 18px;border-radius:999px;background:var(--sun);color:var(--on-sun);font-weight:800;font-size:14px;display:flex;align-items:center}
+.pm .abtn:focus-visible{outline:2px solid var(--ink)}
+.pm .phh{font-size:12px;color:var(--mut);margin:8px 0 0}
+.pm .phrow .pal{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0 0;flex:none}
+.pm .phrow .pal .ph{position:relative;aspect-ratio:1;border-radius:20px;overflow:hidden}
+.pm .phrow .pal .ph img{width:100%;height:100%;border-radius:0;border:0;object-fit:cover}
+.pm .phrow .pal .phn{position:absolute;left:8px;top:8px;width:26px;height:26px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pm .phrow .pal .rm{all:unset;cursor:pointer;position:absolute;right:8px;top:8px;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);color:#A82F18;font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.pm .phrow .pal .phm{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between;pointer-events:none}
+.pm .phrow .pal .phm button{all:unset;cursor:pointer;pointer-events:auto;width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.92);color:#1F1D1B;font-size:12px;display:flex;align-items:center;justify-content:center}
+.pm .phrow .pal .phm button:disabled{opacity:.35;cursor:default}

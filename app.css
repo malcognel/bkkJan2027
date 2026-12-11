@@ -746,7 +746,8 @@ html.gl-lock{overflow:hidden}
 .md-msg{min-height:18px;margin-top:8px;font-size:13px}
 
 /* ---------- To do kiểu Trello (todo.js) ---------- */
-#v-chot .todo{background:none;border:0;box-shadow:none;padding:0}
+#home-todo{margin-top:22px}
+#home-todo .todo{background:none;border:0;box-shadow:none;padding:0}
 .td-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
 .td-q{flex:1 1 140px;min-width:0;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font:inherit;font-size:15px}
 .td-q:focus-visible{outline:2px solid var(--ink);outline-offset:1px}

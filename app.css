@@ -1520,7 +1520,8 @@ body.kb .totop{display:none}
 .pm .gl-pl .gl-empty{grid-column:1/-1}
 
 /* xem theo Địa điểm */
-.plbar{position:sticky;top:0;z-index:6;margin:0 -14px 6px;padding:8px 14px;background:var(--bg);display:flex;gap:8px}
+.plbar{position:sticky;top:0;z-index:6;margin:0 -14px 6px;padding:8px 14px;background:var(--bg)}
+.plrow1{display:flex;gap:8px}
 .pladd{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:14px;background:var(--sun);color:var(--on-sun);font-size:14px;font-weight:800;box-shadow:var(--shadow-sm)}
 .pladd:focus-visible{outline:2px solid var(--ink)}
 .plsel{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:14px;font-weight:800;box-shadow:var(--shadow-sm)}
@@ -1561,3 +1562,13 @@ body.kb .totop{display:none}
 .plbtn:active{background:var(--bg)}
 
 .plcd .plw{background:#fff3cd;color:#7a5200;border-radius:8px;padding:6px 8px;font-weight:600;-webkit-line-clamp:5}
+
+.plchips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:8px -14px 0;padding:0 14px 2px}
+.plchips::-webkit-scrollbar{display:none}
+.plq{flex:none;display:flex;align-items:center;gap:6px;width:150px;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--mut)}
+.plq input{all:unset;flex:1;min-width:0;font-size:14px;color:var(--ink)}
+.plq:focus-within{outline:2px solid var(--ink)}
+.plchip{all:unset;box-sizing:border-box;cursor:pointer;flex:none;height:36px;padding:0 14px;display:flex;align-items:center;border:1px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-size:13px;font-weight:700;white-space:nowrap}
+.plchip.on{background:var(--bkk-t);color:var(--bkk);border-color:var(--bkk)}
+.plchip.clr{color:var(--del)}
+.plchip:focus-visible{outline:2px solid var(--ink)}

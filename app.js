@@ -3539,7 +3539,7 @@ var STAYS=[
   {n:'Marvin Suites',d:'15 – 18/01 · 3 đêm',lat:13.7185607,lng:100.5267135,cid:'17579281297168369155',c:'b'}
 ];
 function gmaps(p){return 'https://maps.google.com/?cid='+p.cid}
-var h=el('div','tm-h');h.appendChild(el('b',null,'Bản đồ chuyến đi'));
+var h=el('div','tm-h');h.appendChild(el('b',null,'Bản đồ lưu trú'));
 root.appendChild(h);
 var box=el('div','tm-map');box.setAttribute('role','region');box.setAttribute('aria-label','Bản đồ các điểm lưu trú');
 box.appendChild(el('div','tm-load','Đang tải bản đồ…'));root.appendChild(box);
@@ -3566,7 +3566,7 @@ function start(){
   if(started)return;started=true;
   var f=document.createElement('iframe');
   f.src=embed();frame=f;
-  f.title='Bản đồ chuyến đi BKK Trip 01/27';f.loading='lazy';f.referrerPolicy='no-referrer-when-downgrade';f.allowFullscreen=true;
+  f.title='Bản đồ lưu trú BKK Trip 01/27';f.loading='lazy';f.referrerPolicy='no-referrer-when-downgrade';f.allowFullscreen=true;
   f.addEventListener('load',function(){var l=box.querySelector('.tm-load');if(l)l.remove()});
   box.appendChild(f);
 }

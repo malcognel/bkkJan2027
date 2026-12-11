@@ -953,7 +953,7 @@ function renderDay(d){
     ph.slice(0,3).forEach(function(id,k){
       var im=el('img','pth');im.src=blobUrl(id,200);im.alt='Ảnh '+(k+1)+' của mục';im.loading='lazy';im.decoding='async';
       ['pointerdown','keydown'].forEach(function(e){im.addEventListener(e,function(ev){ev.stopPropagation()})});
-      im.addEventListener('click',function(ev){ev.stopPropagation();lbi.src=blobUrl(id);lb.hidden=false});
+      im.addEventListener('click',function(ev){ev.stopPropagation();openLb(ph,k)});
       pbr.appendChild(im)});
     if(ph.length>3)pbr.appendChild(el('span','pmore','+'+(ph.length-3)));
     if(AS){
@@ -1516,9 +1516,27 @@ var pmBody=el('div','pmbody');
 document.body.appendChild(pm);
 
 var lb=el('div','lb');lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Ảnh');
-var lbi=el('img');lb.appendChild(lbi);lb.appendChild(el('span',null,'Chạm để đóng'));
-function closeLb(){lb.hidden=true;lbi.removeAttribute('src')}
-lb.addEventListener('click',closeLb);document.body.appendChild(lb);
+var lbx=el('button','lbx');lbx.type='button';lbx.setAttribute('aria-label','Đóng');lbx.textContent='×';
+var lbt=el('div','lbt'),lbn=el('span','lbn'),lbp=el('button','lbarr lbp'),lbq=el('button','lbarr lbq'),lbCnt=0;
+lbp.type=lbq.type='button';lbp.textContent='‹';lbq.textContent='›';lbp.setAttribute('aria-label','Ảnh trước');lbq.setAttribute('aria-label','Ảnh sau');
+lb.appendChild(lbt);lb.appendChild(lbx);lb.appendChild(lbp);lb.appendChild(lbq);lb.appendChild(lbn);
+function lbIdx(){return Math.round(lbt.scrollLeft/(lbt.clientWidth||1))}
+function lbSync(){lbn.textContent=lbCnt>1?(lbIdx()+1)+' / '+lbCnt:'';lbp.hidden=lbq.hidden=lbCnt<2}
+function lbGo(d){var i=Math.max(0,Math.min(lbCnt-1,lbIdx()+d));lbt.scrollTo({left:i*lbt.clientWidth,behavior:'smooth'})}
+function openLb(ids,k){
+  lbt.textContent='';lbCnt=ids.length;
+  ids.forEach(function(id,j){
+    var s=el('div','lbs'),im=el('img');im.alt='Ảnh '+(j+1)+'/'+ids.length;im.draggable=false;im.decoding='async';
+    im.style.backgroundImage='url("'+pu(id,200)+'")';
+    if(Math.abs(j-k)>1)im.loading='lazy';
+    im.src=pu(id,1600);s.appendChild(im);lbt.appendChild(s)});
+  lb.hidden=false;lbt.style.scrollBehavior='auto';lbt.scrollLeft=k*lbt.clientWidth;lbt.style.scrollBehavior='';lbSync();lbx.focus()}
+function closeLb(){lb.hidden=true;lbt.textContent='';lbCnt=0}
+lbt.addEventListener('scroll',lbSync,{passive:true});
+lbx.addEventListener('click',closeLb);lbp.addEventListener('click',function(ev){ev.stopPropagation();lbGo(-1)});lbq.addEventListener('click',function(ev){ev.stopPropagation();lbGo(1)});
+lb.addEventListener('click',function(ev){if(ev.target.tagName!=='IMG'&&!ev.target.closest('.lbarr'))closeLb()});
+document.addEventListener('keydown',function(ev){if(lb.hidden)return;if(ev.key==='ArrowLeft'){ev.preventDefault();lbGo(-1)}else if(ev.key==='ArrowRight'){ev.preventDefault();lbGo(1)}});
+document.body.appendChild(lb);
 
 /* album ảnh của mục: dùng chung thành phần với album trang chủ (BKKGallery.photoList) */
 var alb=null;

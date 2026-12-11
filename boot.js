@@ -305,7 +305,7 @@ function unlock(){
     if(!r||r.err!=='auth')throw new Error((r&&r.err)||'bad');
     return new Promise(function(res){
       var o=gate('<form class="gt-card"><h2>Let\'s Go Thái Lan!</h2><p>Nhập mật khẩu của nhóm để xem lịch, chi tiêu và ảnh chuyến đi.</p><input type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" aria-label="Mật khẩu của nhóm"><button type="submit" class="gt-btn">Mở khoá</button><div class="e" role="status"></div></form>');
-      var f=o.querySelector('form'),i=o.querySelector('input'),e=o.querySelector('.e');i.focus();
+      var f=o.querySelector('form'),i=o.querySelector('input'),e=o.querySelector('.e');
       f.addEventListener('submit',function(ev){ev.preventDefault();e.textContent='Đang kiểm tra...';
         sha(i.value.trim()).then(function(h){KEY=h;return jsonp('action=chk')}).then(function(r2){
           if(r2&&r2.ok){try{localStorage.setItem('bkk-key',KEY)}catch(x){}o.remove();res()}

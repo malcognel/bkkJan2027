@@ -1652,6 +1652,7 @@ function cdText(d){var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.ge
 function planner(){
   if(!vN||!hero)return;
   var d=curDayN(),Dd=D[d],its=itemsFor(d),pend=its.filter(function(x){return !x.done}),done=its.length-pend.length;
+  phS.hidden=!pall;
   if(pall){phS.textContent='Bangkok – Koh Larn · 12–18/01/2027';if(phA){phA.hidden=false;phA.textContent='Nhóm theo khu vực, cùng dữ liệu với Timeline'}}
   else{phS.textContent=Dd.dow+', '+d+'/01/2027 · '+Dd.title;
   if(phA){phA.hidden=!Dd.area;phA.textContent=Dd.area?'Trục: '+Dd.area:''}}

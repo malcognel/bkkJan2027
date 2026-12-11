@@ -337,6 +337,20 @@ document.addEventListener('keydown',function(ev){
   },0);
 },true);
 })();
+
+/* ---------- khoá cuộn nền khi có lớp phủ (popup, bảng chọn, xem ảnh…) ---------- */
+(function(){
+var LOCK='.pm,.plsh,.gl-ov,.gl-view,.hsov,.bkov,.lb,.cpk,.qm,.um-ov,.td-ov,.ux-ov,.md-view,.td-lb2,.pkb';
+var raf=0;
+function shown(e){if(e.hidden||e.closest('[hidden]'))return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0&&getComputedStyle(e).display!=='none'}
+function sync(){raf=0;var on=[].some.call(document.querySelectorAll(LOCK),shown);document.documentElement.classList.toggle('ovl',on)}
+function kick(){if(!raf)raf=requestAnimationFrame(sync)}
+function init(){
+  new MutationObserver(kick).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','class','style']});
+  kick();
+}
+if(document.body)init();else document.addEventListener('DOMContentLoaded',init);
+})();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).
    Để trống thì ứng dụng chạy chế độ lưu trên từng máy, không đồng bộ. */

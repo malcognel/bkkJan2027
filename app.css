@@ -1608,3 +1608,7 @@ body.kb .totop{display:none}
 .plso.ck.part .plck svg{display:none}
 .plso.ck.part .plck::after{content:'';width:10px;height:2.5px;border-radius:2px;background:var(--bkk)}
 .plso.plall.on{background:var(--bkk-t)}
+
+html.ovl,html.ovl body,html.ovl #views{overflow:hidden!important;overscroll-behavior:none}
+.plsh,.plsb,.pm,.pm *,.gl-ov,.cpk{overscroll-behavior:contain}
+.plsh{z-index:99000}

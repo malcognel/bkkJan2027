@@ -1035,6 +1035,7 @@ function placeCard(it){
 var plSel=[],plTy=[],plDay=[],plSt='',plQ='';
 function plNorm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
 function plTyOf(it){return it.type&&typeInfo(it.type)?it.type:'none'}
+var plShs=[];
 function plMenu(title,rows,opt){
   var ov2=el('div','plsh');ov2.hidden=true;
   var bx=el('div','plsb');bx.setAttribute('role','dialog');bx.setAttribute('aria-label',title);
@@ -1135,7 +1136,9 @@ function renderPlaces(){
   chip(plSt==='todo'?'Chưa đi':plSt==='done'?'Đã xong':'Trạng thái',!!plSt,function(){shS.hidden=false});
   if(any){var cl=chip('Xoá lọc ✕',false,function(){plTy=[];plDay=[];plSt='';plQ='';renderPlaces()});cl.classList.add('clr')}
   bar.appendChild(r2);
-  plc.appendChild(bar);[shC,shT,shD,shS].forEach(function(x){plc.appendChild(x)});
+  plc.appendChild(bar);
+  /* bảng chọn gắn vào body để nằm trên cả thanh tab dưới */
+  plShs.forEach(function(x){x.remove()});plShs=[shC,shT,shD,shS];plShs.forEach(function(x){document.body.appendChild(x)});
   var body=el('div','plbody');plc.appendChild(body);
   function paint(){
     body.textContent='';var shown=0;

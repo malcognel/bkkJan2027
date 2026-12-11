@@ -1233,6 +1233,27 @@ var pb=el('div','pmb');
 var bs=el('button','btn','Lưu');bs.type='button';
 var bd=el('button','btn2 dl','Xoá mục');bd.type='button';
 pb.appendChild(bs);pb.appendChild(bd);pc.appendChild(pb);
+/* bố cục popup: đầu cố định / thân cuộn theo nhóm / chân cố định (Lưu, Xoá) */
+var pmBody=el('div','pmbody');
+(function(){
+  function lab(n){var l=n.previousSibling;return l&&l.tagName==='LABEL'?l:null}
+  function sec(title,nodes,cls){
+    var d=el('section','pms'+(cls?' '+cls:''));
+    if(title)d.appendChild(el('h3','pmt',title));
+    nodes.forEach(function(n){if(n)d.appendChild(n)});
+    pmBody.appendChild(d);return d;
+  }
+  var lText=lab(fText),lLbl=lab(fLbl),lDay=lab(fDay),lNote=lab(fNote),lTk=lab(fTk),lGm=lab(fGm);
+  [lText,lLbl,fTyL,albL].forEach(function(l){if(l&&l.parentNode)l.parentNode.removeChild(l)});
+  var phr=el('div','phrow');phr.appendChild(albBtns);phr.appendChild(pal);
+  sec('Làm gì',[fText]);
+  sec('Khi nào',[fLbl,tsw,trow,tq]);
+  sec('Loại',[tyBox,tyEd]);
+  sec('Ảnh kỉ niệm',[phr]);
+  sec('Chi tiết',[lDay,fDay,lNote,fNote,lTk,fTk,lGm,fGm]);
+  pc.insertBefore(pmBody,pme);
+  pb.insertBefore(pme,bs.parentNode.firstChild);
+})();
 document.body.appendChild(pm);
 
 var lb=el('div','lb');lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Ảnh');
@@ -1267,7 +1288,7 @@ function openPop(d,it){
   fText.value=it?it.text:'';fLbl.value=it?it.lbl:'';tsync();fDay.value=String(d);fNote.value=it?it.note:'';fTk.value=it?it.tiktok:'';fGm.value=it?it.gmaps:'';curType=it?(it.type||''):'';tySync();
   pme.textContent='';bd.hidden=!it;bd.textContent='Xoá mục';bd.className='btn2 dl';askDel=false;
   albL.hidden=albBtns.hidden=!AS;
-  paintAlbum();pm.hidden=false;document.body.style.overflow='hidden';
+  paintAlbum();pm.hidden=false;pmBody.scrollTop=0;document.body.style.overflow='hidden';
   setTimeout(function(){try{fText.focus()}catch(e){}},30);
 }
 function closePop(){pm.hidden=true;cur=null;document.body.style.overflow=''}

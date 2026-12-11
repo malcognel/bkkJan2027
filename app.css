@@ -1387,3 +1387,48 @@ body.kb .totop{display:none}
 .typk::-webkit-color-swatch{border:0;border-radius:8px}
 /* ô giờ tuỳ biến: bỏ viền/ nền của selects chung trong popup */
 .pmc .tin .tsel{border:0;background:transparent;min-height:40px;padding:0 4px;width:auto}
+
+/* ===== Popup Sửa mục: đầu cố định, thân cuộn, chân cố định ===== */
+.pm{padding-top:env(safe-area-inset-top);align-items:flex-end}
+.pm .pmc{display:flex;flex-direction:column;padding:0;overflow:hidden;max-height:92vh;max-height:calc(100dvh - 12px - env(safe-area-inset-top));border-radius:24px 24px 0 0}
+@media (min-width:600px){.pm{align-items:center}.pm .pmc{border-radius:24px;max-height:min(86vh,760px)}}
+.pm .pmh{flex:none;margin:0;padding:14px 12px 12px 20px;border-bottom:1px solid var(--line);background:var(--card)}
+.pm .pmh b{font-size:17px;font-weight:800}
+.pm .pmx{width:36px;height:36px;border-radius:50%;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:20px;padding:0;color:var(--ink)}
+.pm .pmbody{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:4px 20px 12px}
+.pm .pms{padding:16px 0 14px;border-top:1px solid var(--line)}
+.pm .pms:first-child{border-top:0}
+.pm .pmt{margin:0 0 10px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.pm .pmb{flex:none;margin:0;padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--card);flex-wrap:wrap;align-items:center}
+.pm .pmb .pme{flex:0 0 100%;margin:0 0 4px}
+.pm .pmb .pme:empty{display:none}
+.pm .pmb .btn{flex:1;min-height:48px;font-size:16px}
+.pm .pmb .btn2.dl{flex:none;min-height:48px;border:0;background:transparent;color:var(--mv);font-weight:700;padding:0 14px}
+.pm .pmb .btn2.dl.ask{background:color-mix(in srgb,var(--mv) 12%,transparent)}
+/* khi nào */
+.pm .tsw{margin-bottom:12px}
+.pm .tch{min-height:42px;font-size:14.5px}
+.pm .trow{margin-bottom:10px}
+.pm .tin{flex:none;width:136px;justify-content:center}
+.pm .tin .tsel{flex:none;width:52px;font-size:19px}
+.pm .tq{display:flex;gap:8px;overflow-x:auto;margin:0 -20px;padding:0 20px 2px;scrollbar-width:none}
+.pm .tq::-webkit-scrollbar{display:none}
+.pm .tqb{flex:none;min-height:38px;padding:0 16px;font-size:14px;border-radius:999px}
+/* loại */
+.pm .tyb{margin-bottom:0}
+/* ảnh */
+.pm .phrow{display:flex;align-items:center;gap:10px;overflow-x:auto;margin:0 -20px;padding:6px 20px 8px;scrollbar-width:none}
+.pm .phrow::-webkit-scrollbar{display:none}
+.pm .phrow .rc{display:flex;gap:10px;flex:none}
+.pm .phrow .rc .btn2{width:72px;height:72px;min-height:72px;padding:0;border-radius:18px;border:1.5px dashed var(--line);background:var(--bg);color:var(--mut)}
+.pm .phrow .pal{display:flex;flex-wrap:nowrap;gap:10px;margin:0;flex:none}
+.pm .phrow .pal .ph img{width:72px;height:72px;border-radius:18px}
+.pm .phrow .pal .rm{top:-6px;right:-6px;width:24px;height:24px;line-height:24px;font-size:16px}
+/* chi tiết */
+.pm .pms label{margin:12px 0 5px}
+.pm .pms label:first-child{margin-top:0}
+/* thanh cuộn của thân */
+.pm .pmbody::-webkit-scrollbar{width:6px}
+.pm .pmbody::-webkit-scrollbar-button{display:none;width:0;height:0}
+.pm .pmbody::-webkit-scrollbar-track{background:transparent}
+.pm .pmbody::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 40%,transparent);border-radius:6px}

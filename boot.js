@@ -173,7 +173,9 @@ function init(){
   var bar=document.querySelector('header.bar'),vs=document.getElementById('views');if(!bar||!vs)return;
   var app=bar.parentNode;if(getComputedStyle(app).position==='static')app.style.position='relative';
   bar.style.position='absolute';bar.style.top='0';bar.style.left='0';bar.style.right='0';bar.style.zIndex='30';
-  function pad(){vs.style.paddingTop=bar.offsetHeight+'px'}
+  /* đệm bằng phần tử riêng (không dùng padding-top: sticky sẽ dính lệch xuống dưới đệm) */
+  var sp=document.createElement('div');sp.setAttribute('aria-hidden','true');sp.style.cssText='flex:none;pointer-events:none';vs.insertBefore(sp,vs.firstChild);
+  function pad(){var h=bar.offsetHeight;sp.style.height=h+'px';vs.style.scrollPaddingTop=h+'px'}
   pad();
   if(window.ResizeObserver)new ResizeObserver(pad).observe(bar);else window.addEventListener('resize',pad);
   bar.style.transition='opacity .5s ease';

@@ -708,12 +708,14 @@ function render(){updHint();if(window.__cvPaint)window.__cvPaint();
     var open=!!S.xo[r.id];
     var tg=el('button','bkx');tg.type='button';tg.setAttribute('aria-expanded',open);tg.setAttribute('aria-label',(open?'Thu gọn ':'Xem chi tiết ')+r.n);
     tg.innerHTML=icoSvg(open?'minus':'plus',16);
-    tg.addEventListener('click',function(){S.xo[r.id]=!S.xo[r.id];render()});
+    var tgl=function(){S.xo[r.id]=!S.xo[r.id];render()};
+    tg.addEventListener('click',function(ev){ev.stopPropagation();tgl()});
     l.appendChild(tg);
     if(r.k)l.appendChild(ci(r.k,16));l.appendChild(document.createTextNode(r.n));
     h.appendChild(l);var rt=el('span','bkv');rt.appendChild(document.createTextNode(vnd(r.v)));rt.appendChild(el('em',null,Math.round(r.v/tot*100)+'%'));h.appendChild(rt);
     var tr0=el('div','bkb'),fl=el('i');fl.style.width=Math.max(2,r.v/mx*100)+'%';tr0.appendChild(fl);
     w.appendChild(h);w.appendChild(tr0);
+    h.classList.add('bkc');tr0.classList.add('bkc');h.addEventListener('click',tgl);tr0.addEventListener('click',tgl);
     if(open){
       var sub=el('div','bks');
       r.it.forEach(function(e){

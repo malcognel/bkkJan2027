@@ -463,8 +463,8 @@ function upload(mime,b64){
   var nm='u'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),i=0;
   function next(){
     if(i>=tot)return jsonp('action=fin&nm='+nm+'&n='+tot+'&mime='+encodeURIComponent(mime)).then(function(r){if(!r||!r.ok)throw new Error((r&&r.err)||'fin');return r});
-    var ps=[];for(var j=i;j<Math.min(tot,i+12);j++)ps.push(jsonp('action=chunk&nm='+nm+'&i='+j+'&p='+d.slice(j*CH,(j+1)*CH)));
-    i+=12;
+    var ps=[];for(var j=i;j<Math.min(tot,i+6);j++)ps.push(jsonp('action=chunk&nm='+nm+'&i='+j+'&p='+d.slice(j*CH,(j+1)*CH)));
+    i+=6;
     return Promise.all(ps).then(function(rs){rs.forEach(function(r){if(!r||!r.ok)throw new Error('chunk')});return next()});
   }
   return next();

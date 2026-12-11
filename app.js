@@ -1269,19 +1269,30 @@ async function upload(files){
   var me=cur,fail=0,over=0;busy=true;pme.textContent='Đang tải ảnh…';
   for(var k=0;k<files.length;k++){
     if(me.photos.length>=MAXP){over++;continue}
-    try{var b=await shrink(files[k]);var r=await AS.upload(b,{from:'lich'});me.photos.push(r.id);if(cur===me)paintAlbum()}
+    if(cur===me)pme.textContent='Đang tải ảnh '+(k+1)+'/'+files.length+'…';
+    try{var r=await upRetry(files[k]);me.photos.push(r.id);if(cur===me)paintAlbum()}
     catch(e){fail++}
   }
   busy=false;
   if(cur===me)pme.textContent=fail?'Có '+fail+' ảnh không tải được.':over?'Tối đa '+MAXP+' ảnh mỗi mục.':'';
 }
 
+/* tải một ảnh, thử lại tối đa 3 lần (mạng yếu / Apps Script bận khi tải nhiều ảnh) */
+async function upRetry(file){
+  var b=await shrink(file),last=null;
+  for(var t=0;t<3;t++){
+    try{var r=await AS.upload(b,{from:'lich'});if(r&&r.id)return r;last=new Error('noid')}catch(e){last=e}
+    await new Promise(function(res){setTimeout(res,700*(t+1))});
+  }
+  throw last||new Error('upload');
+}
 /* thêm nhanh ảnh vào mục ngay trên thẻ: menu nhỏ Chụp / Thư viện */
 var qm=el('div','qpm');qm.hidden=true;qm.setAttribute('role','menu');
 var qIt=null,qBusy=false;
 var qCam=el('input');qCam.type='file';qCam.accept='image/*';qCam.setAttribute('capture','environment');qCam.hidden=true;
 var qLib=el('input');qLib.type='file';qLib.accept='image/*';qLib.multiple=true;qLib.hidden=true;
-function qItem(label,svg,inp){var b=el('button','qpi');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=svg+'<span></span>';b.lastChild.textContent=label;b.addEventListener('click',function(){var t=qIt;qClose();qIt=t;inp.value='';inp.click()});return b}
+var qPick=null;
+function qItem(label,svg,inp){var b=el('button','qpi');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=svg+'<span></span>';b.lastChild.textContent=label;b.addEventListener('click',function(){qPick=qIt;qClose();inp.value='';inp.click()});return b}
 qm.appendChild(qItem('Chụp ảnh',IC.cam,qCam));qm.appendChild(qItem('Chọn từ thư viện',IC.img,qLib));
 document.body.appendChild(qm);document.body.appendChild(qCam);document.body.appendChild(qLib);
 function qClose(){qm.hidden=true;qIt=null}
@@ -1297,18 +1308,20 @@ document.addEventListener('pointerdown',function(ev){if(!qm.hidden&&!qm.contains
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!qm.hidden)qClose()});
 window.addEventListener('scroll',function(){if(!qm.hidden)qClose()},true);
 async function quickUpload(it,files){
-  if(!AS||!it||qBusy)return;
-  qBusy=true;say('Đang tải ảnh…');
-  var cur0=(itemsFor(it.day).filter(function(x){return x.id===it.id})[0]||it),ids=(cur0.photos||[]).filter(okId).slice(),fail=0,over=0;
-  for(var k=0;k<files.length;k++){
-    if(ids.length>=MAXP){over++;continue}
-    try{var b=await shrink(files[k]);var r=await AS.upload(b,{from:'lich'});ids.push(r.id)}catch(e){fail++}
+  if(!AS||!it)return;
+  if(qBusy){say('Đang tải ảnh khác, đợi xong rồi thêm tiếp.');return}
+  qBusy=true;var ok=0,fail=0,over=0,total=files.length;
+  for(var k=0;k<total;k++){
+    say('Đang tải ảnh '+(k+1)+'/'+total+'…');
+    var cur0=(itemsFor(it.day).filter(function(x){return x.id===it.id})[0]||it),ids=(cur0.photos||[]).filter(okId).slice();
+    if(ids.length>=MAXP){over=total-k;break}
+    try{var r=await upRetry(files[k]);ids.push(r.id);saveMeta(cur0,{photos:ids});ok++;renderAll()}
+    catch(e){fail++}
   }
   qBusy=false;
-  if(ids.length!==(cur0.photos||[]).filter(okId).length){saveMeta(cur0,{photos:ids});renderAll()}
-  say(fail?'Có '+fail+' ảnh không tải được.':over?'Tối đa '+MAXP+' ảnh mỗi mục.':'Đã thêm ảnh vào mục.');
+  say(fail?('Đã thêm '+ok+' ảnh, '+fail+' ảnh không tải được (thử lại sau).'):over?'Đã thêm '+ok+' ảnh, tối đa '+MAXP+' ảnh mỗi mục.':'Đã thêm '+ok+' ảnh vào mục.');
 }
-[qCam,qLib].forEach(function(i){i.addEventListener('change',function(){var t=qIt;qIt=null;if(t&&i.files&&i.files.length)quickUpload(t,Array.prototype.slice.call(i.files))})});
+[qCam,qLib].forEach(function(i){i.addEventListener('change',function(){var t=qPick;qPick=null;if(t&&i.files&&i.files.length)quickUpload(t,Array.prototype.slice.call(i.files))})});
 
 function persist(id,o){
   if(db){

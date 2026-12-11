@@ -2122,6 +2122,9 @@ function init(){
     if(hint)r.appendChild(el('small',null,hint));
     r.onclick=fn;list.appendChild(r);return r;
   }
+  function rowBtn(label,btn,fn){
+    var r=el('div','um-row');r.appendChild(el('span',null,label));btn.type='button';btn.onclick=fn;r.appendChild(btn);list.appendChild(r);return r;
+  }
   /* Không có 'Đổi người dùng': đã chọn là giữ nguyên. */
   /* công tắc sáng/tối dạng viên thuốc: TỐI | SÁNG, nửa đang chọn tô đen */
   var thr=el('div','um-row um-themerow');thr.appendChild(el('span',null,'Giao diện'));
@@ -2137,10 +2140,12 @@ function init(){
   var gr=el('div','um-row');gr.appendChild(el('span',null,'Ảnh màn khoá'));
   var gb=el('button','um-pill','Sửa album');gb.type='button';gb.setAttribute('aria-label','Sửa album ảnh màn khoá');
   gb.onclick=function(){close();if(window.BKKGallery)window.BKKGallery.open('v-khoa')};gr.appendChild(gb);list.appendChild(gr);
-  row('Media','Kho ảnh đã tải lên',function(){close();if(window.BKKMedia)window.BKKMedia.open()});
+  var mb=el('button','um-pill','Xem ảnh');mb.setAttribute('aria-label','Xem ảnh trong Media');
+  rowBtn('Media',mb,function(){close();if(window.BKKMedia)window.BKKMedia.open()});
   if(histBtn)row('Lịch sử thay đổi','',function(){close();histBtn.click()});
-  if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});
-  row('Tải bản mới nhất','Xoá bộ nhớ đệm app, giữ nguyên dữ liệu',function(){
+  var rb=el('button','um-pill um-ic');rb.setAttribute('aria-label','Tải bản mới nhất: xoá bộ nhớ đệm app, giữ nguyên dữ liệu');rb.title='Xoá bộ nhớ đệm app, giữ nguyên dữ liệu';
+  rb.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>';
+  rowBtn('Tải bản mới nhất',rb,function(){
     close();if(window.BKKUX&&BKKUX.hardReload)BKKUX.hardReload();else location.reload();
   });
   row('Tốc độ tải','Đo thời gian mở app',function(){
@@ -2156,6 +2161,7 @@ function init(){
     if(window.BKKUX)BKKUX.confirm({title:'Tốc độ tải',text:L.join('\n'),ok:'Đóng',cancel:'Sao chép',danger:false}).then(function(y){if(!y&&navigator.clipboard)try{navigator.clipboard.writeText(L.join('\n'))}catch(e){}});
   });
 
+  if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});
   var bClose=el('button','um-close','Đóng');bClose.type='button';bClose.onclick=close;box.appendChild(bClose);
 
 

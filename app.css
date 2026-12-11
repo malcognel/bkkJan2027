@@ -1353,3 +1353,10 @@ body.kb .totop{display:none}
 .lgc{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .lgc:active{opacity:.7}
 .lgc:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}
+/* ---------- bong bóng neo ở Trang chủ ---------- */
+.hnav{position:sticky;top:0;z-index:6;display:flex;gap:8px;margin:0 -14px 12px;padding:8px 14px;background:var(--bg);overflow-x:auto;scrollbar-width:none}
+.hnav::-webkit-scrollbar{display:none}
+.hnav button{all:unset;box-sizing:border-box;flex:none;cursor:pointer;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-size:13px;font-weight:600;box-shadow:var(--shadow-sm);-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+.hnav button.on{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
+.hnav button:active{transform:scale(.96)}
+.hnav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

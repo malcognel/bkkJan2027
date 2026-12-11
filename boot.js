@@ -222,6 +222,33 @@ document.addEventListener('click',function(e){
   lastB=t;lastT=now;
 },true);
 })();
+
+/* bong bóng neo Trang chủ: bấm để cuộn tới mục, tự sáng theo mục đang xem */
+(function(){
+function init(){
+  var nav=document.getElementById('hnav'),vs=document.getElementById('views');if(!nav||!vs)return;
+  var bs=[].slice.call(nav.querySelectorAll('button')),tick=false;
+  function tgt(b){return document.getElementById(b.getAttribute('data-to'))}
+  bs.forEach(function(b){b.addEventListener('click',function(){
+    var t=tgt(b);if(!t)return;
+    var r=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    var y=t.getBoundingClientRect().top-vs.getBoundingClientRect().top+vs.scrollTop-nav.offsetHeight-6;
+    vs.scrollTo({top:Math.max(0,y),behavior:r?'auto':'smooth'});
+  })});
+  function spy(){
+    tick=false;if(!nav.offsetParent)return;
+    var line=vs.getBoundingClientRect().top+nav.offsetHeight+40,cur=null;
+    bs.forEach(function(b){var t=tgt(b);if(t&&t.getBoundingClientRect().top<=line)cur=b});
+    if(vs.scrollTop+vs.clientHeight>=vs.scrollHeight-4)cur=bs[bs.length-1];
+    bs.forEach(function(b){b.classList.toggle('on',b===cur)});
+    if(cur&&nav.scrollWidth>nav.clientWidth){var l=cur.offsetLeft-(nav.clientWidth-cur.offsetWidth)/2;nav.scrollTo({left:l})}
+  }
+  vs.addEventListener('scroll',function(){if(!tick){tick=true;requestAnimationFrame(spy)}},{passive:true});
+  window.addEventListener('hashchange',function(){setTimeout(spy,50)});
+  spy();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).
    Để trống thì ứng dụng chạy chế độ lưu trên từng máy, không đồng bộ. */

@@ -853,14 +853,14 @@ function itemsFor(d){
   var out=[];
   Object.keys(D).forEach(function(od){
     (D[od].items||[]).forEach(function(b,k){
-      var id='e'+od+'-'+k,o=ov[id]||{};if(o.del)return;
+      var id='p'+od+'-'+k,o=ov[id]||{};if(o.del)return;
       var day=o.day!=null?+o.day:+od;if(day!==+d)return;
-      var sp=splitIc(o.text!=null?o.text:b[2]);out.push({id:id,day:day,base:true,meta:b[4]||null,type:typeOf(o,b),ic:sp[0]||(o.text!=null?splitIc(b[2])[0]:''),lbl:o.lbl!=null?o.lbl:b[0],text:stripEmo(sp[1]),note:o.note!=null?o.note:(b[3]||''),tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],pm:(o.pm&&typeof o.pm==='object')?o.pm:{},ord:k,pos:o.pos,done:!!o.done});
+      var sp=splitIc(o.text!=null?o.text:b[2]);out.push({id:id,day:day,base:true,meta:b[4]||null,type:typeOf(o,b),ic:sp[0]||(o.text!=null?splitIc(b[2])[0]:''),lbl:o.lbl!=null?o.lbl:b[0],text:stripEmo(sp[1]),note:o.note!=null?o.note:(b[3]||''),tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],pm:(o.pm&&typeof o.pm==='object')?o.pm:{},area:(typeof o.area==='string'&&o.area)?o.area:((b[4]&&b[4].a)||''),cn:(b[4]&&b[4].n)||0,img:(b[4]&&b[4].i)||'',tag:(b[4]&&b[4].g)||'',ord:k,pos:o.pos,done:!!o.done});
     });
   });
   Object.keys(ov).forEach(function(id){
     var o=ov[id];if(id.charAt(0)!=='n'||!o||+o.day!==+d||o.del)return;
-    var sp2=splitIc(o.text||'');out.push({id:id,day:d,base:false,type:typeOf(o,null),ic:sp2[0],lbl:o.lbl||'',text:stripEmo(sp2[1]),note:o.note||'',tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],pm:(o.pm&&typeof o.pm==='object')?o.pm:{},ord:1000+(o.t||0)/1e13,pos:o.pos,done:!!o.done});
+    var sp2=splitIc(o.text||'');out.push({id:id,day:d,base:false,type:typeOf(o,null),ic:sp2[0],lbl:o.lbl||'',text:stripEmo(sp2[1]),note:o.note||'',tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],pm:(o.pm&&typeof o.pm==='object')?o.pm:{},area:typeof o.area==='string'?o.area:'',ord:1000+(o.t||0)/1e13,pos:o.pos,done:!!o.done});
   });
   out.forEach(function(x){x.p=(typeof x.pos==='number')?x.pos:key(x.lbl)*1000+x.ord});
   out.sort(function(a,b){return a.p-b.p||a.ord-b.ord});
@@ -966,7 +966,77 @@ function paintHome(){
       s.title=it.text;c.appendChild(s)});
   });
 }
-function renderAll(){Object.keys(boxes).forEach(renderDay);if(typeof planner==='function')planner();try{paintHome()}catch(e){}try{document.dispatchEvent(new Event('bkk-plan'))}catch(e){}}
+function renderAll(){Object.keys(boxes).forEach(renderDay);try{renderPlaces()}catch(e){}if(typeof planner==='function')planner();try{paintHome()}catch(e){}try{document.dispatchEvent(new Event('bkk-plan'))}catch(e){}}
+
+
+/* ---------- xem theo Địa điểm: cùng dữ liệu với Timeline (mọi sửa ở một bên hiện ở bên kia) ---------- */
+var plc=el('div','plc');plc.id='places';
+if(daysEl&&daysEl.parentNode)daysEl.parentNode.insertBefore(plc,daysEl.nextSibling);
+var SHD={'Thứ Hai':'T2','Thứ Ba':'T3','Thứ Tư':'T4','Thứ Năm':'T5','Thứ Sáu':'T6','Thứ Bảy':'T7','Chủ Nhật':'CN'};
+function mapLinks(it){
+  var L=[];
+  if(it.meta&&it.meta.q)it.meta.q.forEach(function(q){L.push({n:q[0],u:'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q[1])})});
+  if(okUrl(it.gmaps))L.push({n:'Mở Google Maps',u:it.gmaps});
+  return L;
+}
+function placeCard(it){
+  var c=el('article','plcd'+(it.done?' done':''));
+  c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Sửa mục: '+(it.text||'(chưa đặt tên)'));
+  var pic=el('div','plp'),ph=it.photos.filter(okId);
+  if(ph.length){var im=el('img');im.alt='';im.loading='lazy';im.src=blobUrl(ph[0],600);pic.appendChild(im)}
+  else if(/^[a-z0-9-]+\.webp$/.test(it.img||'')){var im2=el('img');im2.alt='';im2.loading='lazy';im2.src='img/places/'+it.img;pic.appendChild(im2)}
+  else{var pl=el('div','plph');pl.innerHTML=ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',56);pic.appendChild(pl)}
+  var dw=D[it.day]?SHD[D[it.day].dow]:'';
+  pic.appendChild(el('span','plcap',(dw?dw+' ':'')+it.day+'/01'+(it.lbl?' · '+it.lbl:'')));
+  if(ph.length>1)pic.appendChild(el('span','plcn','+'+(ph.length-1)));
+  c.appendChild(pic);
+  var b=el('div','plb'),tyN=typeInfo(it.type);
+  if(tyN||it.tag){var tg=el('span','ty',it.tag||tyN.n);tg.style.setProperty('--k',tyN?tyN.c:'#c2762b');b.appendChild(tg)}
+  if(it.done)b.appendChild(el('span','pldone','✓ Đã xong'));
+  b.appendChild(el('h3',null,it.text||'(chưa đặt tên)'));
+  if(it.note)b.appendChild(el('p',/^⚠/.test(it.note)?'plw':null,it.note));
+  mapLinks(it).forEach(function(m){
+    var a=el('a','plbtn');a.href=m.u;a.target='_blank';a.rel='noopener noreferrer';
+    a.innerHTML=ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',16)+'<span></span>';a.lastChild.textContent=m.n==='Mở Google Maps'?m.n:'Mở Maps · '+m.n;
+    ['click','pointerdown'].forEach(function(e){a.addEventListener(e,function(ev){ev.stopPropagation()})});b.appendChild(a);
+  });
+  c.appendChild(b);
+  var open=function(){if(ready)openPop(it.day,it)};
+  c.addEventListener('click',open);
+  c.addEventListener('keydown',function(e){if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open()}});
+  return c;
+}
+function renderPlaces(){
+  if(!pall&&!plc.childNodes.length&&!ready){return}
+  plc.textContent='';
+  var groups=[],gi={},total=0;
+  Object.keys(D).sort(function(a,b){return a-b}).forEach(function(d){
+    itemsFor(+d).forEach(function(it){
+      if(it.type==='mv'&&!it.area)return;
+      var g=(it.area&&it.area.trim())||(D[it.day]&&D[it.day].area)||'Khác';
+      if(!(g in gi)){gi[g]=groups.length;groups.push({n:g,k:99,items:[]})}
+      groups[gi[g]].items.push(it);if(it.cn&&it.cn<groups[gi[g]].k)groups[gi[g]].k=it.cn;total++;
+    });
+  });
+  groups.sort(function(a,b){return a.k-b.k});
+  areaDl.textContent='';groups.forEach(function(g){var o=el('option');o.value=g.n;areaDl.appendChild(o)});
+  if(!total){plc.appendChild(el('div','empty','Chưa có địa điểm nào. Thêm mục ở Timeline để hiện ở đây.'));return}
+  var nav=el('nav','plnav');nav.setAttribute('aria-label','Khu vực');
+  groups.forEach(function(g,i){
+    var a=el('button',null,(i+1)+' · '+g.n);a.type='button';
+    a.addEventListener('click',function(){var t=document.getElementById('plg'+i);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
+    nav.appendChild(a);
+  });
+  plc.appendChild(nav);
+  groups.forEach(function(g,i){
+    var sec=el('section','plg');sec.id='plg'+i;
+    sec.appendChild(el('h2',null,'📍 '+g.n));
+    var days={};g.items.forEach(function(it){days[it.day]=1});
+    sec.appendChild(el('p','plsub',((window.AREAS&&window.AREAS[g.n])?window.AREAS[g.n]+' · ':'')+g.items.length+' mục · ngày '+Object.keys(days).join(', ')+'/01'));
+    var gr=el('div','plgrid');g.items.forEach(function(it){gr.appendChild(placeCard(it))});
+    sec.appendChild(gr);plc.appendChild(sec);
+  });
+}
 
 /* xoá, di chuyển, vuốt, kéo thả */
 function removeItem(it){
@@ -1257,6 +1327,8 @@ function buildTypes(){
 function tySync(){buildTypes()}
 pc.appendChild(tyBox);pc.appendChild(tyEd);
 var fDay=el('select');Object.keys(D).forEach(function(k){var o=el('option',null,D[k].dow+' '+k+'/01');o.value=k;fDay.appendChild(o)});fld('Ngày',fDay);
+var fArea=el('input');fArea.type='text';fArea.maxLength=80;fArea.placeholder='Mặc định theo ngày';fArea.setAttribute('list','plan-areas');fld('Khu vực (nhóm trong Địa điểm)',fArea);
+var areaDl=el('datalist');areaDl.id='plan-areas';document.body.appendChild(areaDl);
 var fNote=el('textarea');fNote.maxLength=300;fNote.placeholder='Địa chỉ, giá vé, lưu ý…';fld('Ghi chú',fNote);
 var fTk=el('input');fTk.type='url';fTk.maxLength=500;fTk.placeholder='https://www.tiktok.com/…';fld('Link',fTk);
 var fGm=el('input');fGm.type='url';fGm.maxLength=500;fGm.placeholder='Dán link Google Maps';fld('Địa điểm',fGm);
@@ -1277,7 +1349,7 @@ var pmBody=el('div','pmbody');
     nodes.forEach(function(n){if(n)d.appendChild(n)});
     pmBody.appendChild(d);return d;
   }
-  var lText=lab(fText),lLbl=lab(fLbl),lDay=lab(fDay),lNote=lab(fNote),lTk=lab(fTk),lGm=lab(fGm);
+  var lText=lab(fText),lLbl=lab(fLbl),lDay=lab(fDay),lNote=lab(fNote),lTk=lab(fTk),lGm=lab(fGm),lArea=lab(fArea);
   [lText,fTyL].forEach(function(l){if(l&&l.parentNode)l.parentNode.removeChild(l)});
   var phr=el('div','phrow');phr.appendChild(pal);
   sec('Làm gì',[fText]);
@@ -1286,7 +1358,7 @@ var pmBody=el('div','pmbody');
   sec('Giờ & địa điểm',[pg]);
   sec('Loại',[tyBox,tyEd]);
   sec('Album',[phr]);
-  sec('Chi tiết',[lDay,fDay,lNote,fNote,lTk,fTk]);
+  sec('Chi tiết',[lDay,fDay,lArea,fArea,lNote,fNote,lTk,fTk]);
   pc.insertBefore(pmBody,pme);
   pb.insertBefore(pme,bs.parentNode.firstChild);
 })();
@@ -1320,7 +1392,7 @@ function paintAlbum(){
 function openPop(d,it){
   cur={d:d,it:it,photos:it?it.photos.filter(okId):[],pm:it&&it.pm?JSON.parse(JSON.stringify(it.pm)):{}};
   pt.textContent=it?'Sửa mục · '+D[d].dow+' '+d+'/01':'Thêm mục · '+D[d].dow+' '+d+'/01';
-  fText.value=it?it.text:'';fLbl.value=it?it.lbl:'';tsync();fDay.value=String(d);fNote.value=it?it.note:'';fTk.value=it?it.tiktok:'';fGm.value=it?it.gmaps:'';curType=it?(it.type||''):'';tySync();
+  fText.value=it?it.text:'';fLbl.value=it?it.lbl:'';tsync();fDay.value=String(d);fNote.value=it?it.note:'';fArea.value=it?it.area||'':'';fArea.placeholder=(D[d]&&D[d].area)||'Mặc định theo ngày';fTk.value=it?it.tiktok:'';fGm.value=it?it.gmaps:'';curType=it?(it.type||''):'';tySync();
   pme.textContent='';bd.hidden=!it;bd.textContent='Xoá mục';bd.className='btn2 dl';askDel=false;
   pal.hidden=!AS;
   paintAlbum();pm.hidden=false;pmBody.scrollTop=0;tsync();document.body.style.overflow='hidden';
@@ -1425,6 +1497,7 @@ bs.addEventListener('click',function(){
   var nd=+fDay.value||cur.d;
   var o={day:nd,lbl:fLbl.value.trim(),text:text,note:fNote.value.trim(),tiktok:tk,gmaps:gm,type:curType,photos:cur.photos.slice(),t:prev.t||Date.now()};
   if(Object.keys(cur.pm).length)o.pm=cur.pm;
+  o.area=fArea.value.trim();
   if(okId(prev.ref))o.ref=prev.ref;   /* giữ nguyên dữ liệu ảnh tham khảo cũ (nếu có), không hiển thị nữa */
   var lblChg=it&&String(it.lbl||'')!==o.lbl;
   if(typeof prev.pos==='number'&&nd===cur.d&&!lblChg)o.pos=prev.pos;
@@ -1445,7 +1518,7 @@ function curDayN(){var m=(location.hash||'').match(/^#ngay-(\d{1,2})$/);return m
 function toggleDone(it){if(!ready)return;saveMeta(it,{done:it.done?0:1});renderAll()}
 var ph2=el('div','ph2'),phT=el('h2',null,'Lịch'),phS=el('p','phs'),phTg=el('div','pseg');
 phTg.setAttribute('role','tablist');
-['Từng ngày','Cả chuyến'].forEach(function(n,i){var b=el('button',i===0?'on':'',n);b.type='button';b.setAttribute('role','tab');b.addEventListener('click',function(){pall=i===1;[].forEach.call(phTg.children,function(x,j){x.classList.toggle('on',j===i);x.setAttribute('aria-selected',j===i?'true':'false')});vN.classList.toggle('pall',pall);planner()});b.setAttribute('aria-selected',i===0?'true':'false');phTg.appendChild(b)});
+['Timeline','Địa điểm'].forEach(function(n,i){var b=el('button',i===0?'on':'',n);b.type='button';b.setAttribute('role','tab');b.addEventListener('click',function(){pall=i===1;[].forEach.call(phTg.children,function(x,j){x.classList.toggle('on',j===i);x.setAttribute('aria-selected',j===i?'true':'false')});vN.classList.toggle('pall',pall);renderPlaces();planner()});b.setAttribute('aria-selected',i===0?'true':'false');phTg.appendChild(b)});
 var phA=el('p','pha');phA.hidden=true;
 var phL=el('div','phl');phL.appendChild(phT);phL.appendChild(phS);phL.appendChild(phA);ph2.appendChild(phL);ph2.appendChild(phTg);
 var hero=el('section','phero'),sum=el('div','psum');
@@ -1455,8 +1528,9 @@ function cdText(d){var t=new Date();t=new Date(t.getFullYear(),t.getMonth(),t.ge
 function planner(){
   if(!vN||!hero)return;
   var d=curDayN(),Dd=D[d],its=itemsFor(d),pend=its.filter(function(x){return !x.done}),done=its.length-pend.length;
-  phS.textContent=Dd.dow+', '+d+'/01/2027 · '+Dd.title;
-  if(phA){phA.hidden=!Dd.area;phA.textContent=Dd.area?'Trục: '+Dd.area:''}
+  if(pall){phS.textContent='Bangkok – Koh Larn · 12–18/01/2027';if(phA){phA.hidden=false;phA.textContent='Nhóm theo khu vực, cùng dữ liệu với Timeline'}}
+  else{phS.textContent=Dd.dow+', '+d+'/01/2027 · '+Dd.title;
+  if(phA){phA.hidden=!Dd.area;phA.textContent=Dd.area?'Trục: '+Dd.area:''}}
   /* banner */
   hero.textContent='';hero.hidden=pall;sum.hidden=pall;if(pall)return;
   var img=null,cvd=ov['cv'+d];if(cvd&&okId(cvd.cover))img=blobUrl(cvd.cover,900);

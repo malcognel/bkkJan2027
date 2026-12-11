@@ -842,9 +842,9 @@ var SLE=['','sunrise','sun','sunset','moon'];
 function lsGet(){try{var r=JSON.parse(localStorage.getItem('thai-plan')||'null');if(r&&typeof r==='object')ov=r}catch(e){}}
 function lsSet(){try{localStorage.setItem('thai-plan',JSON.stringify(ov))}catch(e){}}
 
-var DEFTY=[{id:'cafe',n:'Cafe & Sống ảo',c:'#c2762b'},{id:'nite',n:'Tụ điểm & Bar',c:'#7b4fd6'},{id:'food',n:'Ăn uống',c:'#e0a526'},{id:'shop',n:'Shopping',c:'#d6457a'},{id:'mv',n:'Di chuyển',c:'#b0301a'}];
+var DEFTY=[{id:'cafe',n:'Cafe & Sống ảo',c:'#c2762b'},{id:'nite',n:'Tụ điểm & Bar',c:'#7b4fd6'},{id:'food',n:'Ăn uống',c:'#e0a526'},{id:'shop',n:'Shopping',c:'#d6457a'},{id:'mv',n:'Di chuyển',c:'#b0301a'},{id:'tour',n:'Tham quan',c:'#2f8f6b'},{id:'fun',n:'Giải trí',c:'#2e7fd0'}];
 function okCol(c){return typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c)}
-function getTypes(){var l=ov.types&&Array.isArray(ov.types.list)?ov.types.list.filter(function(x){return x&&typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)&&typeof x.n==='string'&&okCol(x.c)}):null;return l||DEFTY}
+function getTypes(){var l=ov.types&&Array.isArray(ov.types.list)?ov.types.list.filter(function(x){return x&&typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)&&typeof x.n==='string'&&okCol(x.c)}):null;if(l&&ov.types.v!==2)DEFTY.slice(-2).forEach(function(d){if(!l.some(function(x){return x.id===d.id}))l.push(d)});return l||DEFTY}
 function typeInfo(id){if(!id)return null;var l=getTypes();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
 var TMAP={move:'mv',bar:'nite'};
 function typeOf(o,b){if(o&&typeof o.type==='string')return o.type;var m=b&&b[4]&&b[4].t;return m?(TMAP[m]||m):''}
@@ -995,12 +995,6 @@ function placeCard(it){
     function nextPic(){var i=Math.round(car.scrollLeft/(car.clientWidth||1));car.scrollTo({left:((i+1)%ph.length)*car.clientWidth,behavior:'smooth'})}
     pic.addEventListener('mouseenter',function(){if(autoT)return;autoT=setInterval(nextPic,3000)});
     pic.addEventListener('mouseleave',function(){clearInterval(autoT);autoT=null});
-    [['plnv pv','‹',-1],['plnv nx','›',1]].forEach(function(a){
-      var b=el('button',a[0],a[1]);b.type='button';b.setAttribute('aria-label',a[2]<0?'Ảnh trước':'Ảnh sau');
-      ['click','pointerdown'].forEach(function(ev){b.addEventListener(ev,function(e){e.stopPropagation()})});
-      b.addEventListener('click',function(){car.scrollBy({left:a[2]*car.clientWidth,behavior:'smooth'})});
-      pic.appendChild(b);
-    });
   }
   else if(ph.length){var im=el('img');im.alt='';im.loading='lazy';im.src=blobUrl(ph[0],600);pic.appendChild(im)}
   else if(/^[a-z0-9-]+\.webp$/.test(it.img||'')){var im2=el('img');im2.alt='';im2.loading='lazy';im2.src='img/places/'+it.img;pic.appendChild(im2)}
@@ -1418,7 +1412,7 @@ tyHd.appendChild(el('b','tyht','Loại mới'));tyHd.appendChild(tyPv);
 tySw.appendChild(tyPick);
 tyNm.addEventListener('input',function(){tyPv.textContent=tyNm.value.trim()||'Tên loại'});
 tyEd.appendChild(tyHd);tyEd.appendChild(tyNm);tyEd.appendChild(tySw);tyEd.appendChild(tyMsg);tyEd.appendChild(tyAct);
-function saveTypes(list){var o={list:list,t:Date.now()};ov.types=o;persist('types',o)}
+function saveTypes(list){var o={list:list,v:2,t:Date.now()};ov.types=o;persist('types',o)}
 function openTyEd(x){
   if(!ready){tyMsg.textContent='Đang kết nối, thử lại sau vài giây.';tyEd.hidden=false;return}
   tyEdit=x||null;tyNm.value=x?x.n:'';setCol(x?x.c:'#2f7fd1');tyDel.hidden=!x;tyMsg.textContent='';tyOk.textContent=x?'Lưu loại':'Thêm loại';tyHd.firstChild.textContent=x?'Sửa loại':'Loại mới';tyPv.textContent=tyNm.value.trim()||'Tên loại';tyEd.hidden=false;

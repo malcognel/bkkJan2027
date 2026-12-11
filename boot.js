@@ -319,6 +319,24 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* ---------- Esc: mặc định đóng lớp trên cùng ----------
+   Lớp nào đã tự xử lý Esc thì thôi; còn lại (chưa đóng sau Esc) thì đóng giúp. */
+(function(){
+var SEL='.pm,.plsh,.gl-ov,.gl-view,.hsov,.bkov,.lb,.cpk,.qm,[role="dialog"]';
+function shown(e){if(e.hidden||e.closest('[hidden]'))return false;var r=e.getBoundingClientRect();if(!r.width||!r.height)return false;var s=getComputedStyle(e);return s.visibility!=='hidden'&&s.display!=='none'}
+function top(){var a=[].slice.call(document.querySelectorAll(SEL)).filter(function(e){return shown(e)&&!e.parentElement.closest(SEL)});return a[a.length-1]||null}
+document.addEventListener('keydown',function(ev){
+  if(ev.key!=='Escape'||ev.defaultPrevented)return;
+  var t=ev.target;if(t&&/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)&&t.value&&t.type!=='search')return;
+  var o=top();if(!o)return;
+  setTimeout(function(){
+    if(!document.contains(o)||!shown(o))return;
+    var c=o.querySelector('.gl-vx,.pmx,[aria-label="Đóng"],[aria-label="Đóng lại"],.x');
+    if(c)c.click();else o.click();
+  },0);
+},true);
+})();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).
    Để trống thì ứng dụng chạy chế độ lưu trên từng máy, không đồng bộ. */

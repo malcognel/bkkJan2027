@@ -1601,10 +1601,6 @@ body.kb .totop{display:none}
 .pldots{position:absolute;left:0;right:0;top:8px;display:flex;justify-content:center;gap:4px;pointer-events:none}
 .pldots i{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 2px rgba(0,0,0,.4)}
 .pldots i.on{background:#fff;width:8px;height:8px;margin-top:-1px}
-.plnv{all:unset;cursor:pointer;position:absolute;top:50%;transform:translateY(-50%);width:28px;height:28px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:20px;line-height:26px;text-align:center;opacity:0;transition:opacity .15s}
-.plnv.pv{left:6px}.plnv.nx{right:6px}
-.plp:hover .plnv{opacity:1}
-@media (pointer:coarse){.plnv{display:none}}
 
 .plso.plall{border-bottom:1px solid var(--line);border-radius:12px 12px 0 0;margin-bottom:2px}
 .plso.plall b{font-size:15px}

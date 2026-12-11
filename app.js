@@ -71,6 +71,35 @@ M.forEach(function(n,i){var hb=el('button','sphab');hb.type='button';hb.setAttri
   hb.addEventListener('click',function(ev){ev.stopPropagation();hsel=hsel===i?-1:i;hm.hidden=true;hero.setAttribute('aria-expanded','false');showWho()});hav.appendChild(hb)});
 hero.appendChild(hl);hero.appendChild(hv);hero.appendChild(hs);hero.appendChild(hav);hero.appendChild(hinfo);
 box.appendChild(hero);
+
+/* đổi tiền nhanh baht ⇄ đồng theo tỉ giá chung (S.rate) */
+var cvDir=0,cvBox=el('div','cv');
+var cvTop=el('div','cv-r'),cvBot=el('div','cv-r cv-b');
+var cvT1=el('div','cv-t','฿'),cvT2=el('div','cv-t','₫');
+var cvP1=el('label','cv-p'),cvP2=el('div','cv-p');
+cvP1.appendChild(el('span','cv-l','Từ'));
+var cvIn=el('input','cv-in');cvIn.type='text';cvIn.inputMode='decimal';cvIn.placeholder='0';cvIn.autocomplete='off';cvIn.setAttribute('aria-label','Số tiền cần đổi');
+cvP1.appendChild(cvIn);
+cvP2.appendChild(el('span','cv-l','Sang'));
+var cvOut=el('output','cv-out','0');cvOut.setAttribute('aria-live','polite');cvP2.appendChild(cvOut);
+cvTop.appendChild(cvT1);cvTop.appendChild(cvP1);cvBot.appendChild(cvT2);cvBot.appendChild(cvP2);
+var cvSw=el('button','cv-sw');cvSw.type='button';cvSw.setAttribute('aria-label','Đổi chiều quy đổi');
+cvSw.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4v16M4 8l4-4 4 4M16 20V4M12 16l4 4 4-4"/></svg>';
+var cvNote=el('div','cv-n');
+cvBox.appendChild(cvTop);cvBox.appendChild(cvBot);cvBox.appendChild(cvSw);cvBox.appendChild(cvNote);
+function cvNum(){var v=parseFloat(String(cvIn.value).replace(/\./g,'').replace(',','.'));return v>0?v:0}
+function paintConv(){
+  cvT1.textContent=cvDir?'₫':'฿';cvT2.textContent=cvDir?'฿':'₫';
+  var a=cvNum(),r=S.rate>0?S.rate:780;
+  cvOut.textContent=a?(cvDir?fmt(a/r,'THB'):vnd(a*r)):'0';
+  cvNote.textContent='1 ฿ = '+r.toLocaleString('vi-VN')+' ₫';
+}
+cvIn.addEventListener('input',paintConv);
+cvSw.addEventListener('click',function(){
+  var a=cvNum(),r=S.rate>0?S.rate:780,res=a?(cvDir?a/r:a*r):0;
+  cvDir=cvDir?0:1;cvIn.value=res?String(Math.round(res*100)/100):'';paintConv();
+});
+window.__cvPaint=paintConv;box.appendChild(cvBox);paintConv();
 hero.setAttribute('role','button');hero.tabIndex=0;hero.setAttribute('aria-expanded','false');
 var hm=el('div','sphm');hm.hidden=true;
 [['Thống kê',1],['Chia tiền',2]].forEach(function(o){var mb=el('button','sphb',o[0]);mb.type='button';mb.addEventListener('click',function(ev){ev.stopPropagation();hm.hidden=true;hero.setAttribute('aria-expanded','false');showPane(o[1]);segc.scrollIntoView({block:'start',behavior:'smooth'})});hm.appendChild(mb)});
@@ -590,7 +619,7 @@ function drawCharts(byD,byC,tot){
   });
   CH.appendChild(lg);
 }
-function render(){updHint();
+function render(){updHint();if(window.__cvPaint)window.__cvPaint();
   L.textContent='';P.textContent='';T.textContent='';BK.textContent='';PS.textContent='';CH.textContent='';
   var ex=S.exp.slice().sort(function(a,b){var da=dOf(a),db=dOf(b);if(!da!==!db)return da?-1:1;return db.localeCompare(da)||(b.t||0)-(a.t||0)});
   var dsum={},grp=null,gk=null;ex.forEach(function(e){var v=toV(e);if(v>0&&ownOf(e).length&&payOk(e)){var k=dOf(e)||'-';dsum[k]=(dsum[k]||0)+v}});

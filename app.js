@@ -857,10 +857,18 @@ function lsSet(){try{localStorage.setItem('thai-plan',JSON.stringify(ov))}catch(
 
 var DEFTY=[{id:'cafe',n:'Cafe & Sống ảo',c:'#c2762b'},{id:'nite',n:'Tụ điểm & Bar',c:'#7b4fd6'},{id:'food',n:'Ăn uống',c:'#e0a526'},{id:'shop',n:'Shopping',c:'#d6457a'},{id:'mv',n:'Di chuyển',c:'#b0301a'},{id:'tour',n:'Tham quan',c:'#2f8f6b'},{id:'fun',n:'Giải trí',c:'#2e7fd0'}];
 function okCol(c){return typeof c==='string'&&/^#[0-9a-fA-F]{6}$/.test(c)}
-function getTypes(){var l=ov.types&&Array.isArray(ov.types.list)?ov.types.list.filter(function(x){return x&&typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)&&typeof x.n==='string'&&okCol(x.c)}):null;if(l&&ov.types.v!==2)DEFTY.slice(-2).forEach(function(d){if(!l.some(function(x){return x.id===d.id}))l.push(d)});return l||DEFTY}
-function typeInfo(id){if(!id)return null;var l=getTypes();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
+function getTypes(){
+  var l=ov.types&&Array.isArray(ov.types.list)?ov.types.list.filter(function(x){return x&&typeof x.id==='string'&&/^[a-z0-9]{1,12}$/.test(x.id)&&typeof x.n==='string'&&okCol(x.c)}):null;
+  if(!l)return DEFTY;
+  var nm=function(x){return x.n.trim().toLowerCase()},seen={},out=[];tyAlias={};
+  l.forEach(function(x){var k=nm(x);if(seen[k]){tyAlias[x.id]=seen[k]}else{seen[k]=x.id;out.push(x)}});
+  if(ov.types.v!==2)DEFTY.slice(-2).forEach(function(d){var k=nm(d);if(seen[k])tyAlias[d.id]=seen[k];else if(!out.some(function(x){return x.id===d.id})){seen[k]=d.id;out.push(d)}});
+  return out}
+var tyAlias={};
+function canonTy(id){getTypes();return tyAlias[id]||id}
+function typeInfo(id){if(!id)return null;id=canonTy(id);var l=getTypes();for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return null}
 var TMAP={move:'mv',bar:'nite'};
-function typeOf(o,b){if(o&&typeof o.type==='string')return o.type;var m=b&&b[4]&&b[4].t;return m?(TMAP[m]||m):''}
+function typeOf(o,b){if(o&&typeof o.type==='string')return canonTy(o.type);var m=b&&b[4]&&b[4].t;return m?canonTy(TMAP[m]||m):''}
 var BADGE={hot:'🔥 Hot Spot',photo:'📸 Sống ảo',cafe:'☕ Cafe Hopping',night:'🌙 Nightlife'};
 function pu(id,w){return String(id).indexOf('st_')===0?'img/places/'+String(id).slice(3)+'.webp':blobUrl(id,w)}
 function itemsFor(d){
@@ -1493,6 +1501,7 @@ var pmBody=el('div','pmbody');
   sec('Loại',[tyBox,tyEd]);
   sec('Album',[phr]);
   sec('Chi tiết',[lDay,fDay,lArea,fArea,lNote,fNote,lTk,fTk]);
+  var aiW=el('div','aiw0'),aiB=el('button','aibtn');aiB.type='button';aiB.innerHTML=ic('<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/>',16)+'<span>Nhập bằng AI</span>';aiB.addEventListener('click',aiOpen);aiW.appendChild(aiB);pmBody.insertBefore(aiW,pmBody.firstChild);
   pc.insertBefore(pmBody,pme);
   pb.insertBefore(pme,bs.parentNode.firstChild);
 })();
@@ -1523,6 +1532,154 @@ function paintAlbum(){
   }
   if(alb)alb.paint();
 }
+/* ---------- nhập bằng AI: lời nhắc + dán kết quả ----------
+   Không gọi dịch vụ ngoài và không lưu khoá API: app soạn lời nhắc (kèm lịch trình hiện tại),
+   người dùng dán vào AI có tìm kiếm web (Claude, ChatGPT, Gemini…), rồi dán JSON trả về để app điền form. */
+var aiMode='maps';
+function aiNrm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim()}
+function aiContext(){
+  var lines=[];
+  Object.keys(D).forEach(function(k){
+    var its=itemsFor(+k).filter(function(x){return !(x.type==='mv'&&!x.area)}).map(function(x){return (x.lbl||'--:--')+' '+x.text+(x.area?' ['+x.area+']':'')});
+    lines.push('- Ngày '+k+'/01/2027 ('+D[k].dow+', '+D[k].title+'): '+(its.length?its.join('; '):'(chưa có mục)'));
+  });
+  var ar=window.AREAS||{},cl=Object.keys(ar).map(function(n,i){return (i+1)+'. '+n+' ('+ar[n]+')'});
+  return {days:lines.join('\n'),areas:cl.join('\n'),types:getTypes().map(function(x){return x.n}).join(' | ')};
+}
+function aiPrompt(mode,input){
+  var c=aiContext();
+  var head=mode==='maps'?'ĐẦU VÀO: link Google Maps của địa điểm cần thêm:\n'+(input||'(chưa dán link)')
+    :mode==='image'?'ĐẦU VÀO: tôi đính kèm ảnh (ảnh chụp địa điểm, bảng hiệu, menu hoặc bài đăng mạng xã hội). Hãy nhận diện đúng địa điểm trong ảnh (đọc chữ trên ảnh, đối chiếu logo, kiến trúc, vị trí) rồi tìm lại bằng web để xác nhận.'+(input?'\nGhi chú thêm của tôi: '+input:'')
+    :'ĐẦU VÀO: mô tả của tôi về địa điểm cần thêm:\n'+(input||'(chưa nhập mô tả)');
+  return [
+'Bạn là trợ lý lên lịch du lịch Bangkok. Nhiệm vụ: nhận diện một địa điểm, TỰ TÌM KIẾM TRÊN WEB để lấy thông tin chính xác, xếp nó vào đúng ngày, đúng giờ, đúng cụm trong lịch trình của tôi, rồi trả về DUY NHẤT một khối JSON.',
+'',
+head,
+'',
+'BỐI CẢNH CHUYẾN ĐI: 6 người, Thái Lan 12–18/01/2027 (Bangkok, ngày 14–15 ở đảo Koh Larn). Lịch hiện tại:',
+c.days,
+'',
+'CÁC CỤM (khu vực) HIỆN CÓ:',
+c.areas,
+'',
+'CÁC LOẠI HIỆN CÓ: '+c.types,
+'',
+'CÁCH LÀM (bắt buộc làm theo thứ tự):',
+'1. Xác định chính xác địa điểm (tên gốc + tên thường gọi). Nếu có nhiều chi nhánh, chọn chi nhánh hợp với lịch trình và nói rõ trong "warnings".',
+'2. Tìm kiếm web để lấy: địa chỉ, giờ mở cửa THEO TỪNG NGÀY TRONG TUẦN (chú ý ngày nghỉ), giá/mức chi, đặc điểm nổi bật, cần đặt chỗ hay không. Đối chiếu ít nhất 2 nguồn độc lập (Google Maps và trang chính thức/báo uy tín/Wikipedia). Không bịa; không chắc thì để chuỗi rỗng và ghi vào "warnings".',
+'3. Chọn ngày, giờ, cụm phù hợp nhất: (a) địa điểm phải đang mở vào ngày đó (ngày 12/01/2027 là Thứ Ba, 13 Thứ Tư, 14 Thứ Năm, 15 Thứ Sáu, 16 Thứ Bảy, 17 Chủ Nhật, 18 Thứ Hai); (b) cùng khu vực địa lý với các mục sẵn có của ngày đó để đi lại thuận tiện; (c) giờ không trùng và còn đủ thời gian di chuyển so với mục liền trước/sau; (d) hợp tính chất (cafe/ăn sáng buổi sáng, ngắm hoàng hôn khoảng 17:30, chợ đêm/bar buổi tối); (e) tránh dồn quá nhiều mục vào một ngày. Ưu tiên chọn một cụm có sẵn, ghi đúng nguyên văn tên cụm; chỉ tạo tên cụm mới khi thật sự không cụm nào hợp.',
+'4. Tìm 1–3 ảnh đẹp, rõ, đúng địa điểm (ưu tiên ảnh chính thức của địa điểm, Wikimedia Commons, trang Google Maps/Google Images). Chỉ lấy link TRỰC TIẾP tới file ảnh (kết thúc .jpg/.jpeg/.png/.webp hoặc link ảnh công khai), dùng https, mở được không cần đăng nhập. Ảnh đầu tiên là ảnh đại diện, nên đẹp và có bố cục dọc hoặc vuông vừa phải.',
+'5. TỰ KIỂM TRA LẠI toàn bộ trước khi trả lời: tên có đúng chính tả không, địa chỉ khớp bản đồ không, giờ mở cửa có khớp ngày đã chọn không, link Maps có đúng địa điểm không, ảnh có đúng nơi này không, cụm và ngày có hợp lý không. Sửa nếu sai rồi mới trả lời.',
+'',
+'ĐỊNH DẠNG TRẢ VỀ: chỉ một khối ```json ... ``` hợp lệ, không thêm chữ nào ngoài khối đó. Mọi giá trị là chuỗi (trừ day là số, images/warnings/adjust là mảng). Viết tiếng Việt có dấu, giữ nguyên tên riêng tiếng Anh/Thái.',
+'{',
+'  "name": "Tên hiển thị ngắn, ví dụ: Brown Matcha House",',
+'  "type": "một trong các LOẠI HIỆN CÓ ở trên, đúng nguyên văn; không hợp thì để rỗng",',
+'  "day": 13,',
+'  "time": "HH:MM (24 giờ)",',
+'  "area": "tên cụm, đúng nguyên văn một cụm hiện có (không kèm số thứ tự), hoặc tên cụm mới",',
+'  "note": "tối đa 280 ký tự: giờ mở cửa · địa chỉ · mức giá · lưu ý (đặt chỗ, ngày nghỉ)",',
+'  "gmaps": "link Google Maps của đúng địa điểm",',
+'  "link": "website/Instagram/TikTok chính thức nếu có, không có thì rỗng",',
+'  "images": ["https://…/anh1.jpg", "https://…/anh2.jpg"],',
+'  "reasoning": "tối đa 200 ký tự: vì sao chọn ngày, giờ, cụm này",',
+'  "adjust": [ {"item": "tên mục đang có trong lịch", "day": 13, "time": "HH:MM", "reason": "chỉ khi việc chèn mục mới đòi hỏi dời mục đó; thường để mảng rỗng"} ],',
+'  "checks": [ {"field": "giờ mở cửa", "ok": true, "source": "link nguồn"} ],',
+'  "confidence": "high | medium | low",',
+'  "warnings": ["những điều chưa chắc chắn hoặc cần tôi kiểm tra lại"]',
+'}'
+  ].join('\n');
+}
+function aiParse(txt){
+  var t=String(txt||'').trim(),m=t.match(/```(?:json)?\s*([\s\S]*?)```/i);if(m)t=m[1].trim();
+  var a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<=a)throw new Error('Không thấy JSON trong nội dung đã dán.');
+  var o=JSON.parse(t.slice(a,b+1).replace(/[\u201c\u201d]/g,'"'));
+  if(!o||typeof o!=='object')throw new Error('JSON không hợp lệ.');return o;
+}
+function aiHttps(u){u=String(u||'').trim();return /^https:\/\/[^\s]+$/i.test(u)&&u.length<=500?u:''}
+function aiOpen(){
+  var shs=el('div','plsh'),bx=el('div','plsb aib');shs.setAttribute('role','dialog');shs.setAttribute('aria-modal','true');shs.setAttribute('aria-label','Nhập bằng AI');
+  var hd=el('div','aih');hd.appendChild(el('h3',null,'✨ Nhập bằng AI'));var x=el('button','pmx','×');x.type='button';x.setAttribute('aria-label','Đóng');hd.appendChild(x);bx.appendChild(hd);
+  bx.appendChild(el('p','aid','Làm 3 bước: (1) chọn cách nhập, (2) sao chép lời nhắc dán vào AI có tìm kiếm web, (3) dán kết quả về đây. App không gửi dữ liệu đi đâu và không cần khoá API.'));
+  var tabs=el('div','aitabs'),inW=el('div','aiin'),inp=null,tb={};
+  [['maps','Link Google Maps'],['image','Ảnh'],['text','Mô tả']].forEach(function(t){var b=el('button','aitab'+(t[0]===aiMode?' on':''),t[1]);b.type='button';tb[t[0]]=b;b.addEventListener('click',function(){aiMode=t[0];Object.keys(tb).forEach(function(k){tb[k].classList.toggle('on',k===aiMode)});drawIn()});tabs.appendChild(b)});
+  bx.appendChild(tabs);bx.appendChild(inW);
+  var keep={maps:'',image:'',text:''};
+  function drawIn(){
+    if(inp)keep[inp.dataset.m]=inp.value;inW.textContent='';
+    if(aiMode==='maps'){inp=el('input');inp.type='url';inp.placeholder='Dán link Google Maps (maps.app.goo.gl/… hoặc google.com/maps/…)'}
+    else if(aiMode==='image'){inp=el('textarea');inp.placeholder='Ghi chú thêm (không bắt buộc), ví dụ: quán trong ảnh ở khu Ari';inp.rows=2;inW.appendChild(el('p','aid','Sao chép lời nhắc, dán vào khung chat của AI rồi ĐÍNH KÈM ẢNH vào cùng tin nhắn đó (ảnh không đi qua app).'))}
+    else{inp=el('textarea');inp.placeholder='Mô tả địa điểm: tên, khu vực, loại hình… ví dụ: quán matcha nhỏ gần Ari có đồ tráng miệng nhật';inp.rows=3}
+    inp.dataset.m=aiMode;inp.value=keep[aiMode]||'';inp.maxLength=600;inp.addEventListener('input',function(){pv.hidden=true});inW.appendChild(inp);
+  }
+  var cp=el('button','btn','Sao chép lời nhắc');cp.type='button';
+  var pv=el('textarea','aipv');pv.readOnly=true;pv.hidden=true;pv.rows=6;
+  var lk=el('div','ailinks');lk.appendChild(el('span',null,'Mở AI: '));[['Claude','https://claude.ai/new'],['ChatGPT','https://chatgpt.com/'],['Gemini','https://gemini.google.com/app']].forEach(function(l){var a=el('a',null,l[0]);a.href=l[1];a.target='_blank';a.rel='noopener noreferrer';lk.appendChild(a)});
+  cp.addEventListener('click',function(){
+    var v=inp.value.trim();
+    if(aiMode==='maps'&&!/^https?:\/\//i.test(v)){res.textContent='Dán link Google Maps trước.';return}
+    if(aiMode==='text'&&!v){res.textContent='Nhập mô tả địa điểm trước.';return}
+    var p=aiPrompt(aiMode,v);pv.value=p;pv.hidden=false;res.textContent='';
+    var ok=function(){res.textContent='Đã sao chép lời nhắc. Dán vào AI'+(aiMode==='image'?', đính kèm ảnh,':'')+' rồi gửi.'};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(p).then(ok,function(){pv.select();res.textContent='Không tự sao chép được, bấm giữ khung dưới và chọn Sao chép.'});
+    else{pv.select();try{document.execCommand('copy');ok()}catch(e){res.textContent='Chọn toàn bộ khung dưới rồi sao chép.'}}
+  });
+  bx.appendChild(cp);bx.appendChild(lk);bx.appendChild(pv);
+  bx.appendChild(el('h4','ais','Dán kết quả AI trả về'));
+  var ta=el('textarea','aires');ta.rows=5;ta.placeholder='Dán khối JSON mà AI trả về…';bx.appendChild(ta);
+  var go=el('button','btn','Điền vào form');go.type='button';bx.appendChild(go);
+  var res=el('div','aimsg');res.setAttribute('role','status');bx.appendChild(res);
+  var rep=el('div','airep');bx.appendChild(rep);
+  function close(){shs.remove()}
+  x.addEventListener('click',close);shs.addEventListener('click',function(e){if(e.target===shs)close()});
+  go.addEventListener('click',function(){
+    var o;try{o=aiParse(ta.value)}catch(e){res.textContent=e.message||'Không đọc được JSON.';return}
+    var r=aiFill(o);res.textContent=r.msg;rep.textContent='';
+    r.notes.forEach(function(n){rep.appendChild(el('p',n.w?'aiw':'aik',n.t))});
+    if(r.imgs.length)aiImages(r.imgs,rep,res);
+    if(r.ok)setTimeout(close,r.notes.length||r.imgs.length?4000:600);
+  });
+  shs.appendChild(bx);document.body.appendChild(shs);drawIn();
+}
+function aiFill(o){
+  var notes=[],name=String(o.name||'').trim().slice(0,120);
+  if(!name)return {ok:false,msg:'Kết quả thiếu tên địa điểm.',notes:[],imgs:[]};
+  fText.value=name;
+  var dn=+o.day;if(D[dn]){fDay.value=String(dn)}else{dn=+fDay.value;notes.push({w:1,t:'AI không chọn ngày hợp lệ, giữ ngày đang chọn.'})}
+  var tm=String(o.time||'').trim().match(/^(\d{1,2})[:h](\d{2})$/);if(tm&&+tm[1]<24&&+tm[2]<60){fLbl.value=('0'+tm[1]).slice(-2)+':'+tm[2]}else if(o.time)notes.push({w:1,t:'Giờ AI trả về không đọc được: "'+String(o.time).slice(0,20)+'".'});
+  tsync();
+  var an=String(o.area||'').replace(/^\s*\d+\s*[·.\-)]\s*/,'').trim().slice(0,80);
+  if(an){var ex=Object.keys(window.AREAS||{}).filter(function(k){return aiNrm(k)===aiNrm(an)})[0]||Object.keys(window.AREAS||{}).filter(function(k){return aiNrm(k).indexOf(aiNrm(an))>=0||aiNrm(an).indexOf(aiNrm(k))>=0})[0];
+    if(ex){fArea.value=ex}else{fArea.value=an;notes.push({w:1,t:'Cụm "'+an+'" chưa có, sẽ tạo cụm mới khi lưu.'})}}
+  var tn=aiNrm(o.type),ty=getTypes().filter(function(x){return aiNrm(x.n)===tn})[0]||getTypes().filter(function(x){return tn&&(aiNrm(x.n).indexOf(tn)>=0||tn.indexOf(aiNrm(x.n))>=0)})[0];
+  if(ty){curType=ty.id}else if(o.type)notes.push({w:1,t:'Loại "'+String(o.type).slice(0,30)+'" chưa có, hãy chọn loại thủ công.'});
+  tySync();
+  fNote.value=String(o.note||'').trim().slice(0,300);
+  var gm=aiHttps(o.gmaps);if(gm)fGm.value=gm;else notes.push({w:1,t:'Thiếu link Google Maps hợp lệ.'});
+  var lk=aiHttps(o.link);if(lk)fTk.value=lk;
+  if(o.reasoning)notes.push({t:'Lý do xếp lịch: '+String(o.reasoning).slice(0,240)});
+  if(o.confidence)notes.push({w:/low|thap|thấp/i.test(o.confidence),t:'Độ tin cậy: '+String(o.confidence).slice(0,20)});
+  (Array.isArray(o.warnings)?o.warnings:[]).slice(0,6).forEach(function(w){notes.push({w:1,t:'⚠ '+String(w).slice(0,200)})});
+  (Array.isArray(o.adjust)?o.adjust:[]).slice(0,4).forEach(function(a){if(a&&a.item)notes.push({t:'Gợi ý chỉnh lịch (chưa áp dụng): dời "'+String(a.item).slice(0,60)+'" sang ngày '+(+a.day||'?')+(a.time?' lúc '+String(a.time).slice(0,6):'')+(a.reason?' — '+String(a.reason).slice(0,120):'')})});
+  var imgs=(Array.isArray(o.images)?o.images:[]).map(aiHttps).filter(Boolean).slice(0,3);
+  notes.push({t:'Hãy kiểm tra lại các ô rồi bấm Lưu.'});
+  return {ok:true,msg:'Đã điền form.',notes:notes,imgs:imgs};
+}
+async function aiImages(urls,rep,res){
+  if(!AS||!cur){urls.forEach(function(u){var a=el('a',null,u);a.href=u;a.target='_blank';a.rel='noopener noreferrer';var p=el('p','aik','Ảnh gợi ý: ');p.appendChild(a);rep.appendChild(p)});return}
+  var ok=0,bad=[];res.textContent='Đang tải ảnh gợi ý…';
+  for(var i=0;i<urls.length;i++){
+    try{
+      var r=await fetch(urls[i],{mode:'cors',credentials:'omit',referrerPolicy:'no-referrer'});
+      if(!r.ok)throw new Error('http');
+      var bl=await r.blob();if(!/^image\//.test(bl.type)||bl.size>12e6)throw new Error('type');
+      await upload([new File([bl],'ai-'+i+'.jpg',{type:bl.type})]);ok++;
+    }catch(e){bad.push(urls[i])}
+  }
+  res.textContent=ok?'Đã thêm '+ok+' ảnh vào Album.':'Chưa tự tải được ảnh.';
+  bad.forEach(function(u){var a=el('a',null,u.length>60?u.slice(0,57)+'…':u);a.href=u;a.target='_blank';a.rel='noopener noreferrer';var p=el('p','aiw','Trang web chặn tải tự động, mở ảnh rồi lưu/dán vào Album: ');p.appendChild(a);rep.appendChild(p)});
+}
+
 function openPop(d,it,area){
   cur={d:d,it:it,photos:it?it.photos.filter(okId):[],pm:it&&it.pm?JSON.parse(JSON.stringify(it.pm)):{}};
   if(it&&!cur.photos.length&&/^[a-z0-9-]+\.webp$/.test(it.img||'')){cur.photos=['st_'+it.img.replace(/\.webp$/,'')];cur.seeded=1}

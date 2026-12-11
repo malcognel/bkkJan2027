@@ -1367,3 +1367,7 @@ body.kb .totop{display:none}
 .hnav button.on{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
 .hnav button:active{transform:scale(.96)}
 .hnav button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* an toàn chung: thuộc tính hidden luôn thắng mọi display khai báo riêng */
+[hidden]{display:none!important}
+.typk::-webkit-color-swatch-wrapper{padding:0}
+.typk::-webkit-color-swatch{border:0;border-radius:8px}

@@ -1207,6 +1207,8 @@ function pickBtn(svg,aria,capture){
 pickBtn(IC.cam,'Chụp ảnh',true);pickBtn(IC.img,'Chọn ảnh từ thư viện',false);
 pc.appendChild(albBtns);
 var pal=el('div','pal');pc.appendChild(pal);
+/* đưa khối Ảnh lên ngay trên mục Ngày để thấy ảnh mà không phải cuộn xuống cuối */
+(function(){var dl=fDay.previousSibling;if(dl){pc.insertBefore(albL,dl);pc.insertBefore(albBtns,dl);pc.insertBefore(pal,dl)}})();
 var pme=el('div','pme');pme.setAttribute('role','status');pc.appendChild(pme);
 var pb=el('div','pmb');
 var bs=el('button','btn','Lưu');bs.type='button';

@@ -1339,3 +1339,4 @@ body.kb .tabs{display:none!important}body.kb #views{padding-bottom:40vh}
 .cv .cv-in,.cv .cv-in:focus,.cv .cv-in:focus-visible,.cv .cv-p:focus-within{outline:none!important;box-shadow:none!important;border:0!important;-webkit-tap-highlight-color:transparent}
 .cv .cv-in{caret-color:var(--ink);-webkit-appearance:none;appearance:none}
 .cv .cv-in{width:0!important;flex:1 1 0!important;min-width:0!important}
+.sphs[hidden],.sp-st[hidden]{display:none!important}

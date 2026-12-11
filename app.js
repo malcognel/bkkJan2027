@@ -493,7 +493,8 @@ function loadEdit(e){
 cn.addEventListener('click',closeSheet);
 function setMode(m){
   S.mode=m;
-  st.textContent=m==='db'?'Đồng bộ chung: cả nhóm cùng thấy và cùng nhập được.':m==='local'?'Chỉ lưu trên máy này, chưa đồng bộ với mọi người.':'Đang kết nối…';
+  st.textContent=m==='db'?'':m==='local'?'Chỉ lưu trên máy này, chưa đồng bộ với mọi người.':'Đang kết nối…';
+  st.hidden=m==='db';
   add.setAttribute('aria-disabled',m==='wait'?'true':'false');
 }
 setMode('wait');
@@ -673,7 +674,7 @@ function render(){updHint();if(window.__cvPaint)window.__cvPaint();
   });
   TT.textContent='';TT.appendChild(el('span','l','Tổng chi cả nhóm'));TT.appendChild(el('b',null,vnd(tot)));
   hOwe=owe;hPaid=paid;showWho();
-  hv.textContent=vnd(tot);hs.textContent=cntOk?cntOk+' khoản chi · '+M.length+' người':'Chưa có khoản chi nào';
+  hv.textContent=vnd(tot);hs.textContent=cntOk?'':'Chưa có khoản chi nào';hs.hidden=!!cntOk;
   if(tot>0){var t=el('div','tot top');t.appendChild(el('span',null,'Tổng chi'));t.appendChild(el('span',null,vnd(tot)));L.insertBefore(t,L.firstChild)}
 
   TTx.textContent='';TTx.appendChild(el('span',null,'Tổng chi · '+cntOk+' khoản'));TTx.appendChild(el('span',null,vnd(tot)));

@@ -269,8 +269,9 @@ function gate(inner,foot){
 '.gt-card label{display:block;font-size:13px;color:#9b9591;margin:0 0 6px 2px}'+
 '.gt-card input{width:100%;box-sizing:border-box;font:400 14.5px "Be Vietnam Pro",system-ui,sans-serif;padding:12px 18px;border:1px solid #bdb7b2;border-radius:999px;background:#fff;color:#2b2926;margin-bottom:16px;outline:0}'+
 '.gt-card input:focus{border-color:#2b2926}'+
-'.gt-btn{display:block;width:74%;margin:4px auto 0;font:500 16px "Be Vietnam Pro",system-ui,sans-serif;padding:12px;border:0;border-radius:999px;background:#1F1D1B;color:#fff;cursor:pointer}'+
+'.gt-btn{display:block;width:100%;margin:0;font:500 16px "Be Vietnam Pro",system-ui,sans-serif;padding:12px;border:0;border-radius:999px;background:#1F1D1B;color:#fff;cursor:pointer}'+
 '.gt-btn:active{transform:scale(.97)}'+
+'.gt-login h2{margin:0 0 18px;font-size:26px;font-weight:600;text-align:center}.gt-ic{display:inline-block;font-size:30px;vertical-align:-3px;animation:gtbob 2.4s ease-in-out infinite}@keyframes gtbob{50%{transform:translateY(-4px) rotate(-6deg)}}'+
 '.gt-card .e{text-align:center;color:#A82F18;font-size:13px;min-height:18px;margin-top:8px}'+
 '.gt-names{display:grid;grid-template-columns:1fr 1fr;gap:10px}'+
 '.gt-names button{font:500 15px "Be Vietnam Pro",system-ui,sans-serif;padding:11px;border:1px solid #bdb7b2;border-radius:999px;background:#fff;color:#2b2926;cursor:pointer}'+
@@ -304,7 +305,7 @@ function unlock(){
     if(r&&r.ok)return;
     if(!r||r.err!=='auth')throw new Error((r&&r.err)||'bad');
     return new Promise(function(res){
-      var o=gate('<form class="gt-card"><h2>Mở khoá chuyến đi<br>cùng cả nhóm!</h2><p>Nhập mật khẩu của nhóm để xem lịch, chi tiêu và ảnh chuyến đi.</p><label>Mật khẩu</label><input type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" aria-label="Mật khẩu của nhóm"><button type="submit" class="gt-btn">Mở khoá</button><div class="e" role="status"></div></form>');
+      var o=gate('<form class="gt-card gt-login"><h2>Let\'s go Thailand <span class="gt-ic" aria-hidden="true">🐘</span></h2><input type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" aria-label="Mật khẩu của nhóm"><button type="submit" class="gt-btn">Mở khoá</button><div class="e" role="status"></div></form>','');
       var f=o.querySelector('form'),i=o.querySelector('input'),e=o.querySelector('.e');i.focus();
       f.addEventListener('submit',function(ev){ev.preventDefault();e.textContent='Đang kiểm tra...';
         sha(i.value.trim()).then(function(h){KEY=h;return jsonp('action=chk')}).then(function(r2){

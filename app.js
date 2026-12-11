@@ -1459,9 +1459,8 @@ function planner(){
   if(phA){phA.hidden=!Dd.area;phA.textContent=Dd.area?'Trục: '+Dd.area:''}
   /* banner */
   hero.textContent='';hero.hidden=pall;sum.hidden=pall;if(pall)return;
-  var img=null,cvd=ov['cv'+d],nx0=pend.length?pend[(skipN[d]||0)%pend.length]:null;if(cvd&&okId(cvd.cover))img=blobUrl(cvd.cover,900);
-  if(!img&&nx0){var ph0=nx0.photos.filter(okId);if(ph0.length)img=blobUrl(ph0[ph0.length-1],900)}
-  for(var i=0;i<its.length&&!img;i++){var ph=its[i].photos.filter(okId);if(ph.length)img=blobUrl(ph[ph.length-1],900)}
+  var img=null,cvd=ov['cv'+d];if(cvd&&okId(cvd.cover))img=blobUrl(cvd.cover,900);
+  /* banner độc lập: chỉ dùng ảnh bìa đã chọn, không tự lấy ảnh trong các mục */
   var bi=el('img','pbg');bi.alt='';bi.decoding='async';bi.src=img||('img/'+BG[(d-12+BG.length*3)%BG.length]+'.webp');hero.appendChild(bi);hero.appendChild(el('span','pshade'));
   var nx=pend.length?pend[(skipN[d]||0)%pend.length]:null;
   var top=el('div','ptop'),chs=el('span','pchip',nx?'Tiếp theo':'Đã xong hết');top.appendChild(chs);
@@ -1476,7 +1475,7 @@ function planner(){
   cmItem('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>','Chụp ảnh bìa',function(){pickCover(d,true)});
   cmItem('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/>','Chọn ảnh từ thư viện',function(){pickCover(d,false)});
   cmItem('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="16" cy="8" r="1.5"/>','Chọn từ Media',function(){coverFromMedia(d)});
-  if(cvd&&okId(cvd.cover))cmItem('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>','Tự động theo ảnh trong mục',function(){resetCover(d)});
+  if(cvd&&okId(cvd.cover))cmItem('<path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/>','Dùng lại ảnh mặc định',function(){resetCover(d)});
   ce.addEventListener('click',function(ev){ev.stopPropagation();var o=cm.hidden;cm.hidden=!o;ce.setAttribute('aria-expanded',o?'true':'false')});
   cm.addEventListener('click',function(ev){ev.stopPropagation()});
   hero.addEventListener('click',function(ev){if(!cm.hidden&&!cm.contains(ev.target)&&ev.target!==ce&&!ce.contains(ev.target))cmClose()});

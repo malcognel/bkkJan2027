@@ -166,6 +166,7 @@ async function aiRead(id){
     if(r.amt>0)fa.value=String(r.amt);
     if(r.cur==='VND'||r.cur==='THB')fc.value=r.cur;
     if(CM[r.cat]){S.cat=r.cat;paintCats()}
+    syncFx();
     return r.amt>0?'AI đã điền, cậu kiểm lại rồi bấm lưu.':'AI không đọc được số tiền, nhập tay nhé.';
   }catch(x){
     var m=String(x&&x.message||x);
@@ -195,7 +196,11 @@ function showImg(id){if(!okId(id))return;lbi.src=blobUrl(id);lb.hidden=false}
 var ft=el('div','ft','Thêm khoản chi');
 var rh=el('div','sp-hint full');rh.hidden=true;f.appendChild(rh);
 function updHint(){rh.hidden=fc.value!=='THB';rh.textContent='Quy đổi theo tỉ giá 1 ฿ = '+S.rate.toLocaleString('vi-VN')+' ₫ (chỉnh ở tab Chia tiền).'}
-fc.addEventListener('change',updHint);
+/* tiền baht: hiện nhỏ bên dưới ô tiền tệ số tiền quy ra đồng */
+var fx=el('div','sp-fx');fx.hidden=true;fc.parentNode.appendChild(fx);
+function paintFx(){var a=parseFloat(fa.value);var on=fc.value==='THB'&&a>0;fx.hidden=!on;fx.textContent=on?'≈ '+vnd(a*S.rate):''}
+function syncFx(){updHint();paintFx()}
+fc.addEventListener('change',syncFx);fa.addEventListener('input',paintFx);
 var ar=el('div','full ar');
 var add=el('button','btn','Thêm khoản chi');add.type='button';
 var cn=el('button','btn2','Huỷ');cn.type='button';
@@ -394,11 +399,11 @@ showPane(0);updFab();
 
 function err(m){er.textContent=m||''}
 function resetForm(){
-  fd.value='';fa.value='';fc.value='VND';fdt.value=defDate();paintD();S.sel=DEFSEL.slice();paintChips();S.cat='khac';paintCats();S.rcs=[];paintRc();
+  fd.value='';fa.value='';fc.value='VND';syncFx();fdt.value=defDate();paintD();S.sel=DEFSEL.slice();paintChips();S.cat='khac';paintCats();S.rcs=[];paintRc();
   S.edit=null;ft.textContent='Thêm khoản chi';add.textContent='Lưu';dx.hidden=true;err('');rs.textContent='';render();
 }
 function loadEdit(e){
-  fd.value=e.desc||'';fa.value=e.amt;fc.value=e.cur==='THB'?'THB':'VND';fp.value=e.pay;fdt.value=dOf(e)||defDate();paintD();
+  fd.value=e.desc||'';fa.value=e.amt;fc.value=e.cur==='THB'?'THB':'VND';syncFx();fp.value=e.pay;fdt.value=dOf(e)||defDate();paintD();
   S.sel=ownOf(e);paintChips();S.cat=catOf(e);paintCats();
   S.rcs=imgsOf(e);paintRc();rs.textContent='';err('');
   S.edit=e.id;ft.textContent='Sửa khoản chi';add.textContent='Lưu';dx.hidden=false;

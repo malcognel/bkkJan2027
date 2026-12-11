@@ -119,15 +119,17 @@ var AS=null,upBusy=false;
 var rw=el('div','full');rw.hidden=true;rw.appendChild(el('label',null,'Hoá đơn (tuỳ chọn)'));
 var rb=el('div','rc');
 var IC={cam:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',img:'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>'};
-function pickBtn(svg,aria,capture){
-  var b=el('button','btn2');b.innerHTML=svg;b.setAttribute('aria-label',aria);b.title=aria;b.type='button';
+function pickBtn(svg,aria,capture,ai){
+  var b=el('button',ai?'btn2 aib':'btn2');b.innerHTML=svg;if(ai)b.appendChild(el('span',null,'AI tự điền'));b.setAttribute('aria-label',aria);b.title=aria;b.type='button';
   var i=el('input');i.type='file';i.accept='image/*';if(capture)i.setAttribute('capture','environment');i.hidden=true;
   b.addEventListener('click',function(){i.value='';i.click()});
   i.multiple=!capture;
-  i.addEventListener('change',function(){if(i.files&&i.files.length)upload(Array.prototype.slice.call(i.files))});
+  i.addEventListener('change',function(){if(i.files&&i.files.length)upload(Array.prototype.slice.call(i.files),ai)});
+  if(ai&&!window.aiReceipt)b.style.display='none';
   rb.appendChild(b);rb.appendChild(i);
 }
 pickBtn(IC.cam,'Chụp ảnh hoá đơn',true);pickBtn(IC.img,'Chọn ảnh từ thư viện',false);
+pickBtn('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>','Chọn ảnh hoá đơn, AI tự điền',false,true);
 var rp=el('div','rp');rp.hidden=true;
 var rs=el('span','sp-err');
 rw.appendChild(rb);rw.appendChild(rp);rw.appendChild(rs);f.appendChild(rw);
@@ -155,16 +157,32 @@ function shrink(file){return new Promise(function(res,rej){
   im.src=u})}
 function pasteImgs(ev){var it=(ev.clipboardData&&ev.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++){if(it[i].kind==='file'&&/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)fs.push(f)}}return fs}
 document.addEventListener('paste',function(ev){if(!AS)return;var fs;if(!sh.hidden){if(upBusy)return;fs=pasteImgs(ev);if(!fs.length)return;ev.preventDefault();upload(fs);return}if(!dv.hidden||qBusy||qcam.offsetParent===null)return;fs=pasteImgs(ev);if(!fs.length)return;ev.preventDefault();qUpload(fs)});
-async function upload(files){
+/* AI đọc hoá đơn: điền sẵn khoản chi, số tiền, tiền tệ, nhóm; người dùng xem và sửa trước khi lưu */
+async function aiRead(id){
+  try{
+    var r=await window.aiReceipt(id);
+    if(!r||!r.ok)throw new Error((r&&r.err)||'ai');
+    if(r.desc)fd.value=r.desc;
+    if(r.amt>0)fa.value=String(r.amt);
+    if(r.cur==='VND'||r.cur==='THB')fc.value=r.cur;
+    if(CM[r.cat]){S.cat=r.cat;paintCats()}
+    return r.amt>0?'AI đã điền, cậu kiểm lại rồi bấm lưu.':'AI không đọc được số tiền, nhập tay nhé.';
+  }catch(x){
+    var m=String(x&&x.message||x);
+    return m==='nokey'?'Chưa cài khoá AI trong Apps Script.':m==='limit'?'Hết lượt AI hôm nay.':'AI không đọc được, nhập tay nhé.';
+  }
+}
+async function upload(files,ai){
   if(!AS)return;
   upBusy=true;rs.textContent='Đang tải ảnh…';
-  var fail=0,over=0;
+  var fail=0,over=0,aiMsg='',aiDone=false;
   for(var k=0;k<files.length;k++){
     if(S.rcs.length>=MAXI){over++;continue}
-    try{var b=await shrink(files[k]);var r=await AS.upload(b,{from:'chitieu'});S.rcs.push(r.id);paintRc()}
+    try{var b=await shrink(files[k]);var r=await AS.upload(b,{from:'chitieu'});S.rcs.push(r.id);paintRc();if(ai&&!aiDone){aiDone=true;rs.textContent='AI đang đọc hoá đơn…';aiMsg=await aiRead(r.id)}}
     catch(e){fail++}
   }
-  rs.textContent=fail?'Có '+fail+' ảnh không tải được.':over?'Tối đa '+MAXI+' ảnh mỗi khoản.':'';
+  rs.textContent=fail?'Có '+fail+' ảnh không tải được.':over?'Tối đa '+MAXI+' ảnh mỗi khoản.':aiMsg;
+  rs.style.color=(!fail&&!over&&/đã điền/.test(aiMsg))?'var(--ink)':'';
   upBusy=false;paintRc();
 }
 var lb=el('div','lb');lb.hidden=true;lb.setAttribute('role','dialog');lb.setAttribute('aria-label','Hoá đơn');

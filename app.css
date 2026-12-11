@@ -471,7 +471,7 @@ input,select,textarea{font-size:16px!important}
 
 .tic{margin-right:6px;vertical-align:-3px;color:var(--mut)}
 .slot i{display:inline-flex;vertical-align:-2px;margin-right:3px;font-style:normal;color:var(--mut)}
-.pacts{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;align-self:stretch;min-height:44px}
+.pacts{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;align-self:start}
 .qadd{all:unset;box-sizing:border-box;flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);color:var(--mut);cursor:pointer;margin-top:auto;-webkit-tap-highlight-color:transparent}
 .qadd svg{flex:none;width:16px;height:16px;pointer-events:none}
 .qadd:active{transform:scale(.92)}
@@ -481,6 +481,9 @@ input,select,textarea{font-size:16px!important}
 .qpi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
 .qpi:active,.qpi:hover{background:var(--bg)}
 .qpi svg{width:18px;height:18px;flex:none}
+.pbar{grid-column:2 / -1;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:-2px}
+.pth{flex:none;width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;display:block}
+.pmore{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);box-shadow:0 0 0 1px var(--line);color:var(--mut);font-size:11px;font-weight:700}
 
 /* theme.css — reskin only (design-system.md v0.4: warm cream + sunny yellow). Loaded LAST. No structure/JS changes.
    Remove the <link> to this file in index.html to get the original look back. */

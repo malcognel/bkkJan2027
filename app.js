@@ -912,8 +912,6 @@ function renderDay(d){
       a.addEventListener('click',function(ev){ev.stopPropagation()});px.appendChild(a);
     }
     var ph=it.photos.filter(okId);
-    ph.slice(0,4).forEach(function(id){var im=el('img');im.src=blobUrl(id,300);im.alt='';im.loading='lazy';im.decoding='async';px.appendChild(im)});
-    if(ph.length>4)px.appendChild(el('span','more','+'+(ph.length-4)));
     if(px.childNodes.length)t.appendChild(px);
     var gr=el('button','grip');gr.type='button';gr.setAttribute('aria-label','Kéo để di chuyển mục (hoặc dùng phím mũi tên lên xuống)');gr.innerHTML=IC.grip;
     var ck=el('button','pck'+(it.done?' on':''));ck.type='button';ck.setAttribute('aria-pressed',it.done?'true':'false');ck.setAttribute('aria-label',(it.done?'Bỏ đánh dấu xong: ':'Đánh dấu đã xong: ')+it.text);
@@ -922,13 +920,20 @@ function renderDay(d){
     ck.addEventListener('pointerdown',function(ev){ev.stopPropagation()});
     if(it.done)w.classList.add('dn');
     var pa=el('div','pacts');pa.appendChild(gr);
+    var pbr=el('div','pbar');
+    ph.slice(0,3).forEach(function(id,k){
+      var im=el('img','pth');im.src=blobUrl(id,200);im.alt='Ảnh '+(k+1)+' của mục';im.loading='lazy';im.decoding='async';
+      ['pointerdown','keydown'].forEach(function(e){im.addEventListener(e,function(ev){ev.stopPropagation()})});
+      im.addEventListener('click',function(ev){ev.stopPropagation();lbi.src=blobUrl(id);lb.hidden=false});
+      pbr.appendChild(im)});
+    if(ph.length>3)pbr.appendChild(el('span','pmore','+'+(ph.length-3)));
     if(AS){
       var qa=el('button','qadd');qa.type='button';qa.setAttribute('aria-label','Thêm ảnh kỉ niệm cho mục: '+it.text);qa.title='Thêm ảnh';qa.innerHTML=IC.cam;
       ['click','pointerdown','keydown'].forEach(function(e){qa.addEventListener(e,function(ev){ev.stopPropagation()})});
       qa.addEventListener('click',function(){quickMenu(qa,it)});
-      pa.appendChild(qa);
+      pbr.appendChild(qa);
     }
-    r.appendChild(ck);r.appendChild(t);r.appendChild(pa);
+    r.appendChild(ck);r.appendChild(t);r.appendChild(pa);if(pbr.childNodes.length)r.appendChild(pbr);
     var tt=el('div','tlt');tt.appendChild(sl);
     var rl=el('div','tlr');
     w.style.setProperty('--dot',tyN?tyN.c:'var(--bkk)');

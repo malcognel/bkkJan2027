@@ -1457,3 +1457,8 @@ body.kb .totop{display:none}
 .cv-sp[hidden]{display:none}
 .cv-sn{all:unset;cursor:pointer;font-weight:800;text-decoration:underline dotted;text-underline-offset:3px}
 .cv-sn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+
+/* loại trong popup: không viền màu, chọn thì đổi hẳn màu */
+.pm .tyc{border:1.5px solid var(--line);background:var(--bg)}
+.pm .tyc.on{background:var(--k);border-color:var(--k);color:#fff}
+.pm .tyc.tyadd{border-style:dashed;border-color:var(--line)}

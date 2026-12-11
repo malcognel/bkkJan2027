@@ -239,50 +239,48 @@ function jsonp(qs){
   });
 }
 
-/* màn khoá / chọn người: ảnh carousel phía trên, tấm kính mờ phía dưới, nút viên thuốc đen */
+/* màn khoá / chọn người: nền tím nhạt, tiêu đề + ô nhập phía trên, ảnh carousel phía dưới mờ dần lên trên */
 var GATE_IMGS=[['bangkok','50% 38%'],['thailand','50% 60%'],['sawasdee','50% 48%'],['golden','55% 42%'],['cho-mau','50% 50%'],['hoang-hon','50% 60%'],['song','50% 40%']];
 function gate(inner){
   if(!document.getElementById('gate-css')){
-    try{var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@500;600;700&display=swap';document.head.appendChild(fl)}catch(e){}
+    try{var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Lilita+One&family=Baloo+2:wght@500;600;700;800&display=swap';document.head.appendChild(fl)}catch(e){}
     var st=document.createElement('style');st.id='gate-css';st.textContent=
-'.gt{position:fixed;inset:0;z-index:99999;overflow:hidden;background:linear-gradient(180deg,#FFF4F1,#FDEBC0);display:flex;flex-direction:column;font-family:"Baloo 2",system-ui,sans-serif;color:#1F1D1B}'+
-'.gt-hero{position:relative;flex:none;height:54%;min-height:260px;overflow:hidden;background:#5B45B0}'+
-'.gt-hero i{position:absolute;inset:0;background-size:cover;opacity:0;transform:scale(1.1);transition:opacity 1.2s ease,transform 7s ease-out}.gt-hero i.on{opacity:1;transform:scale(1)}'+
-'.gt-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,40,130,.5) 0%,rgba(60,40,130,0) 34%,rgba(253,185,43,.18) 100%)}'+
-'.gt-brand{position:absolute;z-index:2;left:24px;right:24px;top:max(58px,calc(env(safe-area-inset-top) + 48px));color:#fff}'+
-'.gt-logo{font-family:"Lilita One","Baloo 2",system-ui,sans-serif;font-size:44px;line-height:1;letter-spacing:.02em;color:#FDB92B;text-shadow:0 3px 0 #A82F18,0 6px 14px rgba(0,0,0,.35);display:inline-block;transform:rotate(-2deg)}'+
-'.gt-logo small{font-size:24px;color:#fff;text-shadow:0 2px 0 #5B45B0;letter-spacing:.1em;margin-left:10px}'+
-'.gt-th{font-weight:600;font-size:15px;margin-top:6px;text-shadow:0 1px 6px rgba(0,0,0,.45)}'+
-'.gt-st{position:absolute;z-index:2;font-size:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35));animation:gtfloat 5s ease-in-out infinite}'+
-'@keyframes gtfloat{50%{transform:translateY(-8px) rotate(6deg)}}'+
-'.gt-sun{position:absolute;z-index:3;left:50%;top:calc(54% - 126px);width:100px;height:100px;margin-left:-50px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFE08A,#FDB92B 60%,#F08A1D);filter:blur(1px);box-shadow:0 0 40px rgba(253,185,43,.7);pointer-events:none}'+
-'.gt-sheet{position:relative;z-index:4;flex:1;min-height:0;margin:-70px 14px 14px;padding:30px 22px 14px;border-radius:34px;background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,255,255,.96) 40%);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 -8px 30px rgba(91,69,176,.18);display:flex;flex-direction:column;overflow:auto}'+
-'.gt-dots{display:flex;justify-content:center;gap:7px;margin:-14px 0 16px}'+
-'.gt-dots b{width:9px;height:9px;border-radius:5px;background:#E4DDFB;transition:width .3s,background .3s;cursor:pointer}.gt-dots b.on{width:30px;background:#5B45B0}'+
-'.gt-card{text-align:center;width:100%;max-width:360px;margin:0 auto}'+
-'.gt-card h2{margin:0 0 2px;font-family:"Baloo 2",system-ui,sans-serif;font-weight:600;font-size:23px;color:#1F1D1B;text-align:left}'+
-'.gt-card p{margin:0 0 18px;font-size:14px;color:#9a938b;font-weight:400;text-align:left;line-height:1.5}'+
-'.gt-card input{width:100%;box-sizing:border-box;font:600 17px "Baloo 2",system-ui,sans-serif;padding:12px 18px;border:1.5px solid #b9b2aa;border-radius:999px;background:#fff;color:#1F1D1B;margin-bottom:14px;outline:0;text-align:left}'+
-'.gt-card input:focus{border-color:#5B45B0;box-shadow:0 0 0 3px #E4DDFB}'+
-'.gt-btn{display:block;width:86%;margin:4px auto 0;font:700 18px "Baloo 2",system-ui,sans-serif;padding:11px;border:0;border-radius:999px;background:#1F1D1B;color:#fff;cursor:pointer}'+
+'.gt{position:fixed;inset:0;z-index:99999;overflow:hidden;background:linear-gradient(180deg,#F4F0FF 0%,#E4DDFB 100%);display:flex;flex-direction:column;font-family:"Baloo 2",system-ui,sans-serif;color:#1F1D1B}'+
+'.gt-top{flex:none;padding:max(34px,calc(env(safe-area-inset-top) + 24px)) 26px 0;text-align:center;position:relative;z-index:2}'+
+'.gt-logo{font-family:"Lilita One","Baloo 2",system-ui,sans-serif;font-size:40px;line-height:1;letter-spacing:.02em;color:#5B45B0;text-shadow:0 3px 0 #FDB92B;display:inline-block;transform:rotate(-2deg)}'+
+'.gt-logo small{font-size:22px;color:#F08A1D;text-shadow:none;letter-spacing:.1em;margin-left:8px}'+
+'.gt-th{font-weight:600;font-size:14px;color:#7a6fb0;margin:4px 0 22px}'+
+'.gt-card{text-align:center;width:100%;max-width:340px;margin:0 auto}'+
+'.gt-card h2{margin:0 0 4px;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;font-size:28px;line-height:1.15;color:#1F1D1B}'+
+'.gt-card h2 em{font-style:normal;color:#F08A1D}'+
+'.gt-card p{margin:0 0 16px;font-size:13.5px;color:#7a756e;font-weight:500}'+
+'.gt-card input{width:100%;box-sizing:border-box;font:600 16px "Baloo 2",system-ui,sans-serif;padding:13px 16px;border:0;border-radius:14px;background:#fff;color:#1F1D1B;margin-bottom:14px;outline:0;text-align:left;box-shadow:0 4px 14px rgba(91,69,176,.14)}'+
+'.gt-card input:focus{box-shadow:0 0 0 2px #5B45B0,0 4px 14px rgba(91,69,176,.2)}'+
+'.gt-btn{display:block;width:100%;font:700 17px "Baloo 2",system-ui,sans-serif;padding:12px;border:0;border-radius:14px;background:#5B45B0;color:#fff;cursor:pointer;box-shadow:0 6px 16px rgba(91,69,176,.35)}'+
 '.gt-btn:active{transform:scale(.97)}'+
 '.gt-card .e{color:#A82F18;font-size:13.5px;font-weight:600;min-height:20px;margin-top:6px}'+
 '.gt-names{display:grid;grid-template-columns:1fr 1fr;gap:10px}'+
-'.gt-names button{font:700 17px "Baloo 2",system-ui,sans-serif;padding:10px;border:1.5px solid #E4DDFB;border-radius:999px;background:#fff;color:#1F1D1B;cursor:pointer}'+
-'.gt-names button:nth-child(3n+1){background:#E4DDFB}.gt-names button:nth-child(3n+2){background:#FDEBC0;border-color:#FDB92B}.gt-names button:nth-child(3n){background:#F6D5CE;border-color:#F6D5CE}'+
+'.gt-names button{font:700 16px "Baloo 2",system-ui,sans-serif;padding:11px;border:0;border-radius:14px;background:#fff;color:#1F1D1B;cursor:pointer;box-shadow:0 4px 14px rgba(91,69,176,.14)}'+
+'.gt-names button:nth-child(3n+2){background:#FDEBC0}.gt-names button:nth-child(3n){background:#F6D5CE}'+
 '.gt-names button:active{transform:scale(.96)}'+
-'.gt-foot{margin-top:auto;padding-top:12px;text-align:center;font-size:13px;font-weight:600;color:#8a837b;letter-spacing:.03em}.gt-foot b{color:#A82F18}'+
+'.gt-hero{position:relative;flex:1;min-height:130px;margin-top:10px;overflow:hidden;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 34%);mask-image:linear-gradient(180deg,transparent 0,#000 34%)}'+
+'.gt-hero i{position:absolute;inset:0;background-size:cover;opacity:0;transform:scale(1.1);transition:opacity 1.2s ease,transform 7s ease-out}.gt-hero i.on{opacity:1;transform:scale(1)}'+
+'.gt-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(91,69,176,.25) 0%,rgba(91,69,176,0) 40%,rgba(120,40,24,.45) 100%)}'+
+'.gt-st{position:absolute;z-index:2;font-size:26px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3));animation:gtfloat 5s ease-in-out infinite}'+
+'@keyframes gtfloat{50%{transform:translateY(-8px) rotate(6deg)}}'+
+'.gt-dots{position:absolute;z-index:3;left:0;right:0;bottom:44px;display:flex;justify-content:center;gap:7px}'+
+'.gt-dots b{width:9px;height:9px;border-radius:5px;background:rgba(255,255,255,.55);transition:width .3s,background .3s;cursor:pointer}.gt-dots b.on{width:30px;background:#fff}'+
+'.gt-foot{position:absolute;z-index:3;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));text-align:center;font-size:13px;font-weight:600;color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.5);letter-spacing:.03em}'+
 '@media (prefers-reduced-motion:reduce){.gt-st{animation:none}.gt-hero i{transition:none}}'+
-'@media (max-height:640px){.gt-hero{height:34%;min-height:170px}.gt-sun,.gt-st{display:none}.gt-brand{top:44px}.gt-logo{font-size:34px}}';
+'@media (max-height:640px){.gt-th{margin-bottom:12px}.gt-logo{font-size:32px}.gt-card h2{font-size:23px}.gt-st{display:none}}';
     document.head.appendChild(st);
   }
   var o=document.createElement('div');o.className='gt';
   var imgs=GATE_IMGS.map(function(m,i){return '<i'+(i?'':' class="on"')+' style="background-image:url(img/'+m[0]+'.webp);background-position:'+m[1]+'"></i>'}).join('');
-  var sticks=[['🛺','left:16px;top:max(16px,env(safe-area-inset-top))','0s'],['🐘','right:16px;top:max(20px,env(safe-area-inset-top))','1.2s'],['🛕','right:24px;bottom:96px','2.4s']];
-  o.innerHTML='<div class="gt-hero" aria-hidden="true">'+imgs+sticks.map(function(x){return '<span class="gt-st" style="'+x[1]+';animation-delay:'+x[2]+'">'+x[0]+'</span>'}).join('')+
-    '<div class="gt-brand"><div class="gt-logo">BKK TRIP<small>01/27</small></div><div class="gt-th" lang="th">สวัสดีค่ะ · Sawasdee 🙏</div></div></div>'+
-    '<div class="gt-sun" aria-hidden="true"></div>'+
-    '<div class="gt-sheet"><div class="gt-dots" aria-hidden="true">'+GATE_IMGS.map(function(m,i){return '<b'+(i?'':' class="on"')+'></b>'}).join('')+'</div>'+inner+
+  var sticks=[['🛺','left:16px;top:70px','0s'],['🐘','right:16px;top:76px','1.2s']];
+  o.innerHTML='<div class="gt-top"><div class="gt-logo">BKK TRIP<small>01/27</small></div><div class="gt-th" lang="th">สวัสดีค่ะ · Sawasdee 🙏</div>'+inner+'</div>'+
+    '<div class="gt-hero">'+imgs+sticks.map(function(x){return '<span class="gt-st" aria-hidden="true" style="'+x[1]+';animation-delay:'+x[2]+'">'+x[0]+'</span>'}).join('')+
+    '<div class="gt-dots" aria-hidden="true">'+GATE_IMGS.map(function(m,i){return '<b'+(i?'':' class="on"')+'></b>'}).join('')+'</div>'+
     '<div class="gt-foot">🌴 Bangkok · Koh Larn · 12–18/01/2027 🌴</div></div>';
   document.body.appendChild(o);
   var im=o.querySelectorAll('.gt-hero i'),dt=o.querySelectorAll('.gt-dots b'),k=0,iv=null;
@@ -298,7 +296,7 @@ function unlock(){
     if(r&&r.ok)return;
     if(!r||r.err!=='auth')throw new Error((r&&r.err)||'bad');
     return new Promise(function(res){
-      var o=gate('<form class="gt-card"><h2>Chào mừng đến Thái!</h2><p>Nhập mật khẩu của nhóm để mở</p><input type="password" autocomplete="current-password" placeholder="Mật khẩu" aria-label="Mật khẩu của nhóm"><button type="submit" class="gt-btn">Mở khoá</button><div class="e" role="status"></div></form>');
+      var o=gate('<form class="gt-card"><h2>Chào mừng <em>đến Thái!</em></h2><p>Nhập mật khẩu của nhóm để mở</p><input type="password" autocomplete="current-password" placeholder="Mật khẩu" aria-label="Mật khẩu của nhóm"><button type="submit" class="gt-btn">Mở khoá</button><div class="e" role="status"></div></form>');
       var f=o.querySelector('form'),i=o.querySelector('input'),e=o.querySelector('.e');i.focus();
       f.addEventListener('submit',function(ev){ev.preventDefault();e.textContent='Đang kiểm tra...';
         sha(i.value.trim()).then(function(h){KEY=h;return jsonp('action=chk')}).then(function(r2){
@@ -314,7 +312,7 @@ var NAMES=['Lâm','Mai','Công','Tiên','Bảo','Jen'];
 function askWho(force){
   if(WHO&&!force)return Promise.resolve();
   return new Promise(function(res){
-    var o=gate('<div class="gt-card"><h2>Bạn là ai?</h2><p>Để lịch sử ghi đúng người thêm, sửa, xoá</p><div class="n gt-names"></div></div>');
+    var o=gate('<div class="gt-card"><h2>Bạn <em>là ai?</em></h2><p>Để lịch sử ghi đúng người thêm, sửa, xoá</p><div class="n gt-names"></div></div>');
     var g=o.querySelector('.n');
     NAMES.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=function(){WHO=n;try{localStorage.setItem('bkk-who',n)}catch(x){}o.remove();res()};g.appendChild(b)});
   });

@@ -34,12 +34,19 @@ var segc=el('div','segc');segc.setAttribute('role','tablist');
 var p1=el('div'),p3=el('div'),p2=el('div'),panes=[p1,p2,p3],segb=[];
 ['Khoản chi','Thống kê','Chia tiền'].forEach(function(n,i){
   var b=el('button',null,n);b.type='button';b.setAttribute('role','tab');
-  b.addEventListener('click',function(){showPane(i)});segb.push(b);segc.appendChild(b);
+  b.addEventListener('click',function(){showPane(i,true)});segb.push(b);segc.appendChild(b);
 });
-function showPane(i){
+/* điểm neo ngay trên thanh tab: bấm tab thì nội dung bắt đầu từ thanh này, không kéo về đầu trang */
+panes.forEach(function(p){p.style.minHeight='calc(100vh - 60px)'});/* đủ dài để thanh tab luôn cuộn lên được tới đầu */
+var segAnc=el('div');segAnc.style.cssText='height:0;margin:0;padding:0';segAnc.setAttribute('aria-hidden','true');
+function showPane(i,fromBar){
   panes.forEach(function(p,k){p.hidden=k!==i});
   segb.forEach(function(b,k){b.className=k===i?'on':'';b.setAttribute('aria-selected',k===i)});
-  var vs=document.getElementById('views');if(vs)vs.scrollTop=0;
+  var vs=document.getElementById('views');
+  if(vs){
+    if(fromBar&&segAnc.isConnected){var y=segAnc.getBoundingClientRect().top-vs.getBoundingClientRect().top+vs.scrollTop;var t=Math.max(0,y-8);if(Math.abs(vs.scrollTop-t)>1){window.__segSkip=1;vs.scrollTop=t}segc.classList.remove('segh')}
+    else vs.scrollTop=0;
+  }
   curPane=i;updFab();
 }
 var curPane=0;
@@ -125,7 +132,7 @@ hero.addEventListener('click',togHero);
 document.addEventListener('click',function(ev){if(!hm.hidden&&!hero.contains(ev.target)){hm.hidden=true;hero.setAttribute('aria-expanded','false')}},true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!hm.hidden){hm.hidden=true;hero.setAttribute('aria-expanded','false');hero.focus()}});
 hero.addEventListener('keydown',function(ev){if(ev.target===hero&&(ev.key==='Enter'||ev.key===' ')){ev.preventDefault();togHero()}});
-p2.className='spp';p3.className='spp';box.appendChild(segc);box.appendChild(p1);box.appendChild(p2);box.appendChild(p3);
+p2.className='spp';p3.className='spp';box.appendChild(segAnc);box.appendChild(segc);box.appendChild(p1);box.appendChild(p2);box.appendChild(p3);
 
 var rr=el('div','sp-rate');
 rr.appendChild(el('span',null,'Tỉ giá: 1 ฿ ='));
@@ -476,6 +483,7 @@ root.appendChild(box);
   var last=vw.scrollTop,acc=0;
   vw.addEventListener('scroll',function(){
     var cur=vw.scrollTop,d=cur-last;last=cur;
+    if(window.__segSkip){window.__segSkip=0;acc=0;segc.classList.remove('segh');return}
     if(d*acc<0)acc=0;acc+=d;
     var stuck=segc.getBoundingClientRect().top-vw.getBoundingClientRect().top<=14;
     if(!stuck||cur<=0||acc<-10){segc.classList.remove('segh');if(acc<-10)acc=0}

@@ -41,8 +41,8 @@ var fab=el('button','fab');fab.type='button';fab.setAttribute('aria-label','Thê
 fab.innerHTML='<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
 fab.hidden=true;/* nút + nổi đã chuyển vào thanh dưới (.tabadd) */
 function updFab(){var v=document.getElementById('v-tien');fab.hidden=!v||v.hidden}
-fab.addEventListener('click',function(){if(S.edit)resetForm();openSheet();try{fd.focus()}catch(e){}});
-var tadd=document.querySelector('.tabadd');if(tadd)tadd.addEventListener('click',function(){if(S.edit)resetForm();openSheet();try{fd.focus()}catch(e){}});
+fab.addEventListener('click',function(){if(S.edit)resetForm();openSheet()});
+var tadd=document.querySelector('.tabadd');if(tadd)tadd.addEventListener('click',function(){if(S.edit)resetForm();openSheet()});
 window.addEventListener('hashchange',updFab);
 var vtn=document.getElementById('v-tien');
 if(vtn&&window.MutationObserver)new MutationObserver(updFab).observe(vtn,{attributes:true,attributeFilter:['hidden']});

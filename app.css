@@ -1503,3 +1503,17 @@ body.kb .totop{display:none}
 .pm .tdi:hover{background:var(--bg)}
 .pm .tdi.on{background:var(--sun);color:var(--on-sun);font-weight:800}
 .pm .pgrid{margin-bottom:0}
+
+/* bánh xe giờ : phút */
+.pm .tdd{width:200px;max-height:none;overflow:visible;padding:8px 8px 6px}
+.pm .tww{position:relative;display:flex;align-items:center;justify-content:center;gap:4px;height:200px}
+.pm .twc{flex:1;height:200px;overflow-y:auto;scroll-snap-type:y mandatory;scrollbar-width:none;overscroll-behavior:contain;padding:80px 0;box-sizing:border-box;-webkit-overflow-scrolling:touch;touch-action:pan-y;mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent);-webkit-mask-image:linear-gradient(transparent,#000 30%,#000 70%,transparent)}
+.pm .twc::-webkit-scrollbar{display:none}
+.pm .twi{height:40px;display:flex;align-items:center;justify-content:center;scroll-snap-align:start;font-size:20px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--mut);cursor:pointer;user-select:none;-webkit-user-select:none}
+.pm .twi.on{color:var(--ink);font-weight:800;font-size:22px}
+.pm .twcol{font-weight:800;font-size:20px;color:var(--ink);z-index:1}
+.pm .twband{position:absolute;left:0;right:0;top:80px;height:40px;border-radius:12px;background:color-mix(in srgb,var(--sun) 28%,transparent);pointer-events:none;z-index:0}
+.pm .twbar{display:flex;justify-content:space-between;gap:8px;padding-top:6px;border-top:1px solid var(--line)}
+.pm .twb{all:unset;box-sizing:border-box;cursor:pointer;min-height:40px;padding:0 14px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--mut);border-radius:10px}
+.pm .twb.twok{color:var(--on-sun);background:var(--sun)}
+.pm .twb:focus-visible{outline:2px solid var(--ink)}

@@ -1155,19 +1155,45 @@ function fmtTime(){
 }
 fLbl.addEventListener('input',function(){if(/^\d{4}$/.test(fLbl.value.trim()))fmtTime();tsync()});
 fLbl.addEventListener('blur',function(){fmtTime();tsync()});
-/* danh sách giờ thả xuống (cuộn được): mở khi chạm vào ô Giờ, mỗi 30 phút */
-var tdd=el('div','tdd');tdd.hidden=true;tdd.setAttribute('role','listbox');tdd.setAttribute('aria-label','Chọn giờ');
-(function(){for(var h=0;h<24;h++)['00','30'].forEach(function(m){var v=('0'+h).slice(-2)+':'+m,b=el('button','tdi',v);b.type='button';b.setAttribute('role','option');
-  b.addEventListener('pointerdown',function(e){e.preventDefault()});
-  b.addEventListener('click',function(){fLbl.value=v;tddClose();tsync()});tdd.appendChild(b)})})();
-function tddOpen(){
-  if(!tdd.hidden)return;tdd.hidden=false;
-  var v=fLbl.value.trim(),sel=null;[].forEach.call(tdd.children,function(b){var on=b.textContent===v;b.classList.toggle('on',on);b.setAttribute('aria-selected',on?'true':'false');if(on)sel=b});
-  var tgt=sel||tdd.children[14];tdd.scrollTop=Math.max(0,tgt.offsetTop-6);
+/* bánh xe chọn giờ kiểu iOS: cột giờ + cột phút, vuốt để chọn */
+var tdd=el('div','tdd');tdd.hidden=true;tdd.setAttribute('role','group');tdd.setAttribute('aria-label','Chọn giờ');
+var twh=el('div','tww'),twA=el('div','twc'),twB=el('div','twc'),twIn=false,twT=0;
+twA.setAttribute('aria-label','Giờ');twB.setAttribute('aria-label','Phút');
+function twFill(col,n){for(var i=0;i<n;i++){var b=el('div','twi',('0'+i).slice(-2));b.dataset.i=i;col.appendChild(b)}}
+twFill(twA,24);twFill(twB,60);
+var twBand=el('i','twband');
+twh.appendChild(twA);twh.appendChild(el('span','twcol',':'));twh.appendChild(twB);twh.appendChild(twBand);
+var twBar=el('div','twbar'),twClr=el('button','twb','Bỏ giờ'),twOk=el('button','twb twok','Xong');
+twClr.type='button';twOk.type='button';twBar.appendChild(twClr);twBar.appendChild(twOk);
+tdd.appendChild(twh);tdd.appendChild(twBar);
+var TWH=40;
+function twMark(col){var i=Math.round(col.scrollTop/TWH);[].forEach.call(col.children,function(c,k){c.classList.toggle('on',k===i)});return i}
+function twRead(){
+  var h=twMark(twA),m=twMark(twB);
+  fLbl.value=('0'+h).slice(-2)+':'+('0'+m).slice(-2);tsync();
 }
-function tddClose(){tdd.hidden=true}
+function twSet(v){
+  var m=TIME.exec(String(v||'').trim()),h=m?+m[1]:7,mm=m?+(m[2]||0):0;
+  if(h>23)h=7;if(mm>59)mm=0;
+  twA.scrollTop=h*TWH;twB.scrollTop=mm*TWH;twMark(twA);twMark(twB);
+}
+[twA,twB].forEach(function(col){
+  col.addEventListener('scroll',function(){twMark(col);if(!twIn)return;clearTimeout(twT);twT=setTimeout(twRead,140)},{passive:true});
+  col.addEventListener('click',function(ev){var t=ev.target;if(t&&t.dataset&&t.dataset.i!=null){twIn=true;col.scrollTo({top:t.dataset.i*TWH,behavior:'smooth'});setTimeout(function(){twRead()},260)}});
+  ['pointerdown','touchstart','wheel'].forEach(function(e){col.addEventListener(e,function(){twIn=true},{passive:true})});
+});
+twClr.addEventListener('click',function(){fLbl.value='';tddClose();tsync()});
+twOk.addEventListener('click',function(){twRead();tddClose()});
+tdd.addEventListener('pointerdown',function(e){e.stopPropagation()});
+function tddOpen(){
+  if(!tdd.hidden)return;tdd.hidden=false;twIn=false;
+  twSet(fLbl.value);
+  try{tdd.scrollIntoView({block:'nearest'})}catch(e){}
+}
+function tddClose(){tdd.hidden=true;twIn=false}
+fLbl.setAttribute('inputmode','none');
 fLbl.addEventListener('focus',tddOpen);fLbl.addEventListener('click',tddOpen);
-fLbl.addEventListener('blur',function(){setTimeout(tddClose,120)});
+document.addEventListener('pointerdown',function(e){if(!tdd.hidden&&!tdd.contains(e.target)&&e.target!==fLbl)tddClose()},true);
 fLbl.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!tdd.hidden){ev.stopPropagation();tddClose()}else if(ev.key==='Enter'){tddClose()}});
 var tq=el('div','tq');
 for(var hh=0,HRS=[];hh<24;hh++)HRS.push(('0'+hh).slice(-2)+':00');

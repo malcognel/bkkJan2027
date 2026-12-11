@@ -1350,3 +1350,6 @@ body.kb .tabs{display:none!important}body.kb #views{padding-bottom:40vh}
 body.kb .totop{display:none}
 @keyframes totopin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .bkc{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lgc{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lgc:active{opacity:.7}
+.lgc:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:8px}

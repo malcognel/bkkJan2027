@@ -239,15 +239,58 @@ function jsonp(qs){
   });
 }
 
+/* màn khoá / chọn người: phong cách card kính mờ — ảnh carousel trên, mặt trời ló, thẻ kính mờ, nút viên thuốc đen */
+var GATE_IMGS=[['bangkok','50% 38%'],['thailand','50% 60%'],['sawasdee','50% 48%'],['golden','55% 42%'],['cho-mau','50% 50%'],['hoang-hon','50% 60%'],['song','50% 40%']];
+function gate(inner,foot){
+  if(!document.getElementById('gate-css')){
+    try{var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap';document.head.appendChild(fl)}catch(e){}
+    var st=document.createElement('style');st.id='gate-css';st.textContent=
+'.gt{position:fixed;inset:0;z-index:99999;overflow:hidden;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));box-sizing:border-box;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#2b2926;background:radial-gradient(120% 60% at 50% 0%,#FFE9E1 0%,rgba(255,233,225,0) 70%),linear-gradient(180deg,#FFF6F2,#F6EEFB)}'+
+'.gt-hero{position:relative;flex:none;height:46%;min-height:220px;border-radius:30px;overflow:hidden;background:#5B45B0;box-shadow:0 14px 34px rgba(91,69,176,.18)}'+
+'.gt-hero i{position:absolute;inset:0;background-size:cover;opacity:0;transform:scale(1.08);transition:opacity 1.2s ease,transform 7s ease-out}.gt-hero i.on{opacity:1;transform:scale(1)}'+
+'.gt-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,40,130,.28) 0%,rgba(60,40,130,0) 30%,rgba(253,185,43,.12) 100%)}'+
+'.gt-tag{position:absolute;z-index:2;left:20px;top:16px;color:#fff;font-weight:600;font-size:13px;letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.5)}'+
+'.gt-sun{position:relative;z-index:3;flex:none;align-self:center;width:104px;height:104px;margin:-58px 0 -46px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#D9452B,#A82F18 70%);pointer-events:none}'+
+'.gt-sheet{position:relative;z-index:4;flex:1;min-height:0;border-radius:30px;padding:26px 28px 16px;display:flex;flex-direction:column;overflow:auto;background:linear-gradient(180deg,rgba(255,240,240,.55) 0%,rgba(255,255,255,.96) 36%);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 34px rgba(91,69,176,.12)}'+
+'.gt-dots{display:flex;justify-content:center;gap:7px;margin:-10px 0 14px}'+
+'.gt-dots b{width:8px;height:8px;border-radius:4px;background:#d9d4d0;transition:width .3s,background .3s;cursor:pointer}.gt-dots b.on{width:30px;background:#fff;box-shadow:0 0 0 1px #e9e3df}'+
+'.gt-card{width:100%;max-width:340px;margin:0 auto}'+
+'.gt-card h2{margin:0 0 10px;font-weight:500;font-size:20px;line-height:1.45;color:#2b2926}'+
+'.gt-card p{margin:0 0 14px;font-size:12.5px;line-height:1.55;color:#9b9591;font-weight:400}'+
+'.gt-card label{display:block;font-size:13px;color:#9b9591;margin:0 0 6px 2px}'+
+'.gt-card input{width:100%;box-sizing:border-box;font:400 14.5px "Be Vietnam Pro",system-ui,sans-serif;padding:12px 18px;border:1px solid #bdb7b2;border-radius:999px;background:#fff;color:#2b2926;margin-bottom:16px;outline:0}'+
+'.gt-card input:focus{border-color:#2b2926}'+
+'.gt-btn{display:block;width:74%;margin:4px auto 0;font:500 16px "Be Vietnam Pro",system-ui,sans-serif;padding:12px;border:0;border-radius:999px;background:#1F1D1B;color:#fff;cursor:pointer}'+
+'.gt-btn:active{transform:scale(.97)}'+
+'.gt-card .e{text-align:center;color:#A82F18;font-size:13px;min-height:18px;margin-top:8px}'+
+'.gt-names{display:grid;grid-template-columns:1fr 1fr;gap:10px}'+
+'.gt-names button{font:500 15px "Be Vietnam Pro",system-ui,sans-serif;padding:11px;border:1px solid #bdb7b2;border-radius:999px;background:#fff;color:#2b2926;cursor:pointer}'+
+'.gt-names button:active{background:#1F1D1B;color:#fff}'+
+'.gt-foot{margin-top:auto;padding-top:12px;text-align:center;font-size:12.5px;color:#7a746f}.gt-foot b{color:#A82F18;font-weight:500}'+
+'@media (prefers-reduced-motion:reduce){.gt-hero i{transition:none}}'+
+'@media (max-height:640px){.gt-hero{height:34%;min-height:150px}.gt-sun{width:80px;height:80px;margin:-44px 0 -36px}.gt-card h2{font-size:17px;margin-bottom:6px}.gt-card p{display:none}}';
+    document.head.appendChild(st);
+  }
+  var o=document.createElement('div');o.className='gt';
+  var imgs=GATE_IMGS.map(function(m,i){return '<i'+(i?'':' class="on"')+' style="background-image:url(img/'+m[0]+'.webp);background-position:'+m[1]+'"></i>'}).join('');
+  o.innerHTML='<div class="gt-hero" aria-hidden="true">'+imgs+'<div class="gt-tag">BKK TRIP 01/27</div></div><div class="gt-sun" aria-hidden="true"></div>'+
+    '<div class="gt-sheet"><div class="gt-dots" aria-hidden="true">'+GATE_IMGS.map(function(m,i){return '<b'+(i?'':' class="on"')+'></b>'}).join('')+'</div>'+inner+
+    '<div class="gt-foot">'+(foot===undefined?'Chưa có mật khẩu? <b>Hỏi người tạo nhóm</b>':foot)+'</div></div>';
+  document.body.appendChild(o);
+  var im=o.querySelectorAll('.gt-hero i'),dt=o.querySelectorAll('.gt-dots b'),k=0,iv=null;
+  function show(n){im[k].classList.remove('on');dt[k].classList.remove('on');k=n%im.length;im[k].classList.add('on');dt[k].classList.add('on')}
+  function run(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;iv=setInterval(function(){if(!o.parentNode){clearInterval(iv);return}show(k+1)},4200)}
+  [].forEach.call(dt,function(d,n){d.addEventListener('click',function(){clearInterval(iv);show(n);run()})});
+  run();
+  return o;
+}
 function sha(pw){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('bkk27|'+pw)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}
 function unlock(){
   return jsonp('action=chk').then(function(r){
     if(r&&r.ok)return;
     if(!r||r.err!=='auth')throw new Error((r&&r.err)||'bad');
     return new Promise(function(res){
-      var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f6f2ea;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
-      o.innerHTML='<form style="background:#fffdf8;border:1px solid #e3dccd;border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center"><div style="font-size:18px;font-weight:700;margin-bottom:6px;color:#2b2a26">BKK TRIP 01/27</div><div style="font-size:13.5px;color:#7a756a;margin-bottom:14px">Nhập mật khẩu của nhóm để mở</div><input type="password" autocomplete="current-password" placeholder="Mật khẩu" style="width:100%;box-sizing:border-box;font-size:16px;padding:12px;border:1px solid #e3dccd;border-radius:12px;margin-bottom:10px"><button type="submit" style="width:100%;font-size:15px;font-weight:700;padding:12px;border:0;border-radius:12px;background:#2b2a26;color:#fffdf8;cursor:pointer">Mở khoá</button><div class="e" style="color:#b8643f;font-size:13px;min-height:18px;margin-top:8px"></div></form>';
-      document.body.appendChild(o);
+      var o=gate('<form class="gt-card"><h2>Mở khoá chuyến đi<br>cùng cả nhóm!</h2><p>Nhập mật khẩu của nhóm để xem lịch, chi tiêu và ảnh chuyến đi.</p><label>Mật khẩu</label><input type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" aria-label="Mật khẩu của nhóm"><button type="submit" class="gt-btn">Mở khoá</button><div class="e" role="status"></div></form>');
       var f=o.querySelector('form'),i=o.querySelector('input'),e=o.querySelector('.e');i.focus();
       f.addEventListener('submit',function(ev){ev.preventDefault();e.textContent='Đang kiểm tra...';
         sha(i.value.trim()).then(function(h){KEY=h;return jsonp('action=chk')}).then(function(r2){
@@ -263,11 +306,9 @@ var NAMES=['Lâm','Mai','Công','Tiên','Bảo','Jen'];
 function askWho(force){
   if(WHO&&!force)return Promise.resolve();
   return new Promise(function(res){
-    var o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#f6f2ea;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif';
-    o.innerHTML='<div style="background:#fffdf8;border:1px solid #e3dccd;border-radius:18px;padding:24px;max-width:340px;width:100%;text-align:center"><div style="font-size:18px;font-weight:700;margin-bottom:6px;color:#2b2a26">Bạn là ai?</div><div style="font-size:13.5px;color:#7a756a;margin-bottom:14px">Để lịch sử ghi đúng người thêm, sửa, xoá</div><div class="n" style="display:grid;grid-template-columns:1fr 1fr;gap:8px"></div></div>';
+    var o=gate('<div class="gt-card"><h2>Bạn là ai?</h2><p>Để lịch sử ghi đúng người thêm, sửa, xoá.</p><div class="n gt-names"></div></div>','Chọn tên của cậu để vào app');
     var g=o.querySelector('.n');
-    NAMES.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='font-size:16px;font-weight:600;padding:12px;border:1px solid #e3dccd;border-radius:12px;background:#fff;color:#2b2a26;cursor:pointer';b.onclick=function(){WHO=n;try{localStorage.setItem('bkk-who',n)}catch(x){}o.remove();res()};g.appendChild(b)});
-    document.body.appendChild(o);
+    NAMES.forEach(function(n){var b=document.createElement('button');b.type='button';b.textContent=n;b.onclick=function(){WHO=n;try{localStorage.setItem('bkk-who',n)}catch(x){}o.remove();res()};g.appendChild(b)});
   });
 }
 function logOp(op,c,i,before,after){

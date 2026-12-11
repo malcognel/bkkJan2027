@@ -80,6 +80,11 @@ var cvP1=el('label','cv-p'),cvP2=el('div','cv-p');
 cvP1.appendChild(el('span','cv-l','Từ'));
 var cvIn=el('input','cv-in');cvIn.type='text';cvIn.inputMode='decimal';cvIn.placeholder='0';cvIn.autocomplete='off';cvIn.setAttribute('aria-label','Số tiền cần đổi');
 cvP1.appendChild(cvIn);
+var cvClr=el('button','cv-x');cvClr.type='button';cvClr.hidden=true;cvClr.setAttribute('aria-label','Xoá số');
+cvClr.innerHTML='<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+cvClr.addEventListener('mousedown',function(e){e.preventDefault()});
+cvClr.addEventListener('click',function(e){e.preventDefault();e.stopPropagation();cvIn.value='';paintConv();cvIn.focus()});
+cvP1.appendChild(cvClr);
 cvP2.appendChild(el('span','cv-l','Sang'));
 var cvOut=el('output','cv-out','0');cvOut.setAttribute('aria-live','polite');cvP2.appendChild(cvOut);
 cvTop.appendChild(cvT1);cvTop.appendChild(cvP1);cvBot.appendChild(cvT2);cvBot.appendChild(cvP2);
@@ -92,6 +97,7 @@ function paintConv(){
   cvT1.textContent=cvDir?'₫':'฿';cvT2.textContent=cvDir?'฿':'₫';
   var a=cvNum(),r=S.rate>0?S.rate:780;
   cvOut.textContent=a?(cvDir?fmt(a/r,'THB'):vnd(a*r)):'0';
+  cvClr.hidden=!cvIn.value;
   cvNote.textContent='1 ฿ = '+r.toLocaleString('vi-VN')+' ₫';
 }
 cvIn.addEventListener('input',paintConv);

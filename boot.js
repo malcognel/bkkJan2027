@@ -259,7 +259,7 @@ function gate(inner){
 '.gt-logo small{display:block;font-size:20px;color:#fff;text-shadow:0 2px 0 #5B45B0;letter-spacing:.14em;margin-top:6px;transform:rotate(1.5deg)}'+
 '.gt-th{font-weight:600;font-size:15px;opacity:.95;margin-top:8px}'+
 '.gt-card{width:100%;max-width:340px;box-sizing:border-box;background:rgba(255,253,248,.94);color:#1F1D1B;border-radius:26px;padding:22px 20px 20px;text-align:center;box-shadow:0 18px 44px rgba(20,10,50,.5);border:3px solid #FDB92B}'+
-'.gt-card h2{margin:0 0 4px;font-family:"Lilita One","Baloo 2",system-ui,sans-serif;font-weight:400;font-size:22px;color:#5B45B0}'+
+'.gt-card h2{margin:0 0 4px;font-family:"Baloo 2",system-ui,sans-serif;font-weight:700;font-size:23px;color:#5B45B0}'+
 '.gt-card p{margin:0 0 14px;font-size:14px;color:#5F5953;font-weight:500}'+
 '.gt-card input{width:100%;box-sizing:border-box;font:600 17px "Baloo 2",system-ui,sans-serif;padding:12px 14px;border:2px solid #E4DDFB;border-radius:16px;background:#fff;color:#1F1D1B;margin-bottom:10px;outline:0}'+
 '.gt-card input:focus{border-color:#5B45B0}'+

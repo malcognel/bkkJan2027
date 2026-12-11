@@ -2902,7 +2902,9 @@ function openAlbum(pg){
   var upIn=fileInput(false,true,function(files){bulkAdd(pg,files,tbh,{close:function(){tbh.textContent=HINT}})});
   var add=btn('gl-btn gl-pri','Chụp ảnh',function(){camIn.click()});
   var add2=btn('gl-btn gl-pri','Tải lên',function(){upIn.click()});
-  tb.appendChild(add);tb.appendChild(add2);tb.appendChild(camIn);tb.appendChild(upIn);tb.appendChild(tbh);
+  var addP=pasteBtn(function(files){bulkAdd(pg,files,tbh,{close:function(){tbh.textContent=HINT}})},tbh,function(){tbh.textContent=HINT});
+  tb.appendChild(add);tb.appendChild(add2);tb.appendChild(addP);tb.appendChild(camIn);tb.appendChild(upIn);tb.appendChild(tbh);
+  pasteWire(box,function(files){bulkAdd(pg,files,tbh,{close:function(){tbh.textContent=HINT}})});
   var ft=el('div','gl-ft'),done=btn('gl-btn gl-pri','Xong');ft.appendChild(done);
   bd.appendChild(grid);box.appendChild(hd);box.appendChild(tb);box.appendChild(bd);box.appendChild(ft);ov.appendChild(box);
   var L=layer(ov,function(){AL=null},add);
@@ -2996,14 +2998,43 @@ function dragify(t,pg,cb){
 
 
 /* ---------- album ảnh dùng chung (mục Lịch): cùng giao diện và thao tác như album trang chủ ---------- */
+/* dán ảnh từ clipboard: nút "Dán ảnh" (Clipboard API) + sự kiện paste (Ctrl/Cmd+V, giữ rồi Dán) khi album đang mở */
+function clipFiles(){
+  if(!navigator.clipboard||!navigator.clipboard.read)return Promise.reject(new Error('nosupport'));
+  return navigator.clipboard.read().then(function(items){
+    var out=[];
+    return Promise.all(items.map(function(it){
+      var t=it.types.filter(function(x){return /^image\//.test(x)})[0];
+      return t?it.getType(t).then(function(b){out.push(new File([b],'paste-'+Date.now()+'-'+out.length+'.'+((t.split('/')[1]||'png').replace('jpeg','jpg')),{type:t}))}):null;
+    })).then(function(){return out});
+  });
+}
+function pasteBtn(onfiles,hintEl,restore){
+  return btn('gl-btn gl-pri','Dán ảnh',function(){
+    clipFiles().then(function(f){
+      if(f.length)onfiles(f);else{hintEl.textContent='Clipboard chưa có ảnh. Hãy sao chép ảnh trước.';setTimeout(restore,3500)}
+    }).catch(function(){hintEl.textContent='Máy chưa cho đọc clipboard. Nhấn Ctrl/Cmd+V hoặc giữ rồi Dán.';setTimeout(restore,3500)});
+  });
+}
+function pasteWire(root,onfiles){
+  function h(e){
+    if(!root.isConnected){document.removeEventListener('paste',h,true);return}
+    if(!root.offsetParent)return;
+    var fl=[].filter.call((e.clipboardData&&e.clipboardData.files)||[],function(f){return /^image\//.test(f.type)});
+    if(!fl.length)return;
+    e.preventDefault();onfiles(fl);
+  }
+  document.addEventListener('paste',h,true);
+}
 function photoList(cfg){
   var root=el('div','gl-pl'),tb=el('div','gl-tb'),grid=el('div','gl-grid'),tbh=el('span','gl-tbh','Giữ và kéo ảnh để đổi thứ tự');
   grid.setAttribute('role','list');
   var camIn=fileInput(true,false,function(f){cfg.upload(f)}),upIn=fileInput(false,true,function(f){cfg.upload(f)});
   tb.appendChild(btn('gl-btn gl-pri','Chụp ảnh',function(){camIn.click()}));
   tb.appendChild(btn('gl-btn gl-pri','Tải lên',function(){upIn.click()}));
+  var HT0=tbh.textContent;tb.appendChild(pasteBtn(function(f){cfg.upload(f)},tbh,function(){tbh.textContent=HT0}));
   tb.appendChild(camIn);tb.appendChild(upIn);tb.appendChild(tbh);
-  root.appendChild(tb);root.appendChild(grid);
+  root.appendChild(tb);root.appendChild(grid);pasteWire(root,function(f){cfg.upload(f)});
   function list(){return cfg.get().map(function(x){return {id:x.id,title:x.title||'',sub:x.sub||'',pos:x.pos||'50% 50%'}})}
   function find(l,id){for(var i=0;i<l.length;i++)if(l[i].id===id)return i;return -1}
   function commit(l){cfg.set(l);paint()}

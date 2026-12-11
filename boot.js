@@ -240,7 +240,7 @@ function jsonp(qs){
 }
 
 /* màn khoá / chọn người: phong cách card kính mờ — ảnh carousel trên, mặt trời ló, thẻ kính mờ, nút viên thuốc đen */
-var GATE_IMGS=[['bangkok','50% 38%'],['thailand','50% 60%'],['sawasdee','50% 48%'],['golden','55% 42%'],['cho-mau','50% 50%'],['hoang-hon','50% 60%'],['song','50% 40%']];
+var GATE_IMGS=[['stamp-chua','#FFCB5E'],['stamp-bangkok','#432E4C'],['stamp-angkor','#D05C5C']];
 function gate(inner,foot){
   if(!document.getElementById('gate-css')){
     try{var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap';document.head.appendChild(fl)}catch(e){}
@@ -272,7 +272,7 @@ function gate(inner,foot){
     document.head.appendChild(st);
   }
   var o=document.createElement('div');o.className='gt';
-  var imgs=GATE_IMGS.map(function(m,i){return '<i'+(i?'':' class="on"')+' style="background-image:url(img/'+m[0]+'.webp);background-position:'+m[1]+'"></i>'}).join('');
+  var imgs=GATE_IMGS.map(function(m,i){return '<i'+(i?'':' class="on"')+' style="background:'+m[1]+' url(img/'+m[0]+'.webp) center/contain no-repeat"></i>'}).join('');
   o.innerHTML='<div class="gt-hero" aria-hidden="true">'+imgs+'<div class="gt-tag">BKK TRIP 01/27</div></div><div class="gt-sun" aria-hidden="true"></div>'+
     '<div class="gt-sheet"><div class="gt-dots" aria-hidden="true">'+GATE_IMGS.map(function(m,i){return '<b'+(i?'':' class="on"')+'></b>'}).join('')+'</div>'+inner+
     '<div class="gt-foot">'+(foot===undefined?'Chưa có mật khẩu? <b>Hỏi người tạo nhóm</b>':foot)+'</div></div>';

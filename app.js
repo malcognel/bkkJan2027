@@ -2209,9 +2209,13 @@ var PG=[['v-lich','Trang chủ'],['v-ngay','Lịch'],['v-tien','Chi tiêu'],['v-
 var PGN={};PG.forEach(function(p){PGN[p[0]]=p[1]});
 var DEF={
  'v-lich':[
-  {id:'s1',f:'img/stamp-chua.webp',title:'Bangkok',sub:'12–18/01/2027 · 6 người',pos:'50% 50%',fit:'contain',bg:'#FFCB5E',alt:'Tem bưu chính vẽ ngôi chùa Thái mái đỏ trên nền vàng'},
-  {id:'s2',f:'img/stamp-bangkok.webp',title:'Tuk-tuk',sub:'Bangkok lúc hoàng hôn',pos:'50% 50%',fit:'contain',bg:'#432E4C',alt:'Tem bưu chính vẽ xe tuk-tuk trước đường chân trời Bangkok trên nền tím'},
-  {id:'s3',f:'img/stamp-angkor.webp',title:'Angkor Wat',sub:'Siem Reap, Campuchia',pos:'50% 50%',fit:'contain',bg:'#D05C5C',alt:'Tem bưu chính vẽ đền Angkor Wat dưới mặt trời vàng trên nền đỏ'}
+  {id:'d1',f:'img/bangkok.webp',title:'Bangkok',sub:'12–18/01/2027 · 6 người',pos:'50% 38%',alt:'Tượng thần giữ chùa sơn màu rực rỡ dưới trời xanh'},
+  {id:'d2',f:'img/thailand.webp',title:'Thailand',sub:'Tuk-tuk, đền chùa, trà sữa Thái',pos:'50% 62%',alt:'Xe tuk-tuk xanh vàng trên nền poster cam'},
+  {id:'d3',f:'img/sawasdee.webp',title:'Sawasdee',sub:'Chào buổi tối ở phố',pos:'50% 48%',alt:'Chồng bảng chào mừng nhiều thứ tiếng trên thân cây'},
+  {id:'d4',f:'img/golden.webp',title:'Golden hour',sub:'Tượng Phật vàng giữa phố',pos:'55% 42%',alt:'Đầu tượng Phật vàng nhìn qua khe giữa các toà nhà'},
+  {id:'d5',f:'img/cho-mau.webp',title:'Chợ nhiều màu',sub:'Chữ Thái trên từng chồng thùng',pos:'50% 50%',alt:'Những chồng thùng nhựa nhiều màu có chữ Thái'},
+  {id:'d6',f:'img/hoang-hon.webp',title:'Bangkok hoàng hôn',sub:'Chùa vàng bên sông',pos:'50% 60%',alt:'Các ngôi chùa vàng bên sông dưới trời hoàng hôn'},
+  {id:'d7',f:'img/song.webp',title:'Sông Chao Phraya',sub:'Thuyền đuôi dài lúc chiều tà',pos:'50% 40%',alt:'Thuyền trên sông trước đường chân trời Bangkok'}
  ],
  'v-ngay':[{id:'n1',f:'img/thailand.webp',title:'Thailand',sub:'',pos:'50% 70%',alt:'Xe tuk-tuk xanh vàng trên nền poster cam'}],
  'v-tien':[{id:'t1',f:'img/bangkok.webp',title:'Bangkok',sub:'',pos:'50% 30%',alt:'Tượng thần giữ chùa sơn màu rực rỡ dưới trời xanh'}],
@@ -2243,7 +2247,7 @@ function compute(){
     });
   });
   Object.keys(DOCS).forEach(function(id){
-    if(DEFID[id]||/^d[1-7]$/.test(id))return;var o=DOCS[id];if(!o||o.del||!o.img)return;
+    if(DEFID[id])return;var o=DOCS[id];if(!o||o.del||!o.img)return;
     var pg=o.pg||'v-lich';if(!ITEMS[pg])return;
     ITEMS[pg].push({id:id,pg:pg,img:o.img,alt:o.title||'Ảnh chuyến đi',title:o.title||'',sub:o.sub||'',
       pos:o.pos||(pg==='v-lich'?o.ph:o.pb)||'50% 50%',ord:o.ord!=null?o.ord:1e6+(o.t||0)%1e9});

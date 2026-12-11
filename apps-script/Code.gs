@@ -81,6 +81,64 @@ function write_(b) {
   }
 }
 
+// Đọc hoá đơn bằng Gemini. Khoá API nằm trong Script Properties (GEMINI_KEY), không đưa lên GitHub.
+var CAT_IDS = ['an', 'cf', 'dc', 'bay', 'ls', 've', 'vc', 'ms', 'sim', 'visa', 'khac'];
+var OCR_DAILY_MAX = 150;
+function ocr_(id) {
+  var p = PropertiesService.getScriptProperties();
+  var key = p.getProperty('GEMINI_KEY');
+  if (!key) return { ok: false, err: 'nokey' };
+  var f = DriveApp.getFileById(id);
+  var par = f.getParents(), okp = false;
+  while (par.hasNext()) { if (par.next().getId() === folder_().getId()) okp = true; }
+  if (!okp) return { ok: false, err: 'forbidden' };
+  var day = Utilities.formatDate(new Date(), 'GMT', 'yyyyMMdd');
+  var used = Number(p.getProperty('OCR_' + day) || 0);
+  if (used >= OCR_DAILY_MAX) return { ok: false, err: 'limit' };
+  p.setProperty('OCR_' + day, String(used + 1));
+  var bl = f.getBlob();
+  var model = p.getProperty('GEMINI_MODEL') || 'gemini-2.5-flash';
+  var prompt = 'Đây là ảnh hoá đơn hoặc biên lai (có thể tiếng Thái, Anh hoặc Việt). Trích: ' +
+    'desc = tên cửa hàng hoặc nội dung ngắn gọn bằng tiếng Việt (tối đa 60 ký tự); ' +
+    'amt = TỔNG số tiền phải trả (số, không dấu phân cách, dùng dấu chấm cho phần thập phân); ' +
+    'cur = VND hoặc THB (hoá đơn Thái dùng ฿ hay Baht là THB); ' +
+    'date = ngày trên hoá đơn dạng YYYY-MM-DD, để chuỗi rỗng nếu không thấy; ' +
+    'cat = một trong: an (ăn uống), cf (cafe, đồ uống), dc (di chuyển), bay (vé máy bay), ls (lưu trú), ve (vé tham quan), vc (biển, vui chơi), ms (mua sắm), sim (sim, internet), visa (visa, bảo hiểm), khac (khác). ' +
+    'Nếu không đọc được thì amt = 0. Không bịa.';
+  var body = {
+    contents: [{ parts: [{ text: prompt }, { inline_data: { mime_type: bl.getContentType(), data: Utilities.base64Encode(bl.getBytes()) } }] }],
+    generationConfig: {
+      responseMimeType: 'application/json',
+      responseSchema: {
+        type: 'OBJECT',
+        properties: {
+          desc: { type: 'STRING' }, amt: { type: 'NUMBER' }, cur: { type: 'STRING', enum: ['VND', 'THB'] },
+          date: { type: 'STRING' }, cat: { type: 'STRING', enum: CAT_IDS }
+        },
+        required: ['desc', 'amt', 'cur', 'date', 'cat']
+      }
+    }
+  };
+  var resp = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+    method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key },
+    payload: JSON.stringify(body), muteHttpExceptions: true
+  });
+  if (resp.getResponseCode() !== 200) return { ok: false, err: 'gemini ' + resp.getResponseCode() };
+  var j = JSON.parse(resp.getContentText());
+  var t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+  if (!t) return { ok: false, err: 'empty' };
+  var r = JSON.parse(t);
+  var amt = Number(r.amt);
+  return {
+    ok: true,
+    desc: String(r.desc || '').slice(0, 80),
+    amt: isFinite(amt) && amt > 0 ? amt : 0,
+    cur: r.cur === 'THB' ? 'THB' : 'VND',
+    date: /^\d{4}-\d{2}-\d{2}$/.test(r.date || '') ? r.date : '',
+    cat: CAT_IDS.indexOf(r.cat) >= 0 ? r.cat : 'khac'
+  };
+}
+
 // Đọc và ghi nhỏ qua GET (JSONP, trang web ở tên miền khác gọi được).
 function doGet(e) {
   var q = (e && e.parameter) || {};
@@ -109,6 +167,9 @@ function doGet_(q, cb) {
       var bl = f.getBlob();
       return out_({ ok: true, mime: bl.getContentType(), b64: Utilities.base64Encode(bl.getBytes()) }, cb);
     } catch (e2) { return out_({ ok: false, err: 'nofile' }, cb); }
+  }
+  if (q.action === 'ocr' && /^[A-Za-z0-9_-]{8,128}$/.test(q.id || '')) {
+    try { return out_(ocr_(q.id), cb); } catch (e4) { return out_({ ok: false, err: 'ocr' }, cb); }
   }
   if (q.action === 'chunk' && okName_(q.nm) && /^[0-9]{1,4}$/.test(q.i || '') && String(q.p || '').length <= 8000) {
     CacheService.getScriptCache().put('c_' + q.nm + '_' + q.i, q.p, 900);

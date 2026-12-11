@@ -218,6 +218,7 @@ window.STANDALONE=true;
 if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(URL))return;   // không cấu hình: chế độ lưu trên máy
 window.blobUrl=function(id,w){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||1200)};
 
+window.aiReceipt=function(id){return api('?action=ocr&id='+encodeURIComponent(id))};
 window.fetchPhotoB64=function(id){return api('?action=img&id='+encodeURIComponent(id)).then(function(r){if(!r||!r.ok)throw new Error('img');return {mime:r.mime,b64:r.b64}})};
 var KEY='';try{KEY=localStorage.getItem('bkk-key')||''}catch(e){}
 var data={},ver='',inflight=0,lastWrite=0,ls={},ds={},started=false,timer=null,CK='bkk-cache',hasCache=false,svT=null;

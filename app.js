@@ -1005,7 +1005,7 @@ function placeCard(it){
   }
   var mu=okUrl(it.gmaps)?it.gmaps:(ml.length?ml[0].u:'');
   f.appendChild(ib('plmap',mu,'Mở Google Maps'+(mu?'':' (chưa có)'),'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'));
-  f.appendChild(ib('pllnk',okUrl(it.tiktok)?it.tiktok:'','Mở link'+(okUrl(it.tiktok)?'':' (chưa có)'),'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>'));
+  if(okUrl(it.tiktok))f.appendChild(ib('pllnk',it.tiktok,'Mở link','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 4 5.6 4 9s-1.4 6.4-4 9c-2.6-2.6-4-5.6-4-9s1.4-6.4 4-9z"/>'));
   b.appendChild(f);
   c.appendChild(b);
   var open=function(){if(ready)openPop(it.day,it)};

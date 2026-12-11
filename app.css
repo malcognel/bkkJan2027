@@ -1556,6 +1556,5 @@ body.kb .totop{display:none}
 .plb p{margin:0;font-size:12.5px;line-height:1.4;color:var(--mut);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .plf{display:flex;gap:8px;margin-top:2px}
 .plbtn{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--sun);color:var(--on-sun);text-decoration:none}
-.plbtn.pllnk{background:var(--card);color:var(--ink);border:1px solid var(--line)}
-.plbtn[aria-disabled=true]{opacity:.35}
+.plbtn.pllnk{background:var(--bkk-t);color:var(--bkk)}
 .plcd .plw{background:#fff3cd;color:#7a5200;border-radius:8px;padding:6px 8px;font-weight:600;-webkit-line-clamp:5}

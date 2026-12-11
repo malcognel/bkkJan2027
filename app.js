@@ -166,6 +166,7 @@ async function aiRead(id){
     if(r.amt>0)fa.value=String(r.amt);
     if(r.cur==='VND'||r.cur==='THB')fc.value=r.cur;
     if(CM[r.cat]){S.cat=r.cat;paintCats()}
+    if(okDate(r.date)&&r.date<=defDate()){fdt.value=r.date;paintD()}
     syncFx();
     return r.amt>0?'AI đã điền, cậu kiểm lại rồi bấm lưu.':'AI không đọc được số tiền, nhập tay nhé.';
   }catch(x){

@@ -1311,15 +1311,16 @@ async function quickUpload(it,files){
   if(!AS||!it)return;
   if(qBusy){say('Đang tải ảnh khác, đợi xong rồi thêm tiếp.');return}
   qBusy=true;var ok=0,fail=0,over=0,total=files.length;
+  /* giữ danh sách ảnh cục bộ suốt lượt tải: không đọc lại từ dữ liệu đồng bộ giữa chừng (có thể bị ghi đè) */
+  var base=(itemsFor(it.day).filter(function(x){return x.id===it.id})[0]||it),ids=(base.photos||[]).filter(okId).slice();
   for(var k=0;k<total;k++){
-    say('Đang tải ảnh '+(k+1)+'/'+total+'…');
-    var cur0=(itemsFor(it.day).filter(function(x){return x.id===it.id})[0]||it),ids=(cur0.photos||[]).filter(okId).slice();
     if(ids.length>=MAXP){over=total-k;break}
-    try{var r=await upRetry(files[k]);ids.push(r.id);saveMeta(cur0,{photos:ids});ok++;renderAll()}
+    say('Đang tải ảnh '+(k+1)+'/'+total+'…');
+    try{var r=await upRetry(files[k]);ids.push(r.id);saveMeta(base,{photos:ids.slice()});ok++;renderAll()}
     catch(e){fail++}
   }
   qBusy=false;
-  say(fail?('Đã thêm '+ok+' ảnh, '+fail+' ảnh không tải được (thử lại sau).'):over?'Đã thêm '+ok+' ảnh, tối đa '+MAXP+' ảnh mỗi mục.':'Đã thêm '+ok+' ảnh vào mục.');
+  say(fail?('Đã thêm '+ok+'/'+total+' ảnh, '+fail+' ảnh không tải được.'):over?'Đã thêm '+ok+' ảnh, tối đa '+MAXP+' ảnh mỗi mục.':'Đã thêm '+ok+'/'+total+' ảnh vào mục.');
 }
 [qCam,qLib].forEach(function(i){i.addEventListener('change',function(){var t=qPick;qPick=null;if(t&&i.files&&i.files.length)quickUpload(t,Array.prototype.slice.call(i.files))})});
 

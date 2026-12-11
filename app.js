@@ -1296,7 +1296,7 @@ var pmBody=el('div','pmbody');
   sec('Làm gì',[fText]);
   var pg=el('div','pgrid'),c1=el('div','pcol'),c2=el('div','pcol');
   c1.appendChild(lLbl);c1.appendChild(fLbl);c1.appendChild(tdd);c2.appendChild(lGm);c2.appendChild(fGm);pg.appendChild(c1);pg.appendChild(c2);
-  sec('Giờ & địa điểm',[pg,tq]);
+  sec('Giờ & địa điểm',[pg]);
   sec('Loại',[tyBox,tyEd]);
   sec('Ảnh tham khảo',[refRow]);
   sec('Ảnh kỉ niệm',[phr]);

@@ -1502,3 +1502,4 @@ body.kb .totop{display:none}
 .pm .tdi{all:unset;box-sizing:border-box;display:block;width:100%;padding:11px 12px;border-radius:10px;font-size:16px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink);cursor:pointer}
 .pm .tdi:hover{background:var(--bg)}
 .pm .tdi.on{background:var(--sun);color:var(--on-sun);font-weight:800}
+.pm .pgrid{margin-bottom:0}

@@ -165,6 +165,24 @@ if(location.protocol==='https:'&&window.fetch){
 }
 window.BKKUX={confirm:confirmBox,toast:toast,del:del,swipe:swipe,notice:notice,hardReload:hardReload};
 })();
+
+/* header: kéo xuống thì mờ dần biến mất (0,5s); kéo lên khoảng 2 giây thì hiện lại; về đầu trang thì hiện ngay */
+(function(){
+function init(){
+  var bar=document.querySelector('header.bar'),vs=document.getElementById('views');if(!bar||!vs)return;
+  bar.style.transition='opacity .5s ease';
+  var last=vs.scrollTop,hidden=false,tm=null,upSince=0;
+  function hide(){clearTimeout(tm);tm=null;if(hidden)return;hidden=true;bar.style.opacity='0';bar.style.pointerEvents='none'}
+  function show(){clearTimeout(tm);tm=null;if(!hidden)return;hidden=false;bar.style.opacity='';bar.style.pointerEvents=''}
+  vs.addEventListener('scroll',function(){
+    var y=vs.scrollTop,d=y-last;last=y;
+    if(y<8){show();upSince=0;return}
+    if(d>2){upSince=0;clearTimeout(tm);tm=null;if(y>40)hide();return}
+    if(d<-2&&hidden&&!tm){tm=setTimeout(show,2000)}
+  },{passive:true});
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).
    Để trống thì ứng dụng chạy chế độ lưu trên từng máy, không đồng bộ. */

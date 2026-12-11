@@ -245,8 +245,9 @@ fc.addEventListener('change',syncFx);fa.addEventListener('input',paintFx);
 var ar=el('div','full ar');
 var add=el('button','btn','Thêm khoản chi');add.type='button';
 var cn=el('button','btn2','Huỷ');cn.type='button';
-var dx=el('button','btn2 dlx','Xoá');dx.type='button';dx.hidden=true;
-ar.appendChild(cn);ar.appendChild(dx);f.appendChild(ar);
+var dx=el('button','btn2 dlx','Xoá khoản chi');dx.type='button';dx.hidden=true;
+/* Huỷ nằm ở nút × trên đầu bảng; dưới cùng chỉ còn Xoá (khi sửa khoản chi) */
+ar.appendChild(dx);f.appendChild(ar);
 var er=el('div','sp-err');er.setAttribute('role','status');
 var sh=el('div','pm sp shp');sh.hidden=true;sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');sh.setAttribute('aria-label','Khoản chi');
 var shc=el('div','pmc');
@@ -2122,9 +2123,17 @@ function init(){
     r.onclick=fn;list.appendChild(r);return r;
   }
   /* Không có 'Đổi người dùng': đã chọn là giữ nguyên. */
-  var sw=row('Giao diện tối','',function(){if(window.BKKTheme)window.BKKTheme.toggle();paintSw()});
-  sw.setAttribute('role','switch');sw.appendChild(el('span','um-sw'));
-  function paintSw(){sw.setAttribute('aria-checked',window.BKKTheme&&window.BKKTheme.current()==='dark'?'true':'false')}
+  /* công tắc sáng/tối dạng viên thuốc: TỐI | SÁNG, nửa đang chọn tô đen */
+  var thr=el('div','um-row um-themerow');thr.appendChild(el('span',null,'Giao diện'));
+  var seg=el('div','um-seg');seg.setAttribute('role','radiogroup');seg.setAttribute('aria-label','Giao diện');
+  function segBtn(mode,label,ico){
+    var b=el('button','um-sb');b.type='button';b.setAttribute('role','radio');b.setAttribute('data-m',mode);
+    var i=el('span','um-sbi');i.innerHTML=window.icoSvg?window.icoSvg(ico,16):'';b.appendChild(i);b.appendChild(el('span',null,label));
+    b.onclick=function(){if(window.BKKTheme)window.BKKTheme.set(mode);paintSw()};seg.appendChild(b);return b;
+  }
+  segBtn('dark','TỐI','moon');segBtn('light','SÁNG','sun');
+  thr.appendChild(seg);list.appendChild(thr);
+  function paintSw(){var c=window.BKKTheme?window.BKKTheme.current():'light';[].forEach.call(seg.children,function(b){var on=b.getAttribute('data-m')===c;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')})}
   row('Media','Kho ảnh đã tải lên',function(){close();if(window.BKKMedia)window.BKKMedia.open()});
   if(histBtn)row('Lịch sử thay đổi','',function(){close();histBtn.click()});
   if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});

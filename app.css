@@ -1298,3 +1298,17 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .pr.ghost .t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .tlt{-webkit-user-select:none;user-select:none}
 .pl .prw.dragging{opacity:.3}
+
+/* công tắc Tối | Sáng dạng viên thuốc (menu người dùng) */
+.um-themerow{cursor:default}
+.um-seg{flex:none;display:inline-flex;padding:4px;gap:2px;border:1px solid var(--line);border-radius:999px;background:var(--card)}
+.um-sb{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:0 14px;border-radius:999px;color:var(--ink);font:600 12.5px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.06em;transition:background .22s cubic-bezier(.2,0,0,1),color .22s cubic-bezier(.2,0,0,1)}
+.um-sb .ic{display:block}
+.um-sb.on{background:var(--ink);color:var(--bg)}
+.um-sb:focus-visible{outline:2px solid var(--bkk,var(--ink));outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.um-sb{transition:none}}
+
+/* bảng khoản chi: hàng cuối chỉ chứa nút Xoá (khi sửa), tách riêng, màu cảnh báo */
+.sp-form .ar{margin-top:8px;padding-top:16px;border-top:1px solid var(--line)}
+.sp-form .ar:not(:has(.dlx:not([hidden]))){margin:0;padding:0;border:0}
+.ar .dlx{flex:1;min-height:46px;justify-content:center;color:var(--mv);border-color:var(--mv);background:transparent;font-weight:600}

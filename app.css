@@ -1462,3 +1462,26 @@ body.kb .totop{display:none}
 .pm .tyc{border:1.5px solid var(--line);background:var(--bg)}
 .pm .tyc.on{background:var(--k);border-color:var(--k);color:#fff}
 .pm .tyc.tyadd{border-style:dashed;border-color:var(--line)}
+
+/* ===== Hộp thêm / sửa loại (trong popup Sửa mục) ===== */
+.pm .tyb{margin-bottom:12px}
+.pm .tyed{margin:4px 0 0;padding:16px;border-radius:var(--r-lg);border:1px solid var(--line);background:var(--bg);display:flex;flex-direction:column;gap:14px}
+.pm .tyhd{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.pm .tyht{font-size:15px;font-weight:800}
+.pm .typv{pointer-events:none;max-width:60%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:34px;padding:0 14px;font-size:13px}
+.pm .tyed input[type=text]{width:100%;box-sizing:border-box;border:1px solid var(--line);background:var(--card);border-width:1px}
+.pm .tysw{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;justify-items:center}
+.pm .tysb{all:unset;box-sizing:border-box;width:40px;height:40px;border-radius:50%;cursor:pointer;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);position:relative}
+.pm .tysb.on{box-shadow:0 0 0 2.5px var(--ink)}
+.pm .tysb.on::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:6px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:translate(-50%,-65%) rotate(-45deg)}
+.pm .tysb:focus-visible,.pm .typk:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.pm .typk{appearance:none;-webkit-appearance:none;width:40px;height:40px;min-height:0;padding:0;border-radius:50%;border:3px solid var(--bg);box-shadow:0 0 0 1px var(--line);background:conic-gradient(#e0412f,#e0a526,#4caf50,#2f7fd1,#7b4fd6,#d6457a,#e0412f);cursor:pointer;overflow:hidden}
+.pm .typk::-webkit-color-swatch-wrapper{padding:0;opacity:0}
+.pm .typk::-webkit-color-swatch{border:0;opacity:0}
+.pm .typk::-moz-color-swatch{border:0;opacity:0}
+.pm .typk.on{box-shadow:0 0 0 2.5px var(--ink)}
+.pm .tyact{display:flex;flex-wrap:wrap;gap:8px}
+.pm .tyact .btn{flex:0 0 100%;min-height:48px;font-size:16px}
+.pm .tyact .btn2{flex:1;min-height:44px;font-size:14px;min-width:0}
+.pm .tyact .btn2.dl{border:0;background:transparent;color:var(--mv);font-weight:700}
+.pm .tyed .pme{margin:-6px 0 0}

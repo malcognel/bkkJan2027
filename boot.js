@@ -247,11 +247,10 @@ function gate(inner,foot){
     var st=document.createElement('style');st.id='gate-css';st.textContent=
 '.gt{position:fixed;inset:0;z-index:99999;overflow:hidden;display:flex;flex-direction:column;padding:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));box-sizing:border-box;font-family:"Be Vietnam Pro",system-ui,sans-serif;color:#2b2926;background:radial-gradient(120% 60% at 50% 0%,#FFE9E1 0%,rgba(255,233,225,0) 70%),linear-gradient(180deg,#FFF6F2,#F6EEFB)}'+
 '.gt-hero{position:relative;flex:none;height:46%;min-height:220px;border-radius:30px;overflow:hidden;background:#5B45B0;box-shadow:0 14px 34px rgba(91,69,176,.18)}'+
-'.gt-hero i{position:absolute;inset:0;background-size:cover;opacity:0;transform:scale(1.08);transition:opacity 1.2s ease,transform 7s ease-out}.gt-hero i.on{opacity:1;transform:scale(1)}'+
 '.gt-hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,40,130,.28) 0%,rgba(60,40,130,0) 30%,rgba(253,185,43,.12) 100%)}'+
 '.gt-tag{position:absolute;z-index:2;left:20px;top:16px;color:#fff;font-weight:600;font-size:13px;letter-spacing:.04em;text-shadow:0 1px 6px rgba(0,0,0,.5)}'+
-'.gt-sun{position:relative;z-index:3;flex:none;align-self:center;width:104px;height:104px;margin:-58px 0 -46px;border-radius:50%;background:radial-gradient(circle at 40% 32%,#D9452B,#A82F18 70%);pointer-events:none}'+
-'.gt-sheet{position:relative;z-index:4;flex:1;min-height:0;border-radius:30px;padding:26px 28px 16px;display:flex;flex-direction:column;overflow:auto;background:linear-gradient(180deg,rgba(255,240,240,.55) 0%,rgba(255,255,255,.96) 36%);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 34px rgba(91,69,176,.12)}'+
+'.gt-trk{display:flex;height:100%;width:100%;transition:transform .5s cubic-bezier(.2,0,0,1);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}.gt-trk.drag{transition:none;cursor:grabbing}.gt-trk i{position:relative;flex:none;width:100%;height:100%}'+
+'.gt-sheet{position:relative;z-index:4;flex:1;min-height:0;margin-top:-34px;border-radius:30px;padding:26px 28px 16px;display:flex;flex-direction:column;overflow:auto;background:linear-gradient(180deg,rgba(255,240,240,.55) 0%,rgba(255,255,255,.96) 36%);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);box-shadow:0 10px 34px rgba(91,69,176,.12)}'+
 '.gt-dots{display:flex;justify-content:center;gap:7px;margin:-10px 0 14px}'+
 '.gt-dots b{width:8px;height:8px;border-radius:4px;background:#d9d4d0;transition:width .3s,background .3s;cursor:pointer}.gt-dots b.on{width:30px;background:#fff;box-shadow:0 0 0 1px #e9e3df}'+
 '.gt-card{width:100%;max-width:340px;margin:0 auto}'+
@@ -267,21 +266,26 @@ function gate(inner,foot){
 '.gt-names button{font:500 15px "Be Vietnam Pro",system-ui,sans-serif;padding:11px;border:1px solid #bdb7b2;border-radius:999px;background:#fff;color:#2b2926;cursor:pointer}'+
 '.gt-names button:active{background:#1F1D1B;color:#fff}'+
 '.gt-foot{margin-top:auto;padding-top:12px;text-align:center;font-size:12.5px;color:#7a746f}.gt-foot b{color:#A82F18;font-weight:500}'+
-'@media (prefers-reduced-motion:reduce){.gt-hero i{transition:none}}'+
-'@media (max-height:640px){.gt-hero{height:34%;min-height:150px}.gt-sun{width:80px;height:80px;margin:-44px 0 -36px}.gt-card h2{font-size:17px;margin-bottom:6px}.gt-card p{display:none}}';
+'@media (prefers-reduced-motion:reduce){.gt-trk{transition:none}}'+
+'@media (max-height:640px){.gt-hero{height:34%;min-height:150px}.gt-card h2{font-size:17px;margin-bottom:6px}.gt-card p{display:none}}';
     document.head.appendChild(st);
   }
   var o=document.createElement('div');o.className='gt';
   var imgs=GATE_IMGS.map(function(m,i){return '<i'+(i?'':' class="on"')+' style="background:'+m[1]+' url(img/'+m[0]+'.webp) center/contain no-repeat"></i>'}).join('');
-  o.innerHTML='<div class="gt-hero" aria-hidden="true">'+imgs+'<div class="gt-tag">BKK TRIP 01/27</div></div><div class="gt-sun" aria-hidden="true"></div>'+
+  o.innerHTML='<div class="gt-hero"><div class="gt-trk" aria-hidden="true">'+imgs+'</div><div class="gt-tag">BKK TRIP 01/27</div></div>'+
     '<div class="gt-sheet"><div class="gt-dots" aria-hidden="true">'+GATE_IMGS.map(function(m,i){return '<b'+(i?'':' class="on"')+'></b>'}).join('')+'</div>'+inner+
     '<div class="gt-foot">'+(foot===undefined?'Chưa có mật khẩu? <b>Hỏi người tạo nhóm</b>':foot)+'</div></div>';
   document.body.appendChild(o);
-  var im=o.querySelectorAll('.gt-hero i'),dt=o.querySelectorAll('.gt-dots b'),k=0,iv=null;
-  function show(n){im[k].classList.remove('on');dt[k].classList.remove('on');k=n%im.length;im[k].classList.add('on');dt[k].classList.add('on')}
-  function run(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;iv=setInterval(function(){if(!o.parentNode){clearInterval(iv);return}show(k+1)},4200)}
-  [].forEach.call(dt,function(d,n){d.addEventListener('click',function(){clearInterval(iv);show(n);run()})});
-  run();
+  var trk=o.querySelector('.gt-trk'),hero=o.querySelector('.gt-hero'),dt=o.querySelectorAll('.gt-dots b'),N=dt.length,k=0,iv=null,sx=0,dx=0,drag=false,pid=null;
+  function go(n){k=(n%N+N)%N;trk.style.transform='translateX('+(-k*100)+'%)';[].forEach.call(dt,function(d,i){d.classList.toggle('on',i===k)})}
+  function run(){clearInterval(iv);iv=setInterval(function(){if(!o.parentNode){clearInterval(iv);return}if(!drag)go(k+1)},3000)}
+  [].forEach.call(dt,function(d,n){d.addEventListener('click',function(){go(n);run()})});
+  hero.addEventListener('pointerdown',function(e){if(e.button>0)return;drag=true;sx=e.clientX;dx=0;pid=e.pointerId;trk.classList.add('drag');try{hero.setPointerCapture(pid)}catch(x){}clearInterval(iv)});
+  hero.addEventListener('pointermove',function(e){if(!drag)return;dx=e.clientX-sx;trk.style.transform='translateX(calc('+(-k*100)+'% + '+dx+'px))'});
+  function end(){if(!drag)return;drag=false;trk.classList.remove('drag');var w=hero.clientWidth||300;if(dx<-w*.15)go(k+1);else if(dx>w*.15)go(k-1);else go(k);run()}
+  hero.addEventListener('pointerup',end);hero.addEventListener('pointercancel',end);
+  hero.addEventListener('dragstart',function(e){e.preventDefault()});
+  go(0);run();
   return o;
 }
 function sha(pw){return crypto.subtle.digest('SHA-256',new TextEncoder().encode('bkk27|'+pw)).then(function(b){return Array.from(new Uint8Array(b)).map(function(x){return ('0'+x.toString(16)).slice(-2)}).join('')})}

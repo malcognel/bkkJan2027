@@ -1109,8 +1109,7 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .pill b{font-size:20px;font-weight:800}
 .pill i{display:none}
 .pill.on{box-shadow:var(--shadow-sm)}
-.pdots{display:flex;gap:3px;height:5px;margin-top:4px}
-.pdots u{display:block;width:4px;height:4px;border-radius:50%;background:currentColor;opacity:.55;text-decoration:none}
+.pdots{display:none}
 .phero{position:relative;overflow:hidden;border-radius:var(--r-xl);min-height:236px;color:#fff;display:flex;flex-direction:column;justify-content:space-between;margin:2px 0 14px;box-shadow:var(--shadow-md);background:var(--grad-brand)}
 .phero[hidden]{display:none}
 .pbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}

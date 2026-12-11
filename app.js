@@ -1308,8 +1308,6 @@ function planner(){
   var d=curDayN(),Dd=D[d],its=itemsFor(d),pend=its.filter(function(x){return !x.done}),done=its.length-pend.length;
   phS.textContent=Dd.dow+', '+d+'/01/2027 · '+Dd.title;
   if(phA){phA.hidden=!Dd.area;phA.textContent=Dd.area?'Trục: '+Dd.area:''}
-  /* thanh tuần: số mục mỗi ngày */
-  [].forEach.call(stripEl.children,function(p){var n=itemsFor(+p.dataset.d).length,x=p.querySelector('.pdots');if(!x){x=el('span','pdots');p.appendChild(x)}x.textContent='';for(var k=0;k<Math.min(n,4);k++)x.appendChild(el('u'))});
   /* banner */
   hero.textContent='';hero.hidden=pall;sum.hidden=pall;if(pall)return;
   var img=null,cvd=ov['cv'+d];if(cvd&&okId(cvd.cover))img=blobUrl(cvd.cover,900);for(var i=0;i<its.length&&!img;i++){var ph=its[i].photos.filter(okId);if(ph.length)img=blobUrl(ph[0],900)}

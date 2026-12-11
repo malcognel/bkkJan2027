@@ -1520,8 +1520,10 @@ body.kb .totop{display:none}
 .pm .gl-pl .gl-empty{grid-column:1/-1}
 
 /* xem theo Địa điểm */
-.plbar{position:sticky;top:0;z-index:6;margin:0 -14px 6px;padding:8px 14px;background:var(--bg)}
-.plsel{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;width:100%;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:14px;font-weight:800;box-shadow:var(--shadow-sm)}
+.plbar{position:sticky;top:0;z-index:6;margin:0 -14px 6px;padding:8px 14px;background:var(--bg);display:flex;gap:8px}
+.pladd{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;align-items:center;gap:6px;min-height:46px;padding:0 16px;border-radius:14px;background:var(--sun);color:var(--on-sun);font-size:14px;font-weight:800;box-shadow:var(--shadow-sm)}
+.pladd:focus-visible{outline:2px solid var(--ink)}
+.plsel{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;flex:1;min-width:0;min-height:46px;padding:0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);font-size:14px;font-weight:800;box-shadow:var(--shadow-sm)}
 .plsel span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .plsel em{font-style:normal;background:var(--sun);color:var(--on-sun);border-radius:99px;padding:2px 9px;font-size:12px}
 .plsel:focus-visible{outline:2px solid var(--ink)}

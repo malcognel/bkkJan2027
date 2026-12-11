@@ -166,33 +166,25 @@ if(location.protocol==='https:'&&window.fetch){
 window.BKKUX={confirm:confirmBox,toast:toast,del:del,swipe:swipe,notice:notice,hardReload:hardReload};
 })();
 
-/* header: kéo xuống thì mờ dần (0,5s) rồi rút khỏi luồng bố cục (nội dung lấp chỗ trống); kéo lên khoảng 2 giây thì hiện lại dạng lớp phủ; về đầu trang trả về chỗ cũ */
+/* header: luôn là lớp phủ trên cùng (không chiếm chỗ), #views chừa đệm trên bằng đúng chiều cao header.
+   Kéo xuống thì mờ dần 0,5s (nội dung đã nằm sẵn bên dưới, không còn dải trống); kéo lên ~2 giây thì hiện lại; về đầu trang hiện ngay. */
 (function(){
 function init(){
   var bar=document.querySelector('header.bar'),vs=document.getElementById('views');if(!bar||!vs)return;
-  var last=vs.scrollTop,hidden=false,tm=null,ct=null,out=false;
-  if(bar.parentNode&&getComputedStyle(bar.parentNode).position==='static')bar.parentNode.style.position='relative';
-  function fade(v){bar.style.transition='opacity .5s ease';bar.style.opacity=v}
-  function pull(){ /* rút khỏi luồng, giữ nội dung đứng yên trên màn hình */
-    if(out)return;var h=bar.offsetHeight;out=true;
-    bar.style.cssText+=';position:absolute;top:0;left:0;right:0;z-index:30';
-    vs.scrollTop=Math.max(0,vs.scrollTop-h);last=vs.scrollTop;
-  }
-  function put(){ /* trả về luồng */
-    if(!out)return;out=false; /* chỉ gọi ở đầu trang: scrollTop đã ~0, không cần bù */
-    bar.style.position='';bar.style.top='';bar.style.left='';bar.style.right='';bar.style.zIndex='';
-    last=vs.scrollTop;
-  }
-  function hide(){clearTimeout(tm);tm=null;if(hidden)return;hidden=true;bar.style.pointerEvents='none';fade('0');clearTimeout(ct);ct=setTimeout(function(){if(hidden)pull()},520)}
-  function show(top){
-    clearTimeout(tm);tm=null;if(top)put();if(!hidden)return;hidden=false;clearTimeout(ct);ct=null;
-    bar.style.pointerEvents='';fade('');
-  }
+  var app=bar.parentNode;if(getComputedStyle(app).position==='static')app.style.position='relative';
+  bar.style.position='absolute';bar.style.top='0';bar.style.left='0';bar.style.right='0';bar.style.zIndex='30';
+  function pad(){vs.style.paddingTop=bar.offsetHeight+'px'}
+  pad();
+  if(window.ResizeObserver)new ResizeObserver(pad).observe(bar);else window.addEventListener('resize',pad);
+  bar.style.transition='opacity .5s ease';
+  var last=vs.scrollTop,hidden=false,tm=null;
+  function hide(){clearTimeout(tm);tm=null;if(hidden)return;hidden=true;bar.style.opacity='0';bar.style.pointerEvents='none'}
+  function show(){clearTimeout(tm);tm=null;if(!hidden)return;hidden=false;bar.style.opacity='';bar.style.pointerEvents=''}
   vs.addEventListener('scroll',function(){
     var y=vs.scrollTop,d=y-last;last=y;
-    if(y<8){show(true);return}
+    if(y<8){show();return}
     if(d>2){clearTimeout(tm);tm=null;if(y>40)hide();return}
-    if(d<-2&&hidden&&!tm){tm=setTimeout(function(){show(false)},2000)}
+    if(d<-2&&hidden&&!tm){tm=setTimeout(show,2000)}
   },{passive:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

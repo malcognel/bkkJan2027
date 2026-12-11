@@ -100,6 +100,16 @@ cvSw.addEventListener('click',function(){
   cvDir=cvDir?0:1;cvIn.value=res?String(Math.round(res*100)/100):'';paintConv();
 });
 window.__cvPaint=paintConv;box.appendChild(cvBox);paintConv();
+/* bàn phím mở: ẩn thanh menu dưới (iOS làm nó đè lên ô nhập) và cuộn ô nhập vào giữa màn hình */
+box.addEventListener('focusin',function(e){
+  if(e.target.tagName!=='INPUT')return;
+  document.body.classList.add('kb');
+  var t=e.target;setTimeout(function(){try{t.scrollIntoView({block:'center',behavior:'smooth'})}catch(x){t.scrollIntoView()}},350);
+});
+box.addEventListener('focusout',function(e){
+  if(e.target.tagName!=='INPUT')return;
+  setTimeout(function(){var ae=document.activeElement;if(!(ae&&ae.tagName==='INPUT'&&box.contains(ae)))document.body.classList.remove('kb')},120);
+});
 hero.setAttribute('role','button');hero.tabIndex=0;hero.setAttribute('aria-expanded','false');
 var hm=el('div','sphm');hm.hidden=true;
 [['Thống kê',1],['Chia tiền',2]].forEach(function(o){var mb=el('button','sphb',o[0]);mb.type='button';mb.addEventListener('click',function(ev){ev.stopPropagation();hm.hidden=true;hero.setAttribute('aria-expanded','false');showPane(o[1]);segc.scrollIntoView({block:'start',behavior:'smooth'})});hm.appendChild(mb)});

@@ -1334,3 +1334,4 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .cv-n{font-size:12px;color:var(--mut);text-align:center;margin-top:2px}
 .cv .cv-in{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;height:auto!important;min-height:0!important;width:auto;border-radius:0!important}
 .cv .cv-in{font:700 26px/1.2 inherit!important;font-family:inherit!important;color:var(--ink)!important}
+body.kb .tabs{display:none!important}body.kb #views{padding-bottom:40vh}

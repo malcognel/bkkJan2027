@@ -205,6 +205,23 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* chạm đúp vào nút tab dưới (kể cả tab đang mở) thì cuộn mượt lên đầu tab đó */
+(function(){
+var lastT=0,lastB=null;
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('.tabs .tab');if(!t)return;
+  var now=Date.now();
+  if(lastB===t&&now-lastT<400){
+    lastT=0;lastB=null;
+    var vs=document.getElementById('views');if(!vs)return;
+    var r=window.matchMedia&&matchMedia('(prefers-reduced-motion:reduce)').matches;
+    setTimeout(function(){vs.scrollTo({top:0,behavior:r?'auto':'smooth'})},30);
+    return;
+  }
+  lastB=t;lastT=now;
+},true);
+})();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).
    Để trống thì ứng dụng chạy chế độ lưu trên từng máy, không đồng bộ. */

@@ -1586,3 +1586,10 @@ body.kb .totop{display:none}
 .plfc{all:unset;cursor:pointer;padding:0 16px;display:flex;align-items:center;font-weight:700;font-size:14px;color:var(--mut)}
 .plfd{all:unset;cursor:pointer;flex:1;box-sizing:border-box;min-height:44px;display:flex;align-items:center;justify-content:center;border-radius:12px;background:var(--ink);color:var(--card);font-weight:800;font-size:15px}
 .plfd:focus-visible,.plfc:focus-visible{outline:2px solid var(--ink)}
+
+.plsb .pss{width:auto;margin:0 0 8px;height:40px}
+.plsb .pss input{font-size:15px}
+.plsb.pkb{display:flex;flex-direction:column}
+.pslist{overflow:auto;min-height:0;flex:1}
+.plso[hidden]{display:none}
+.psnone{padding:16px 12px;color:var(--mut);font-size:14px}

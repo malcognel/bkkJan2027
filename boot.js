@@ -248,6 +248,77 @@ function init(){
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
+
+/* ---------- chọn từ danh sách (select) có ô tìm kiếm ----------
+   Mọi <select> từ 5 mục trở lên mở bảng chọn có tìm kiếm thay cho hộp chọn của trình duyệt.
+   Giá trị vẫn nằm trong chính <select> (đổi xong bắn input + change) nên mã cũ không phải sửa. */
+(function(){
+var MIN=5;
+function norm(x){return String(x||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d')}
+function mk(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function title(sel){
+  var t=sel.getAttribute('aria-label');if(t)return t;
+  var l=sel.labels&&sel.labels[0];if(l){var n=l.firstChild;if(n&&n.nodeType===3&&n.textContent.trim())return n.textContent.trim();var b=l.querySelector('span,b,small');if(b&&!b.contains(sel)&&b.textContent.trim())return b.textContent.trim()}
+  var pv=sel.previousElementSibling;if(pv&&/^(LABEL|SPAN|B|SMALL)$/.test(pv.tagName)&&pv.textContent.trim().length<40)return pv.textContent.trim();
+  return 'Chọn';
+}
+var cur=null;
+function close(){if(!cur)return;var o=cur;cur=null;o.ov.remove();document.removeEventListener('keydown',o.key,true);try{o.sel.focus({preventScroll:true})}catch(e){}}
+function open(sel){
+  if(cur||sel.disabled)return;
+  var opts=[].slice.call(sel.options).filter(function(o){return !o.disabled&&!o.hidden});
+  var ov=mk('div','plsh'),bx=mk('div','plsb pkb');bx.setAttribute('role','dialog');bx.setAttribute('aria-modal','true');bx.setAttribute('aria-label',title(sel));
+  bx.appendChild(mk('h3',null,title(sel)));
+  var sw=mk('label','plq pss'),si=mk('input');si.type='search';si.placeholder='Tìm nhanh';si.autocomplete='off';si.setAttribute('aria-label','Tìm trong danh sách');sw.appendChild(si);bx.appendChild(sw);
+  var list=mk('div','pslist'),rows=[];
+  opts.forEach(function(o){
+    var b=mk('button','plso'+(o.value===sel.value?' on':''));b.type='button';b.appendChild(mk('b',null,o.textContent));
+    b.addEventListener('click',function(){
+      if(sel.value!==o.value){sel.value=o.value;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}))}
+      close();
+    });
+    list.appendChild(b);rows.push({b:b,t:norm(o.textContent)});
+  });
+  var none=mk('div','psnone','Không có mục khớp');none.hidden=true;list.appendChild(none);
+  bx.appendChild(list);ov.appendChild(bx);
+  si.addEventListener('input',function(){var q=norm(si.value.trim()),n=0;rows.forEach(function(r){var m=!q||r.t.indexOf(q)>=0;r.b.hidden=!m;if(m)n++});none.hidden=n>0});
+  ov.addEventListener('click',function(e){if(e.target===ov)close()});
+  var key=function(e){if(e.key==='Escape'){e.preventDefault();e.stopPropagation();close()}};
+  document.addEventListener('keydown',key,true);
+  document.body.appendChild(ov);cur={ov:ov,sel:sel,key:key};
+  var on=list.querySelector('.on');if(on)on.scrollIntoView({block:'center'});
+  if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))si.focus();
+}
+function fits(s){return s&&s.tagName==='SELECT'&&!s.multiple&&s.options.length>=MIN}
+function tag(s){if(!s||s.tagName!=='SELECT')return;var on=fits(s);if(on&&!s.dataset.ps){s.dataset.ps='1';s.style.pointerEvents='none'}else if(!on&&s.dataset.ps){delete s.dataset.ps;s.style.pointerEvents=''}}
+function scan(root){if(root.tagName==='SELECT')tag(root);else if(root.querySelectorAll)[].forEach.call(root.querySelectorAll('select'),tag)}
+function init(){
+  scan(document.body);
+  new MutationObserver(function(ms){ms.forEach(function(m){
+    if(m.type==='childList'){
+      if(m.target.tagName==='SELECT')tag(m.target);
+      [].forEach.call(m.addedNodes,function(n){if(n.nodeType===1)scan(n)});
+    }
+  })}).observe(document.body,{childList:true,subtree:true});
+  document.addEventListener('click',function(e){
+    if(cur)return;
+    var t=e.target;
+    if(t&&t.tagName==='SELECT'&&t.dataset.ps){e.preventDefault();return}
+    var x=e.clientX,y=e.clientY;if(!x&&!y)return;
+    var all=document.querySelectorAll('select[data-ps]');
+    for(var i=0;i<all.length;i++){
+      var s=all[i];if(s.disabled||!s.offsetParent&&getComputedStyle(s).position!=='fixed')continue;
+      var r=s.getBoundingClientRect();if(!r.width||!r.height)continue;
+      if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){e.preventDefault();open(s);return}
+    }
+  },true);
+  document.addEventListener('keydown',function(e){
+    var s=e.target;if(cur||!s||s.tagName!=='SELECT'||!s.dataset.ps)return;
+    if(e.key==='Enter'||e.key===' '||e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();open(s)}
+  },true);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
+})();
 ;
 /* Dán địa chỉ Web app của Google Apps Script vào đây (xem README.md).
    Để trống thì ứng dụng chạy chế độ lưu trên từng máy, không đồng bộ. */

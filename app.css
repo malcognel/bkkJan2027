@@ -387,6 +387,12 @@ input,select,textarea{font-size:16px!important}
 .rc .btn2.aib{width:auto;padding:0 14px;gap:8px;color:var(--bkk,inherit)}
 .sp-fx{margin-top:6px;font-size:12.5px;font-weight:600;color:var(--mute,#6b6560)}
 .sp-fx[hidden]{display:none}
+.cats button.catmore{border-style:dashed;color:var(--mute,#6b6560)}
+.cnew{display:flex;gap:8px;margin-top:10px;align-items:center}
+.cnew input{flex:1;min-width:0;height:40px;box-sizing:border-box;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font:inherit;font-size:15px}
+.cnew[hidden]{display:none}
+.cnew .btn2{height:40px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center}
+.cnew .cnok{background:var(--bkk);color:#fff;border-color:var(--bkk)}
 
 
 .todo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 16px}

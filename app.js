@@ -986,26 +986,49 @@ function placeCard(it){
   var pic=el('div','plp'),ph=it.photos.filter(okId);
   if(ph.length){var im=el('img');im.alt='';im.loading='lazy';im.src=blobUrl(ph[0],600);pic.appendChild(im)}
   else if(/^[a-z0-9-]+\.webp$/.test(it.img||'')){var im2=el('img');im2.alt='';im2.loading='lazy';im2.src='img/places/'+it.img;pic.appendChild(im2)}
-  else{var pl=el('div','plph');pl.innerHTML=ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',56);pic.appendChild(pl)}
+  else{var pl=el('div','plph');pl.innerHTML=ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',34);pic.appendChild(pl)}
   var dw=D[it.day]?SHD[D[it.day].dow]:'';
   pic.appendChild(el('span','plcap',(dw?dw+' ':'')+it.day+'/01'+(it.lbl?' · '+it.lbl:'')));
   if(ph.length>1)pic.appendChild(el('span','plcn','+'+(ph.length-1)));
+  if(it.done)pic.appendChild(el('span','pldone','✓'));
   c.appendChild(pic);
   var b=el('div','plb'),tyN=typeInfo(it.type);
   if(tyN||it.tag){var tg=el('span','ty',it.tag||tyN.n);tg.style.setProperty('--k',tyN?tyN.c:'#c2762b');b.appendChild(tg)}
-  if(it.done)b.appendChild(el('span','pldone','✓ Đã xong'));
   b.appendChild(el('h3',null,it.text||'(chưa đặt tên)'));
   if(it.note)b.appendChild(el('p',/^⚠/.test(it.note)?'plw':null,it.note));
-  mapLinks(it).forEach(function(m){
-    var a=el('a','plbtn');a.href=m.u;a.target='_blank';a.rel='noopener noreferrer';
-    a.innerHTML=ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',16)+'<span></span>';a.lastChild.textContent=m.n==='Mở Google Maps'?m.n:'Mở Maps · '+m.n;
-    ['click','pointerdown'].forEach(function(e){a.addEventListener(e,function(ev){ev.stopPropagation()})});b.appendChild(a);
-  });
+  var ml=mapLinks(it);
+  if(ml.length){
+    var f=el('div','plf');
+    ml.slice(0,3).forEach(function(m){
+      var a=el('a','plbtn');a.href=m.u;a.target='_blank';a.rel='noopener noreferrer';a.setAttribute('aria-label',m.n==='Mở Google Maps'?m.n:'Mở Maps · '+m.n);a.title=a.getAttribute('aria-label');
+      a.innerHTML=ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',15)+'<span></span>';a.lastChild.textContent=ml.length>1?m.n:'Maps';
+      ['click','pointerdown'].forEach(function(e){a.addEventListener(e,function(ev){ev.stopPropagation()})});f.appendChild(a);
+    });
+    b.appendChild(f);
+  }
   c.appendChild(b);
   var open=function(){if(ready)openPop(it.day,it)};
   c.addEventListener('click',open);
   c.addEventListener('keydown',function(e){if(e.target===c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open()}});
   return c;
+}
+var plSel='';
+function plSheet(groups){
+  var ov2=el('div','plsh');ov2.hidden=true;
+  var bx=el('div','plsb');bx.setAttribute('role','dialog');bx.setAttribute('aria-label','Chọn cụm');
+  bx.appendChild(el('h3',null,'Chọn cụm'));
+  var tot=0;groups.forEach(function(g){tot+=g.items.length});
+  function row(val,label,n,sub){
+    var r=el('button','plso'+(plSel===val?' on':''));r.type='button';
+    r.appendChild(el('b',null,label));if(sub)r.appendChild(el('small',null,sub));r.appendChild(el('i',null,String(n)));
+    r.addEventListener('click',function(){plSel=val;renderPlaces();var t=plc.querySelector('.plbar');if(t)t.scrollIntoView({block:'start'})});
+    bx.appendChild(r);
+  }
+  row('','Tất cả cụm',tot,'');
+  groups.forEach(function(g,i){row(g.n,(i+1)+' · '+g.n,g.items.length,(window.AREAS&&window.AREAS[g.n])||'')});
+  ov2.appendChild(bx);
+  ov2.addEventListener('click',function(e){if(e.target===ov2)ov2.hidden=true});
+  return ov2;
 }
 function renderPlaces(){
   if(!pall&&!plc.childNodes.length&&!ready){return}
@@ -1022,14 +1045,17 @@ function renderPlaces(){
   groups.sort(function(a,b){return a.k-b.k});
   areaDl.textContent='';groups.forEach(function(g){var o=el('option');o.value=g.n;areaDl.appendChild(o)});
   if(!total){plc.appendChild(el('div','empty','Chưa có địa điểm nào. Thêm mục ở Timeline để hiện ở đây.'));return}
-  var nav=el('nav','plnav');nav.setAttribute('aria-label','Khu vực');
+  if(plSel&&!(plSel in gi))plSel='';
+  var bar=el('div','plbar'),sb=el('button','plsel');sb.type='button';sb.setAttribute('aria-haspopup','dialog');
+  var gx=plSel?gi[plSel]:-1;
+  sb.innerHTML=ic('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',16)+'<span></span><em></em>'+ic('<path d="M6 9l6 6 6-6"/>',16);
+  sb.children[1].textContent=plSel?((groups.findIndex(function(g){return g.n===plSel})+1)+' · '+plSel):'Tất cả cụm';
+  sb.children[2].textContent=String(plSel?groups.filter(function(g){return g.n===plSel})[0].items.length:total);
+  var sh=plSheet(groups);
+  sb.addEventListener('click',function(){sh.hidden=false});
+  bar.appendChild(sb);plc.appendChild(bar);plc.appendChild(sh);
   groups.forEach(function(g,i){
-    var a=el('button',null,(i+1)+' · '+g.n);a.type='button';
-    a.addEventListener('click',function(){var t=document.getElementById('plg'+i);if(t)t.scrollIntoView({behavior:'smooth',block:'start'})});
-    nav.appendChild(a);
-  });
-  plc.appendChild(nav);
-  groups.forEach(function(g,i){
+    if(plSel&&g.n!==plSel)return;
     var sec=el('section','plg');sec.id='plg'+i;
     sec.appendChild(el('h2',null,'📍 '+g.n));
     var days={};g.items.forEach(function(it){days[it.day]=1});

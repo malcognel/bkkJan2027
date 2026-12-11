@@ -1001,6 +1001,7 @@ function mapLinks(it){
   if(okUrl(it.gmaps))L.push({n:'Mở Google Maps',u:it.gmaps});
   return L;
 }
+function defGm(it){var q=it&&it.meta&&it.meta.q&&it.meta.q[0];return q?'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q[1]):''}
 function placeCard(it){
   var c=el('article','plcd'+(it.done?' done':''));
   c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Sửa mục: '+(it.text||'(chưa đặt tên)'));
@@ -1632,7 +1633,7 @@ function openPop(d,it,area){
   cur={d:d,it:it,photos:it?it.photos.filter(okId):[],pm:it&&it.pm?JSON.parse(JSON.stringify(it.pm)):{}};
   if(it&&!cur.photos.length&&/^[a-z0-9-]+\.webp$/.test(it.img||'')){cur.photos=['st_'+it.img.replace(/\.webp$/,'')];cur.seeded=1}
   pt.textContent=it?'Sửa mục · '+D[d].dow+' '+d+'/01':'Thêm mục · '+D[d].dow+' '+d+'/01';
-  fText.value=it?it.text:'';fLbl.value=it?it.lbl:'';tsync();fDay.value=String(d);fNote.value=it?it.note:'';setArea(it?it.area||'':(area||''),d);fTk.value=it?it.tiktok:'';fGm.value=it?it.gmaps:'';curType=it?(it.type||''):'';tySync();
+  fText.value=it?it.text:'';fLbl.value=it?it.lbl:'';tsync();fDay.value=String(d);fNote.value=it?it.note:'';setArea(it?it.area||'':(area||''),d);fTk.value=it?it.tiktok:'';fGm.value=it?(it.gmaps||defGm(it)):'';curType=it?(it.type||''):'';tySync();
   aiBx.reset();aiBx.sync();
   pme.textContent='';bd.hidden=!it;bd.textContent='Xoá mục';bd.className='btn2 dl';askDel=false;
   pal.hidden=!AS;
@@ -1726,7 +1727,7 @@ function persist(id,o){
 }
 bs.addEventListener('click',function(){
   if(!cur)return;
-  var text=fText.value.trim(),tk=fTk.value.trim(),gm=fGm.value.trim();
+  var text=fText.value.trim(),tk=fTk.value.trim(),gm=fGm.value.trim();if(cur.it&&gm===defGm(cur.it))gm='';
   if(!text){pme.textContent='Nhập nội dung mục này.';fText.focus();return}
   if(tk&&!okUrl(tk)){pme.textContent='Link phải bắt đầu bằng https://';fTk.focus();return}
   if(gm&&!okUrl(gm)){pme.textContent='Link GMaps phải bắt đầu bằng https://';fGm.focus();return}

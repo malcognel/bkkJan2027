@@ -717,7 +717,7 @@ function render(){updHint();if(window.__cvPaint)window.__cvPaint();
     var open=!!S.xo[r.id];
     var tg=el('button','bkx');tg.type='button';tg.setAttribute('aria-expanded',open);tg.setAttribute('aria-label',(open?'Thu gọn ':'Xem chi tiết ')+r.n);
     tg.innerHTML=icoSvg(open?'minus':'plus',16);
-    var tgl=function(){var was=S.xo[r.id];S.xo={};if(!was)S.xo[r.id]=true;render()};
+    var tgl=function(){S.xo[r.id]=!S.xo[r.id];render()};
     tg.addEventListener('click',function(ev){ev.stopPropagation();tgl()});
     l.appendChild(tg);
     if(r.k)l.appendChild(ci(r.k,16));l.appendChild(document.createTextNode(r.n));

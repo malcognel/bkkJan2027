@@ -2134,7 +2134,9 @@ function init(){
   segBtn('dark','TỐI','moon');segBtn('light','SÁNG','sun');
   thr.appendChild(seg);list.appendChild(thr);
   function paintSw(){var c=window.BKKTheme?window.BKKTheme.current():'light';[].forEach.call(seg.children,function(b){var on=b.getAttribute('data-m')===c;b.classList.toggle('on',on);b.setAttribute('aria-checked',on?'true':'false')})}
-  row('Ảnh màn khoá','Album giống Trang chủ, đồng bộ mọi máy',function(){close();if(window.BKKGallery)window.BKKGallery.open('v-khoa')});
+  var gr=el('div','um-row');gr.appendChild(el('span',null,'Ảnh màn khoá'));
+  var gb=el('button','um-pill','Sửa album');gb.type='button';gb.setAttribute('aria-label','Sửa album ảnh màn khoá');
+  gb.onclick=function(){close();if(window.BKKGallery)window.BKKGallery.open('v-khoa')};gr.appendChild(gb);list.appendChild(gr);
   row('Media','Kho ảnh đã tải lên',function(){close();if(window.BKKMedia)window.BKKMedia.open()});
   if(histBtn)row('Lịch sử thay đổi','',function(){close();histBtn.click()});
   if(bkBtn)row('Sao lưu & khôi phục','',function(){close();bkBtn.click()});

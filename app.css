@@ -1314,3 +1314,4 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .ar .dlx{flex:1;min-height:46px;justify-content:center;color:var(--mv);border-color:var(--mv);background:transparent;font-weight:600}
 
 .gl-tx{position:absolute;right:8px;top:52px;z-index:3;width:36px;height:36px;border:0;border-radius:50%;background:rgba(255,255,255,.9);color:#A82F18;font-size:15px;font-weight:700;cursor:pointer}.gl-tx:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.um-pill{all:unset;box-sizing:border-box;flex:none;padding:8px 16px;border-radius:999px;background:var(--bg);border:1px solid var(--line);font-size:14px;font-weight:500;cursor:pointer;color:var(--ink)}.um-pill:active{transform:scale(.97)}.um-pill:focus-visible{outline:2px solid var(--ink);outline-offset:2px}

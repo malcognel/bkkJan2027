@@ -90,14 +90,15 @@ function ocr_(id) {
   if (!key) return { ok: false, err: 'nokey' };
   var f = DriveApp.getFileById(id);
   var par = f.getParents(), okp = false;
-  while (par.hasNext()) { if (par.next().getId() === folder_().getId()) okp = true; }
+  var fid = folder_().getId(), mid = mediaFolder_().getId();
+  while (par.hasNext()) { var pid = par.next().getId(); if (pid === fid || pid === mid) okp = true; }
   if (!okp) return { ok: false, err: 'forbidden' };
   var day = Utilities.formatDate(new Date(), 'GMT', 'yyyyMMdd');
   var used = Number(p.getProperty('OCR_' + day) || 0);
   if (used >= OCR_DAILY_MAX) return { ok: false, err: 'limit' };
   p.setProperty('OCR_' + day, String(used + 1));
   var bl = f.getBlob();
-  var model = p.getProperty('GEMINI_MODEL') || 'gemini-2.5-flash';
+  var model = p.getProperty('GEMINI_MODEL') || 'gemini-flash-lite-latest';
   var prompt = 'Đây là ảnh hoá đơn hoặc biên lai (có thể tiếng Thái, Anh hoặc Việt). Trích: ' +
     'desc = tên cửa hàng hoặc nội dung ngắn gọn bằng tiếng Việt (tối đa 60 ký tự); ' +
     'amt = TỔNG số tiền phải trả (số, không dấu phân cách, dùng dấu chấm cho phần thập phân); ' +
@@ -119,10 +120,16 @@ function ocr_(id) {
       }
     }
   };
-  var resp = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
-    method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key },
-    payload: JSON.stringify(body), muteHttpExceptions: true
-  });
+  var resp, tries = 0;
+  do {
+    resp = UrlFetchApp.fetch('https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent', {
+      method: 'post', contentType: 'application/json', headers: { 'x-goog-api-key': key },
+      payload: JSON.stringify(body), muteHttpExceptions: true
+    });
+    var rc = resp.getResponseCode();
+    if (rc !== 503 && rc !== 429 && rc !== 500) break;
+    Utilities.sleep(1500);
+  } while (++tries < 2);
   if (resp.getResponseCode() !== 200) return { ok: false, err: 'gemini ' + resp.getResponseCode() };
   var j = JSON.parse(resp.getContentText());
   var t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;

@@ -266,10 +266,10 @@ var qcm=el('div','qcm');qcm.hidden=true;qcm.setAttribute('role','menu');
 function qcItem(svg,label,fn,soon){var b=el('button','qci');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=svg;b.appendChild(el('span','qct',label));
   if(soon){b.disabled=true;b.appendChild(el('span','qcs','Sắp có'))}else b.addEventListener('click',function(ev){ev.stopPropagation();qcClose();fn()});qcm.appendChild(b)}
 function qcClose(){qcm.hidden=true;qcam.setAttribute('aria-expanded','false')}
-function qcPick(cap){if(qBusy)return;if(cap)qfi.setAttribute('capture','environment');else qfi.removeAttribute('capture');qfi.value='';qfi.click()}
+function qcPick(cap,ai){if(qBusy)return;qAI=!!ai;if(cap)qfi.setAttribute('capture','environment');else qfi.removeAttribute('capture');qfi.value='';qfi.click()}
 qcItem(IC.cam,'Chụp ảnh hoá đơn',function(){qcPick(true)});
 qcItem(IC.img,'Tải ảnh lên từ thư viện',function(){qcPick(false)});
-qcItem('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>','Chụp, AI tự điền',function(){qAI=true;qcPick(true)},!window.aiReceipt);
+qcItem('<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>','Chụp, AI tự điền',function(){qcPick(true,true)},!window.aiReceipt);
 qcam.setAttribute('aria-haspopup','menu');qcam.setAttribute('aria-expanded','false');
 qcam.addEventListener('click',function(ev){ev.stopPropagation();if(qBusy)return;
   if(!qcm.hidden){qcClose();return}

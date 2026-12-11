@@ -484,6 +484,17 @@ input,select,textarea{font-size:16px!important}
 .pbar{grid-column:2 / -1;display:flex;align-items:center;justify-content:flex-end;gap:6px;margin-top:-2px}
 .pth{flex:none;width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer;display:block}
 .pmore{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);box-shadow:0 0 0 1px var(--line);color:var(--mut);font-size:11px;font-weight:700}
+/* thanh cuộn mảnh, chừa góc bo của popup */
+.pmc::-webkit-scrollbar{width:8px}
+.pmc::-webkit-scrollbar-button{display:none;width:0;height:0}
+.pmc::-webkit-scrollbar-track{background:transparent;margin:18px 0}
+.pmc::-webkit-scrollbar-thumb{background:color-mix(in srgb,var(--mut) 45%,transparent);border-radius:8px;border:2px solid transparent;background-clip:padding-box}
+.pmc::-webkit-scrollbar-thumb:hover{background:color-mix(in srgb,var(--mut) 70%,transparent);background-clip:padding-box}
+@supports (-moz-appearance:none){.pmc{scrollbar-width:thin;scrollbar-color:var(--mut) transparent}}
+.tin{display:flex;align-items:center;gap:6px;padding:0 6px;min-height:44px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}
+.tin .tsel{flex:1;min-width:0;min-height:40px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:center;text-align-last:center;appearance:none;-webkit-appearance:none;border-radius:10px;padding:0 4px;cursor:pointer}
+.tin .tsel:focus-visible{outline:2px solid var(--bkk)}
+.tin .tcol{font-weight:800;color:var(--mut);font-size:18px}
 
 /* theme.css — reskin only (design-system.md v0.4: warm cream + sunny yellow). Loaded LAST. No structure/JS changes.
    Remove the <link> to this file in index.html to get the original look back. */
@@ -1374,3 +1385,5 @@ body.kb .totop{display:none}
 [hidden]{display:none!important}
 .typk::-webkit-color-swatch-wrapper{padding:0}
 .typk::-webkit-color-swatch{border:0;border-radius:8px}
+/* ô giờ tuỳ biến: bỏ viền/ nền của selects chung trong popup */
+.pmc .tin .tsel{border:0;background:transparent;min-height:40px;padding:0 4px;width:auto}

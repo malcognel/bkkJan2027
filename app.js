@@ -1136,8 +1136,20 @@ var tsw=el('div','tsw'),tchips=[];
 [['Sáng','06:00','sunrise'],['Trưa','12:00','sun'],['Chiều','15:00','sunset'],['Tối','19:00','moon']].forEach(function(p){
   var b=el('button','tch',p[0]);b.type='button';b.setAttribute('aria-pressed','false');
   b.addEventListener('click',function(){fLbl.value=fLbl.value===p[0]?'':p[0];tsync()});tsw.appendChild(b);tchips.push([p[0],b])});
-var trow=el('div','trow'),tin=el('input','tin');tin.type='time';tin.step=300;tin.setAttribute('aria-label','Chọn giờ cụ thể');
-tin.addEventListener('input',function(){fLbl.value=tin.value||'';tsync()});
+var trow=el('div','trow'),tin=el('div','tin');tin.setAttribute('role','group');tin.setAttribute('aria-label','Chọn giờ cụ thể');
+/* bộ chọn giờ riêng: giờ 00-23, phút bước 5 (thay ô giờ gốc của trình duyệt) */
+var hSel=el('select','tsel'),mSel=el('select','tsel');hSel.setAttribute('aria-label','Giờ');mSel.setAttribute('aria-label','Phút');
+(function(){
+  function opt(sel,v,t){var o=el('option',null,t);o.value=v;sel.appendChild(o)}
+  opt(hSel,'','--');for(var h=0;h<24;h++)opt(hSel,('0'+h).slice(-2),('0'+h).slice(-2));
+  opt(mSel,'','--');for(var m=0;m<60;m+=5)opt(mSel,('0'+m).slice(-2),('0'+m).slice(-2));
+})();
+function tpick(){
+  if(!hSel.value){fLbl.value='';tsync();return}
+  fLbl.value=hSel.value+':'+(mSel.value||'00');tsync();
+}
+hSel.addEventListener('change',tpick);mSel.addEventListener('change',function(){if(!hSel.value)hSel.value='09';tpick()});
+var tcol=el('span','tcol',':');tin.appendChild(hSel);tin.appendChild(tcol);tin.appendChild(mSel);
 var tq=el('div','tq');
 ['07:00','09:00','12:00','14:00','18:00','20:00'].forEach(function(h){var b=el('button','tqb',h);b.type='button';b.addEventListener('click',function(){fLbl.value=h;tsync()});tq.appendChild(b)});
 var tclr=el('button','tclr','Bỏ giờ');tclr.type='button';tclr.addEventListener('click',function(){fLbl.value='';tsync()});
@@ -1146,7 +1158,9 @@ pc.appendChild(tsw);pc.appendChild(trow);pc.appendChild(tq);
 function tsync(){
   var v=fLbl.value.trim(),m=TIME.exec(v);
   tchips.forEach(function(p){var on=v===p[0];p[1].classList.toggle('on',on);p[1].setAttribute('aria-pressed',on?'true':'false')});
-  tin.value=m?('0'+m[1]).slice(-2)+':'+(m[2]||'00'):'';
+  var hv=m?('0'+m[1]).slice(-2):'',mv=m?(m[2]||'00'):'';hSel.value=hv;
+  if(mv&&![].some.call(mSel.options,function(x){return x.value===mv})){var xo=el('option',null,mv);xo.value=mv;mSel.appendChild(xo)}
+  mSel.value=mv;
   Array.prototype.forEach.call(tq.children,function(b){b.classList.toggle('on',b.textContent===v)});
   tclr.hidden=!v;
 }

@@ -247,10 +247,9 @@ function gate(inner){
     var st=document.createElement('style');st.id='gate-css';st.textContent=
 '.gt{position:fixed;inset:0;z-index:99999;overflow:hidden;display:flex;flex-direction:column;font-family:"Baloo 2",system-ui,sans-serif;color:#1F1D1B;background-color:#D9A21B;background-image:repeating-linear-gradient(30deg,rgba(255,255,255,.13) 0 1px,transparent 1px 34px),repeating-linear-gradient(150deg,rgba(255,255,255,.13) 0 1px,transparent 1px 34px)}'+
 '.gt-art{position:relative;flex:1;min-height:200px;overflow:hidden}'+
-'.gt-word{position:absolute;left:0;right:0;top:max(30px,calc(env(safe-area-inset-top) + 18px));text-align:center;font-family:"Lilita One","Baloo 2",system-ui,sans-serif;font-size:min(24vw,100px);line-height:.95;letter-spacing:.03em;transform:rotate(-4deg)}'+
-'.gt-word span{display:inline-block;color:#FFF6DC;text-shadow:1px 1px 0 #E9C46A,2px 2px 0 #E9C46A,3px 3px 0 #E9C46A,4px 4px 0 #C9962A,5px 5px 0 #C9962A,6px 6px 0 #C9962A,7px 7px 0 #C9962A,8px 8px 0 #9C6F12,9px 9px 0 #9C6F12,10px 10px 0 #9C6F12,12px 16px 16px rgba(90,55,0,.35)}'+
-'.gt-word span:nth-child(3n+2){color:#FFD76A}.gt-word span:nth-child(odd){transform:translateY(-3px)}'+
-'.gt-slab{position:absolute;left:50%;bottom:26px;width:min(66%,260px);aspect-ratio:4/3;max-height:calc(100% - 240px);margin-left:calc(min(66%,260px) / -2);border:4px solid #FFF6DC;border-radius:18px;overflow:hidden;transform:rotate(3deg);box-shadow:6px 6px 0 #9C6F12,12px 14px 18px rgba(90,55,0,.4);background:#5B45B0}'+
+'.gt-word{position:absolute;left:50%;top:max(26px,calc(env(safe-area-inset-top) + 14px));width:min(94%,420px);transform:translateX(-50%);filter:drop-shadow(0 8px 10px rgba(90,55,0,.35))}'+
+'.gt-word img{display:block;width:100%;height:auto}'+
+'.gt-slab{position:absolute;left:50%;bottom:26px;width:min(66%,260px);aspect-ratio:4/3;max-height:calc(100% - 270px);margin-left:calc(min(66%,260px) / -2);border:4px solid #FFF6DC;border-radius:18px;overflow:hidden;transform:rotate(3deg);box-shadow:6px 6px 0 #9C6F12,12px 14px 18px rgba(90,55,0,.4);background:#5B45B0}'+
 '.gt-slab i{position:absolute;inset:0;background-size:cover;opacity:0;transform:scale(1.1);transition:opacity 1.2s ease,transform 7s ease-out}.gt-slab i.on{opacity:1;transform:scale(1)}'+
 '.gt-st{position:absolute;z-index:2;font-size:34px;filter:drop-shadow(3px 5px 3px rgba(90,55,0,.4));animation:gtfloat 5s ease-in-out infinite}'+
 '@keyframes gtfloat{50%{transform:translateY(-8px) rotate(5deg)}}'+
@@ -274,13 +273,13 @@ function gate(inner){
 '.gt-names button:active{transform:scale(.96)}'+
 '.gt-foot{margin-top:8px;text-align:center;font-size:12.5px;font-weight:600;color:#9a938b}'+
 '@media (prefers-reduced-motion:reduce){.gt-st{animation:none}.gt-slab i{transition:none}}'+
-'@media (max-height:660px){.gt-st,.gt-foot{display:none}.gt-word{font-size:min(17vw,70px)}.gt-slab{max-height:calc(100% - 150px)}}';
+'@media (max-height:660px){.gt-st,.gt-foot{display:none}.gt-word{width:min(80%,320px)}.gt-slab{max-height:calc(100% - 200px)}}';
     document.head.appendChild(st);
   }
   var o=document.createElement('div');o.className='gt';
   var imgs=GATE_IMGS.map(function(m,i){return '<i'+(i?'':' class="on"')+' style="background-image:url(img/'+m[0]+'.webp);background-position:'+m[1]+'"></i>'}).join('');
-  var sticks=[['🛺','left:5%;bottom:34px','0s'],['🐘','right:4%;bottom:46px','1.2s'],['🛕','right:7%;top:200px;font-size:32px','2.4s'],['🛵','left:6%;top:196px;font-size:30px','.6s']];
-  var word='THAI<br>LAND'.split('').length&&['THAI','LAND'].map(function(w){return w.split('').map(function(c){return '<span>'+c+'</span>'}).join('')}).join('<br>');
+  var sticks=[];
+  var word='<img src="img/thailand-logo.webp" alt="Thailand" width="628" height="337">';
   o.innerHTML='<div class="gt-art"><div class="gt-word" aria-hidden="true">'+word+'</div>'+
     sticks.map(function(x){return '<span class="gt-st" aria-hidden="true" style="'+x[1]+';animation-delay:'+x[2]+'">'+x[0]+'</span>'}).join('')+
     '<div class="gt-slab" aria-hidden="true">'+imgs+'</div><div class="gt-dots" aria-hidden="true">'+GATE_IMGS.map(function(m,i){return '<b'+(i?'':' class="on"')+'></b>'}).join('')+'</div></div>'+

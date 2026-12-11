@@ -244,13 +244,13 @@ var GATE_DEF=[{f:'img/stamp-chua.webp',bg:'#FFCB5E',fit:'contain'},{f:'img/stamp
 var GK='bkk-gate';
 function gateList(){
   try{var a=JSON.parse(localStorage.getItem(GK)||'null');
-    if(Array.isArray(a)){a=a.filter(function(x){return x&&(typeof x.u==='string'&&/^data:image\//.test(x.u)||typeof x.f==='string'&&/^img\/[\w.-]+$/.test(x.f))}).slice(0,8);if(a.length)return a}}catch(e){}
+    if(Array.isArray(a)){a=a.filter(function(x){return x&&(typeof x.u==='string'&&/^data:image\//.test(x.u)||typeof x.f==='string'&&/^img\/[\w.-]+$/.test(x.f))}).slice(0,20);if(a.length)return a}}catch(e){}
   return GATE_DEF.slice();
 }
-/* danh sách ảnh màn khoá: lưu trên máy này (localStorage), sửa trong menu người dùng */
-window.BKKGate={DEF:GATE_DEF,get:gateList,max:8,
-  set:function(l){try{localStorage.setItem(GK,JSON.stringify(l));return true}catch(e){return false}},
-  reset:function(){try{localStorage.removeItem(GK)}catch(e){}}};
+/* ảnh màn khoá = album "Màn khoá" trong gallery.js (đồng bộ mọi máy); đây chỉ là bản nhớ đệm trên máy để hiện được trước khi nhập mật khẩu */
+window.BKKGate={get:gateList,
+  raw:function(){try{var a=JSON.parse(localStorage.getItem(GK)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}},
+  save:function(l){try{localStorage.setItem(GK,JSON.stringify(l));return true}catch(e){return false}}};
 function gate(inner,foot){
   if(!document.getElementById('gate-css')){
     try{var fl=document.createElement('link');fl.rel='stylesheet';fl.href='https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap';document.head.appendChild(fl)}catch(e){}

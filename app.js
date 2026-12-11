@@ -872,7 +872,7 @@ function itemsFor(d){
 var daysEl=document.getElementById('days');
 var pst=el('p','pst','Đang kết nối…');
 if(daysEl)daysEl.parentNode.insertBefore(pst,daysEl);
-function setStatus(m){pst.textContent=m==='db'?'Mục đi chơi đồng bộ chung: bấm vào từng mục để sửa, thêm link TikTok và ảnh kỉ niệm.':m==='local'?'Mục đi chơi chỉ lưu trên máy này, chưa đồng bộ với mọi người.':'Đang kết nối…'}
+function setStatus(m){pst.textContent=m==='db'?'':m==='local'?'Mục đi chơi chỉ lưu trên máy này, chưa đồng bộ với mọi người.':'Đang kết nối…';pst.hidden=!pst.textContent}
 
 Object.keys(D).forEach(function(d){
   var card=document.getElementById('d'+d);if(!card)return;

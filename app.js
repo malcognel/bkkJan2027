@@ -97,7 +97,20 @@ var cvOut=el('output','cv-out','0');cvOut.setAttribute('aria-live','polite');
 var cvCol=el('div','cv-col'),cvSp=el('div','cv-sp'),cvN=5;try{var cn0=+localStorage.getItem('bkk-cvn');if(cn0>=2&&cn0<=12)cvN=cn0}catch(e){}
 var cvSn=el('button','cv-sn');cvSn.type='button';cvSn.title='Chạm để đổi số người chia';
 var cvSv=el('span','cv-sv');cvSp.appendChild(cvSn);cvSp.appendChild(el('span',null,' = '));cvSp.appendChild(cvSv);
-cvSn.addEventListener('click',function(e){e.preventDefault();cvN=cvN>=12?2:cvN+1;try{localStorage.setItem('bkk-cvn',String(cvN))}catch(x){}paintConv()});
+cvSn.addEventListener('click',function(e){
+  e.preventDefault();
+  var ov=el('div','plsh'),bx=el('div','plsb');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Chọn số người chia');
+  bx.appendChild(el('h3',null,'Chia cho bao nhiêu người?'));
+  function close(){ov.remove()}
+  for(var n=2;n<=12;n++)(function(n){
+    var b=el('button','plso'+(n===cvN?' on':''));b.type='button';b.appendChild(el('b',null,n+' người'));
+    b.addEventListener('click',function(){cvN=n;try{localStorage.setItem('bkk-cvn',String(cvN))}catch(x){}paintConv();close()});
+    bx.appendChild(b);
+  })(n);
+  ov.appendChild(bx);ov.addEventListener('click',function(ev){if(ev.target===ov)close()});
+  document.body.appendChild(ov);
+  var on=bx.querySelector('.on');if(on)on.scrollIntoView({block:'center'});
+});
 cvCol.appendChild(cvOut);cvCol.appendChild(cvSp);cvP2.appendChild(cvCol);
 cvTop.appendChild(cvT1);cvTop.appendChild(cvP1);cvBot.appendChild(cvT2);cvBot.appendChild(cvP2);
 var cvSw=el('button','cv-sw');cvSw.type='button';cvSw.setAttribute('aria-label','Đổi chiều quy đổi');

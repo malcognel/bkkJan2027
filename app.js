@@ -1178,7 +1178,15 @@ function twSet(v){
 twClr.addEventListener('click',function(){fLbl.value='';tddClose();tsync()});
 twOk.addEventListener('click',function(){twRead();tddClose()});
 tdd.addEventListener('pointerdown',function(e){e.stopPropagation()});
+/* điện thoại/máy cảm ứng: dùng luôn bánh xe giờ gốc của hệ điều hành (ô giờ trong suốt phủ lên ô Giờ) */
+var tNat=null,tfw=el('div','tfw'),tfc=el('button','tfc');
+if(window.matchMedia&&matchMedia('(pointer:coarse)').matches){
+  tNat=el('input','tnat');tNat.type='time';tNat.step=60;tNat.setAttribute('aria-label','Chọn giờ');
+  tNat.addEventListener('change',function(){fLbl.value=tNat.value||'';tsync()});
+  tfc.type='button';tfc.textContent='×';tfc.setAttribute('aria-label','Bỏ giờ');tfc.addEventListener('click',function(){fLbl.value='';tsync()});
+}
 function tddOpen(){
+  if(tNat)return;
   if(!tdd.hidden)return;tdd.hidden=false;twIn=false;
   twSet(fLbl.value);
   try{tdd.scrollIntoView({block:'nearest'})}catch(e){}
@@ -1193,6 +1201,7 @@ for(var hh=0,HRS=[];hh<24;hh++)HRS.push(('0'+hh).slice(-2)+':00');
 HRS.forEach(function(h){var b=el('button','tqb',h);b.type='button';b.addEventListener('click',function(){fLbl.value=fLbl.value.trim()===h?'':h;tsync()});tq.appendChild(b)});
 function tsync(){
   var v=fLbl.value.trim();
+  if(tNat){var mn=TIME.exec(v);tNat.value=mn?('0'+mn[1]).slice(-2)+':'+(mn[2]||'00'):'';tfc.hidden=!v}
   var on=null;Array.prototype.forEach.call(tq.children,function(b){var f=b.textContent===v;b.classList.toggle('on',f);if(f)on=b});
   /* cuộn hàng giờ để ô đang chọn (hoặc 07:00 nếu chưa chọn) hiện ra */
   var tgt=on||tq.children[7];if(tgt&&tq.clientWidth){var l=tgt.offsetLeft-tq.offsetLeft-(tq.clientWidth-tgt.offsetWidth)/2;tq.scrollLeft=Math.max(0,l)}
@@ -1286,7 +1295,7 @@ var pmBody=el('div','pmbody');
   var phr=el('div','phrow');phr.appendChild(albBtns);phr.appendChild(pal);
   sec('Làm gì',[fText]);
   var pg=el('div','pgrid'),c1=el('div','pcol'),c2=el('div','pcol');
-  c1.appendChild(lLbl);c1.appendChild(fLbl);c1.appendChild(tdd);c2.appendChild(lGm);c2.appendChild(fGm);pg.appendChild(c1);pg.appendChild(c2);
+  tfw.appendChild(fLbl);if(tNat){tfw.appendChild(tNat);tfw.appendChild(tfc)}c1.appendChild(lLbl);c1.appendChild(tfw);c1.appendChild(tdd);c2.appendChild(lGm);c2.appendChild(fGm);pg.appendChild(c1);pg.appendChild(c2);
   sec('Giờ & địa điểm',[pg]);
   sec('Loại',[tyBox,tyEd]);
   sec('Ảnh kỉ niệm',[phr]);
@@ -2789,8 +2798,17 @@ function openAlbum(pg){
   tw.appendChild(tt);tw.appendChild(sb);var x=btn('gl-x','✕');x.setAttribute('aria-label','Đóng album');
   hd.appendChild(tw);hd.appendChild(x);
   var tb=el('div','gl-tb'),bd=el('div','gl-bd'),grid=el('div','gl-grid');grid.setAttribute('role','list');
-  var add=btn('gl-btn gl-pri','＋ Thêm ảnh',function(){openAdd(pg)});
-  tb.appendChild(add);tb.appendChild(el('span','gl-tbh','Giữ và kéo ảnh để đổi thứ tự'));
+  var HINT='Giữ và kéo ảnh để đổi thứ tự',tbh=el('span','gl-tbh',HINT);tbh.setAttribute('role','status');
+  /* hai nút ngay trên album: chụp ảnh / tải lên (chọn nhiều ảnh) */
+  var camIn=fileInput(true,false,function(f){
+    tbh.textContent='Đang xử lý ảnh…';
+    shrink(f[0]).then(function(b){return blobToData(b).then(function(d){tbh.textContent=HINT;openEdit(pg,null,{blob:b,data:d})})})
+      .catch(function(){tbh.textContent='Không mở được ảnh này.'});
+  });
+  var upIn=fileInput(false,true,function(files){bulkAdd(pg,files,tbh,{close:function(){tbh.textContent=HINT}})});
+  var add=btn('gl-btn gl-pri','Chụp ảnh',function(){camIn.click()});
+  var add2=btn('gl-btn gl-pri','Tải lên',function(){upIn.click()});
+  tb.appendChild(add);tb.appendChild(add2);tb.appendChild(camIn);tb.appendChild(upIn);tb.appendChild(tbh);
   var ft=el('div','gl-ft'),done=btn('gl-btn gl-pri','Xong');ft.appendChild(done);
   bd.appendChild(grid);box.appendChild(hd);box.appendChild(tb);box.appendChild(bd);box.appendChild(ft);ov.appendChild(box);
   var L=layer(ov,function(){AL=null},add);
@@ -2805,7 +2823,7 @@ function paintAlbum(){
   g.textContent='';
   AL.sub.textContent=list.length?list.length+' ảnh':'Chưa có ảnh';
   if(!list.length){
-    var em=el('div','gl-empty');em.appendChild(el('b',null,'Album trống'));em.appendChild(el('small',null,'Bấm “＋ Thêm ảnh” để chụp hoặc tải lên.'));g.appendChild(em);return;
+    var em=el('div','gl-empty');em.appendChild(el('b',null,'Album trống'));em.appendChild(el('small',null,'Bấm “Chụp ảnh” hoặc “Tải lên” ở trên để thêm ảnh.'));g.appendChild(em);return;
   }
   list.forEach(function(it,i){g.appendChild(tile(pg,it,i,list.length))});
 }
@@ -2818,7 +2836,7 @@ function tile(pg,it,i,n){
   m.addEventListener('keydown',function(e){if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();move(pg,it.id,e.key==='ArrowLeft'?-1:1)}});
   t.appendChild(m);
   var e=btn('gl-te','✎',function(){openEdit(pg,it)});e.setAttribute('aria-label','Sửa ảnh '+(it.title||i+1));t.appendChild(e);
-  if(pg==='v-khoa'){
+  {
     var x=btn('gl-tx','✕',function(){
       var prev=DOCS[it.id]?JSON.parse(JSON.stringify(DOCS[it.id])):null;
       BKKUX.del({title:'Xoá ảnh này khỏi album?',text:'Ảnh tải lên từ album này cũng sẽ mất khỏi Media.',done:'Đã xoá ảnh khỏi album.',run:function(){

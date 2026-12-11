@@ -998,7 +998,7 @@ function placeCard(it){
   if(it.note)b.appendChild(el('p',/^⚠/.test(it.note)?'plw':null,it.note));
   var ml=mapLinks(it),f=el('div','plf');
   function ib(cls,href,label,svg){
-    var a=el(href?'a':'span','plbtn '+cls);a.setAttribute('aria-label',label);a.title=label;a.innerHTML=ic(svg,17);
+    var a=el(href?'a':'span','plbtn '+cls);a.setAttribute('aria-label',label);a.title=label;a.innerHTML=ic(svg,18);
     if(href){a.href=href;a.target='_blank';a.rel='noopener noreferrer';['click','pointerdown'].forEach(function(e){a.addEventListener(e,function(ev){ev.stopPropagation()})})}
     else a.setAttribute('aria-disabled','true');
     return a;

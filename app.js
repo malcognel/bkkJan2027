@@ -2561,6 +2561,15 @@ function tile(pg,it,i,n){
   m.addEventListener('keydown',function(e){if(e.altKey&&(e.key==='ArrowLeft'||e.key==='ArrowRight')){e.preventDefault();move(pg,it.id,e.key==='ArrowLeft'?-1:1)}});
   t.appendChild(m);
   var e=btn('gl-te','✎',function(){openEdit(pg,it)});e.setAttribute('aria-label','Sửa ảnh '+(it.title||i+1));t.appendChild(e);
+  if(pg==='v-khoa'){
+    var x=btn('gl-tx','✕',function(){
+      var prev=DOCS[it.id]?JSON.parse(JSON.stringify(DOCS[it.id])):null;
+      BKKUX.del({title:'Xoá ảnh này khỏi album?',text:'Ảnh tải lên từ album này cũng sẽ mất khỏi Media.',done:'Đã xoá ảnh khỏi album.',run:function(){
+        return drop(it).then(function(){var rs=mdrop([it.img],'album',it.pg);return function(){rs();return put(it.id,it.def?Object.assign({},prev||{},{del:0}):prev)}});
+      }});
+    });
+    x.setAttribute('aria-label','Xoá ảnh '+(it.title||i+1));t.appendChild(x);
+  }
   dragify(t,pg);
   return t;
 }
@@ -2578,7 +2587,7 @@ function dragify(t,pg){
   var st=null;
   function lift(e){st.on=true;t._moved=true;t.classList.add('lift');if(navigator.vibrate)try{navigator.vibrate(15)}catch(x){}}
   t.addEventListener('pointerdown',function(e){
-    if(e.target.closest('.gl-te'))return;
+    if(e.target.closest('.gl-te,.gl-tx'))return;
     var r=t.getBoundingClientRect(),touch=e.pointerType==='touch';
     st={x:e.clientX,y:e.clientY,gx:e.clientX-r.left,gy:e.clientY-r.top,on:false,touch:touch,id:e.pointerId,tm:null};
     t._moved=false;

@@ -167,7 +167,7 @@ window.BKKUX={confirm:confirmBox,toast:toast,del:del,swipe:swipe,notice:notice,h
 })();
 
 /* header: luôn là lớp phủ trên cùng (không chiếm chỗ), #views chừa đệm trên bằng đúng chiều cao header.
-   Kéo xuống thì mờ dần 0,5s (nội dung đã nằm sẵn bên dưới, không còn dải trống); kéo lên ~2 giây thì hiện lại; về đầu trang hiện ngay. */
+   Kéo xuống thì mờ dần 0,5s (nội dung đã nằm sẵn bên dưới, không còn dải trống); chỉ hiện lại khi về đầu trang (không hiện giữa chừng để khỏi che thanh công cụ dính). */
 (function(){
 function init(){
   var bar=document.querySelector('header.bar'),vs=document.getElementById('views');if(!bar||!vs)return;
@@ -186,7 +186,6 @@ function init(){
     var y=vs.scrollTop,d=y-last;last=y;
     if(y<8){show();return}
     if(d>2){clearTimeout(tm);tm=null;if(y>40)hide();return}
-    if(d<-2&&hidden&&!tm){tm=setTimeout(show,2000)}
   },{passive:true});
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();

@@ -471,6 +471,16 @@ input,select,textarea{font-size:16px!important}
 
 .tic{margin-right:6px;vertical-align:-3px;color:var(--mut)}
 .slot i{display:inline-flex;vertical-align:-2px;margin-right:3px;font-style:normal;color:var(--mut)}
+.pacts{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:8px;align-self:stretch;min-height:44px}
+.qadd{all:unset;box-sizing:border-box;flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--bg);border:1px solid var(--line);color:var(--mut);cursor:pointer;margin-top:auto;-webkit-tap-highlight-color:transparent}
+.qadd svg{flex:none;width:16px;height:16px;pointer-events:none}
+.qadd:active{transform:scale(.92)}
+.qadd:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.qpm{position:fixed;z-index:60;min-width:190px;padding:6px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:0 8px 28px rgba(0,0,0,.2)}
+.qpm[hidden]{display:none}
+.qpi{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:10px;width:100%;padding:11px 12px;border-radius:10px;font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.qpi:active,.qpi:hover{background:var(--bg)}
+.qpi svg{width:18px;height:18px;flex:none}
 
 /* theme.css — reskin only (design-system.md v0.4: warm cream + sunny yellow). Loaded LAST. No structure/JS changes.
    Remove the <link> to this file in index.html to get the original look back. */
@@ -1141,8 +1151,7 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .pck{all:unset;box-sizing:border-box;width:26px;height:26px;margin-top:2px;border-radius:50%;border:2px solid var(--mut);display:flex;align-items:center;justify-content:center;color:transparent;cursor:pointer}
 .pck.on{background:var(--sun);border-color:var(--sun);color:var(--on-sun)}
 .pck:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
-.prw.dn .pr{opacity:.6}
-.prw.dn .t{text-decoration:line-through}
+.prw.dn .t,.prw.dn .slot,.prw.dn .px{opacity:.55}
 .padd{display:flex;justify-content:center;width:100%;box-sizing:border-box;border:1.5px dashed var(--line);border-radius:var(--r-lg);padding:13px;margin-top:0;font-size:14px}
 .pall .strip{display:none}
 .pall .day{display:block;margin-bottom:20px}
@@ -1285,7 +1294,6 @@ body:has(.pm:not([hidden])) .fab{display:none}
 .prw.dn .tlr::after{background:var(--sun)}
 .cw{position:relative;overflow:hidden;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--card);box-shadow:var(--shadow-sm);min-width:0}
 .pl .pr{grid-template-columns:28px minmax(0,1fr) 28px;gap:10px;border-radius:0}
-.pl .prw.dn .pr{opacity:.6}
 .pl .prw.dn .tlt{opacity:.6}
 @media (max-width:599px){
   .pl .pr .t small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}

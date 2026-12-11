@@ -921,7 +921,14 @@ function renderDay(d){
     ck.addEventListener('click',function(ev){ev.stopPropagation();toggleDone(it)});
     ck.addEventListener('pointerdown',function(ev){ev.stopPropagation()});
     if(it.done)w.classList.add('dn');
-    r.appendChild(ck);r.appendChild(t);r.appendChild(gr);
+    var pa=el('div','pacts');pa.appendChild(gr);
+    if(AS){
+      var qa=el('button','qadd');qa.type='button';qa.setAttribute('aria-label','Thêm ảnh kỉ niệm cho mục: '+it.text);qa.title='Thêm ảnh';qa.innerHTML=IC.cam;
+      ['click','pointerdown','keydown'].forEach(function(e){qa.addEventListener(e,function(ev){ev.stopPropagation()})});
+      qa.addEventListener('click',function(){quickMenu(qa,it)});
+      pa.appendChild(qa);
+    }
+    r.appendChild(ck);r.appendChild(t);r.appendChild(pa);
     var tt=el('div','tlt');tt.appendChild(sl);
     var rl=el('div','tlr');
     w.style.setProperty('--dot',tyN?tyN.c:'var(--bkk)');
@@ -1262,6 +1269,40 @@ async function upload(files){
   if(cur===me)pme.textContent=fail?'Có '+fail+' ảnh không tải được.':over?'Tối đa '+MAXP+' ảnh mỗi mục.':'';
 }
 
+/* thêm nhanh ảnh vào mục ngay trên thẻ: menu nhỏ Chụp / Thư viện */
+var qm=el('div','qpm');qm.hidden=true;qm.setAttribute('role','menu');
+var qIt=null,qBusy=false;
+var qCam=el('input');qCam.type='file';qCam.accept='image/*';qCam.setAttribute('capture','environment');qCam.hidden=true;
+var qLib=el('input');qLib.type='file';qLib.accept='image/*';qLib.multiple=true;qLib.hidden=true;
+function qItem(label,svg,inp){var b=el('button','qpi');b.type='button';b.setAttribute('role','menuitem');b.innerHTML=svg+'<span></span>';b.lastChild.textContent=label;b.addEventListener('click',function(){var t=qIt;qClose();qIt=t;inp.value='';inp.click()});return b}
+qm.appendChild(qItem('Chụp ảnh',IC.cam,qCam));qm.appendChild(qItem('Chọn từ thư viện',IC.img,qLib));
+document.body.appendChild(qm);document.body.appendChild(qCam);document.body.appendChild(qLib);
+function qClose(){qm.hidden=true;qIt=null}
+function quickMenu(btn,it){
+  if(!qm.hidden&&qIt&&qIt.id===it.id){qClose();return}
+  if(!ready){say('Đang kết nối, thử lại sau vài giây.');return}
+  qIt=it;qm.hidden=false;
+  var r=btn.getBoundingClientRect(),w=qm.offsetWidth||190,h=qm.offsetHeight||96;
+  var left=Math.max(8,Math.min(innerWidth-w-8,r.right-w)),top=r.top-h-8;if(top<8)top=r.bottom+8;
+  qm.style.left=left+'px';qm.style.top=top+'px';
+}
+document.addEventListener('pointerdown',function(ev){if(!qm.hidden&&!qm.contains(ev.target)&&!(ev.target.closest&&ev.target.closest('.qadd')))qClose()},true);
+document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!qm.hidden)qClose()});
+window.addEventListener('scroll',function(){if(!qm.hidden)qClose()},true);
+async function quickUpload(it,files){
+  if(!AS||!it||qBusy)return;
+  qBusy=true;say('Đang tải ảnh…');
+  var cur0=(itemsFor(it.day).filter(function(x){return x.id===it.id})[0]||it),ids=(cur0.photos||[]).filter(okId).slice(),fail=0,over=0;
+  for(var k=0;k<files.length;k++){
+    if(ids.length>=MAXP){over++;continue}
+    try{var b=await shrink(files[k]);var r=await AS.upload(b,{from:'lich'});ids.push(r.id)}catch(e){fail++}
+  }
+  qBusy=false;
+  if(ids.length!==(cur0.photos||[]).filter(okId).length){saveMeta(cur0,{photos:ids});renderAll()}
+  say(fail?'Có '+fail+' ảnh không tải được.':over?'Tối đa '+MAXP+' ảnh mỗi mục.':'Đã thêm ảnh vào mục.');
+}
+[qCam,qLib].forEach(function(i){i.addEventListener('change',function(){var t=qIt;qIt=null;if(t&&i.files&&i.files.length)quickUpload(t,Array.prototype.slice.call(i.files))})});
+
 function persist(id,o){
   if(db){
     try{db.collection('plan').doc(id).set(o).catch(function(){pst.textContent='Không lưu được. Có thể bạn chưa có quyền ghi: nhờ chủ lịch cấp quyền Contributor.'})}
@@ -1384,6 +1425,7 @@ renderAll();
 setTimeout(function(){if(!ready){lsGet();ready=true;setStatus('local');renderAll()}},8000);
 (async function(){
   try{if(window.claude&&window.claude.use)AS=await window.claude.use('assets')}catch(e){}
+  if(AS&&ready)renderAll();
 })();
 (async function(){
   var d=null;

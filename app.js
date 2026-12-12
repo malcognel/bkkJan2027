@@ -1345,7 +1345,7 @@ var pm=el('div','pm');pm.hidden=true;pm.setAttribute('role','dialog');pm.setAttr
 var pc=el('div','pmc');pm.appendChild(pc);
 var ph=el('div','pmh'),pt=el('b');var px0=el('button','pmx','×');px0.type='button';px0.setAttribute('aria-label','Đóng');
 ph.appendChild(pt);ph.appendChild(px0);pc.appendChild(ph);
-function fld(lbl,node){var l=el('label',null,lbl);pc.appendChild(l);pc.appendChild(node);l.addEventListener('click',function(){node.focus&&node.focus()});return node}
+function fld(lbl,node){var l=el('label',null,lbl);pc.appendChild(l);pc.appendChild(node);l.addEventListener('click',function(){if(node.tagName==='SELECT'&&window.matchMedia&&matchMedia('(pointer:coarse)').matches)return;node.focus&&node.focus()});return node}
 var fText=el('input');fText.type='text';fText.maxLength=120;fText.placeholder='Vd: Ăn tối ở chợ đêm';fld('Làm gì',fText);
 var fLbl=el('input');fLbl.type='text';fLbl.maxLength=20;fLbl.placeholder='14:30';fLbl.setAttribute('inputmode','numeric');fLbl.setAttribute('autocomplete','off');
 fld('Giờ',fLbl);

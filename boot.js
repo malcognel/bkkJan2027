@@ -263,7 +263,8 @@ function title(sel){
   return 'Chọn';
 }
 var cur=null;
-function close(){if(!cur)return;var o=cur;cur=null;o.ov.remove();document.removeEventListener('keydown',o.key,true);try{o.sel.focus({preventScroll:true})}catch(e){}}
+function close(){if(!cur)return;var o=cur;cur=null;o.ov.remove();document.removeEventListener('keydown',o.key,true);/* chạm (điện thoại): không focus lại <select>, vì iOS sẽ bật thêm hộp chọn gốc màu xám sau bảng trắng */
+  if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches)){try{o.sel.focus({preventScroll:true})}catch(e){}}}
 function open(sel){
   if(cur||sel.disabled)return;
   var opts=[].slice.call(sel.options).filter(function(o){return !o.disabled&&!o.hidden});

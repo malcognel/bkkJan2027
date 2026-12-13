@@ -1718,33 +1718,3 @@ body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;ba
   .um-ov,.gl-ov,.td-ov,.ux-ov,.plsh,.pm,.cpk,.bkov{background:rgba(30,18,70,.6)}
 }
 .strip{background:var(--card-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border-bottom:1px solid var(--gb)}
-.hnav{background:var(--card-hi);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur)}
-.tm-it{background:var(--card)}
-/* tối: header vàng đậm hơn để chữ tối vẫn đọc rõ */
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bar{background:linear-gradient(135deg,rgba(255,208,96,.96),rgba(253,185,43,.9));box-shadow:inset 0 -1px 0 rgba(255,255,255,.35),0 8px 28px rgba(0,0,0,.35)}}
-:root[data-theme="dark"] .bar{background:linear-gradient(135deg,rgba(255,208,96,.96),rgba(253,185,43,.9));box-shadow:inset 0 -1px 0 rgba(255,255,255,.35),0 8px 28px rgba(0,0,0,.35)}
-
-/* ===== NÚT KÍNH: trong suốt như reference, chỉ pha chút màu (vàng = nút chính, tím = nút lưu) ===== */
-:root{--btn-ink:#2B2100;--btn-y1:rgba(255,222,130,.62);--btn-y2:rgba(253,185,43,.40);--btn-ys:rgba(253,185,43,.30);
-  --btn-p1:rgba(150,118,255,.50);--btn-p2:rgba(100,72,210,.40);--btn-pink:#241552}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--btn-ink:#FFF1C9;--btn-y1:rgba(255,222,130,.58);--btn-y2:rgba(253,185,43,.36);--btn-ys:rgba(253,185,43,.28);--btn-p1:rgba(170,140,255,.42);--btn-p2:rgba(120,90,230,.30);--btn-pink:#fff}}
-:root[data-theme="dark"]{--btn-ink:#FFF1C9;--btn-y1:rgba(255,222,130,.58);--btn-y2:rgba(253,185,43,.36);--btn-ys:rgba(253,185,43,.28);--btn-p1:rgba(170,140,255,.42);--btn-p2:rgba(120,90,230,.30);--btn-pink:#fff}
-:root .tab.on,:root .tdb,:root .fab,:root .dvf .btn,:root .shh-r .btn,:root .qb,:root .qbd,:root .pill.on,:root .gl-btn.gl-pri,:root .td-chip.on,:root .td-chip[aria-pressed="true"],:root .td-ab,:root .tm-go,:root .tm-g,:root .segc button.on,:root .sphb,:root .pseg button.on,:root .pbt .pb1,:root .ptop .pchip:first-child,:root .tch.on,:root .tqb.on,:root .hnav button.on,:root .pm .tdi.on,:root .pladd,:root .ux-y,:root .pill.on{
-  background:linear-gradient(180deg,var(--btn-y1),var(--btn-y2));color:var(--btn-ink);
-  border:1px solid var(--gb);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.65),0 6px 18px var(--btn-ys);text-shadow:none}
-:root .btn,:root .plfd{
-  background:linear-gradient(180deg,var(--btn-p1),var(--btn-p2));color:var(--ink);
-  border:1px solid var(--gb);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 18px rgba(100,72,210,.25)}
-/* nút nằm trên ảnh: vàng đậm hơn một chút để chữ vẫn rõ */
-:root .pbt .pb1,:root .ptop .pchip:first-child{background:linear-gradient(180deg,rgba(255,214,107,.86),rgba(253,185,43,.74));color:#2B2100}
-/* thẻ đổi tiền ฿⇄₫ */
-:root .cv-b .cv-t,:root .cv-b .cv-p{background:linear-gradient(180deg,var(--btn-y1),var(--btn-y2));color:var(--btn-ink);border:1px solid var(--gb);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-:root .cv-b .cv-p input,:root .cv-b .cv-p *{color:inherit}
-:root .cv-sw{background:linear-gradient(180deg,var(--btn-p1),var(--btn-p2));color:var(--ink);border:1px solid var(--gb);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
-/* hình nền: img/bg.webp (gradient cam–hồng–xanh); tối thì phủ tím đậm để vẫn là chế độ tối */
-:root{--aur:linear-gradient(rgba(255,255,255,.06),rgba(255,255,255,.06)),url(img/bg.webp) center/cover no-repeat,#B6CDE8}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--aur:linear-gradient(rgba(24,16,52,.78),rgba(20,13,44,.86)),url(img/bg.webp) center/cover no-repeat,#130F26}}
-:root[data-theme="dark"]{--aur:linear-gradient(rgba(24,16,52,.78),rgba(20,13,44,.86)),url(img/bg.webp) center/cover no-repeat,#130F26}
-.bar{background:linear-gradient(135deg,rgba(255,214,107,.94),rgba(253,185,43,.86))}

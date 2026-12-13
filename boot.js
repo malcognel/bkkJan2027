@@ -306,10 +306,13 @@ function init(){
     var t=e.target;
     if(t&&t.tagName==='SELECT'&&t.dataset.ps){e.preventDefault();return}
     var x=e.clientX,y=e.clientY;if(!x&&!y)return;
+    /* chạm vào nút/link/ô nhập thì không phải bấm vào select (select khuất sau thanh Lưu vẫn trùng toạ độ) */
+    if(t&&t.closest&&t.closest('button,a,input,textarea,[role="button"]'))return;
     var all=document.querySelectorAll('select[data-ps]');
     for(var i=0;i<all.length;i++){
       var s=all[i];if(s.disabled||!s.offsetParent&&getComputedStyle(s).position!=='fixed')continue;
       var r=s.getBoundingClientRect();if(!r.width||!r.height)continue;
+      if(t&&s.parentNode&&!s.parentNode.contains(t))continue;
       if(x>=r.left&&x<=r.right&&y>=r.top&&y<=r.bottom){e.preventDefault();open(s);return}
     }
   },true);

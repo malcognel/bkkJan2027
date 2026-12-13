@@ -833,7 +833,9 @@ setTimeout(function(){if(!done&&S.mode==='wait'){S.exp=[];lsGet();ri.value=S.rat
 ;
 (function(){
 var D=window.DAYS;if(!D)return;
-var ov={},db=null,AS=null,ready=false,cur=null,busy=false,boxes={},MAXP=20;
+var ov={},db=null,AS=null,ready=false,cur=null,busy=false,boxes={},MAXP=20,PEND={},upN=0;
+function isTmp(s){return String(s).indexOf('tmp_')===0}
+function mkTmp(f){var t='tmp_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);try{if(window.BKKLocal)BKKLocal.set(t,URL.createObjectURL(f))}catch(e){}return t}
 var SVG='<svg viewBox="0 0 24 24" width="%S%" height="%S%" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 function ic(p,s){return SVG.replace(/%S%/g,s||20)+p+'</svg>'}
 var IC={
@@ -884,7 +886,7 @@ function itemsFor(d){
     var o=ov[id];if(id.charAt(0)!=='n'||!o||+o.day!==+d||o.del)return;
     var sp2=splitIc(o.text||'');out.push({id:id,day:d,base:false,type:typeOf(o,null),ic:sp2[0],lbl:o.lbl||'',text:stripEmo(sp2[1]),note:o.note||'',tiktok:o.tiktok||'',gmaps:o.gmaps||'',photos:Array.isArray(o.photos)?o.photos:[],pm:(o.pm&&typeof o.pm==='object')?o.pm:{},area:typeof o.area==='string'?o.area:'',ord:1000+(o.t||0)/1e13,pos:o.pos,done:!!o.done});
   });
-  out.forEach(function(x){x.p=(typeof x.pos==='number')?x.pos:key(x.lbl)*1000+x.ord});
+  out.forEach(function(x){x.p=(typeof x.pos==='number')?x.pos:key(x.lbl)*1000+x.ord;if(PEND[x.id]&&PEND[x.id].length)x.photos=x.photos.concat(PEND[x.id])});
   out.sort(function(a,b){return a.p-b.p||a.ord-b.ord});
   return out;
 }
@@ -1192,7 +1194,7 @@ function askRemove(it,after){
   if(!ready)return;
   var prev=ov[it.id]?JSON.parse(JSON.stringify(ov[it.id])):null;
   BKKUX.del({title:'Xoá mục này?',text:it.text||'(chưa đặt tên)',done:'Đã xoá mục.',run:function(){
-    removeItem(it);if(after)after();var rs=mdrop(it.photos||[],'lich');
+    removeItem(it);if(after)after();var rs=mdrop((it.photos||[]).filter(function(x){return !isTmp(x)}),'lich');
     return function(){
       rs();
       if(prev){ov[it.id]=prev;persist(it.id,prev)}
@@ -1669,32 +1671,51 @@ document.addEventListener('keydown',function(ev){
 function shrink(file){return new Promise(function(res,rej){
   var u=URL.createObjectURL(file),im=new Image();
   im.onload=function(){
-    var m=2000,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.86)};
+    c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.74)};
   im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
   im.src=u})}
 function pasteImgs(ev){var it=(ev.clipboardData&&ev.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++){if(it[i].kind==='file'&&/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)fs.push(f)}}return fs}
-document.addEventListener('paste',function(ev){if(pm.hidden||!cur||busy)return;var fs=pasteImgs(ev);if(!fs.length)return;ev.preventDefault();upload(fs)});
+document.addEventListener('paste',function(ev){if(pm.hidden||!cur)return;var fs=pasteImgs(ev);if(!fs.length)return;ev.preventDefault();upload(fs)});
 async function upload(files){
   if(!AS||!cur)return;
-  var me=cur,fail=0,over=0;busy=true;pme.textContent='Đang tải ảnh…';
+  var me=cur,fail=0,over=0,jobs=[];
+  /* hiện ảnh ngay từ bản trên máy, tải lên nền */
   for(var k=0;k<files.length;k++){
     if(me.photos.length>=MAXP){over++;continue}
-    if(cur===me)pme.textContent='Đang tải ảnh '+(k+1)+'/'+files.length+'…';
-    try{var r=await upRetry(files[k]);me.photos.push(r.id);if(cur===me)paintAlbum()}
-    catch(e){fail++}
+    var tid=mkTmp(files[k]);me.photos.push(tid);jobs.push({f:files[k],tid:tid})
   }
-  busy=false;
+  if(!jobs.length){pme.textContent='Tối đa '+MAXP+' ảnh mỗi mục.';return}
+  paintAlbum();upN+=jobs.length;busy=upN>0;
+  for(var q=0;q<jobs.length;q++){
+    var jb=jobs[q],lastq=-1;
+    if(cur===me)pme.textContent='Đang tải ảnh '+(q+1)+'/'+jobs.length+'…';
+    try{
+      var r=await upRetry(jb.f,function(p){var z=Math.floor(p*10);if(z!==lastq&&cur===me){lastq=z;pme.textContent='Đang tải ảnh '+(q+1)+'/'+jobs.length+' · '+z*10+'%'}});
+      if(window.BKKLocal)BKKLocal.set(r.id,BKKLocal.get(jb.tid));
+      var ix=me.photos.indexOf(jb.tid);
+      if(ix>=0){me.photos[ix]=r.id;if(me.pm&&me.pm[jb.tid]){me.pm[r.id]=me.pm[jb.tid];delete me.pm[jb.tid]}}
+      if(cur===me){paintAlbum()}
+      else if(me.it&&ix>=0){/* popup đã đóng/lưu trước khi ảnh xong: gắn ảnh vào mục luôn */
+        var cu=itemsFor(me.it.day).filter(function(x){return x.id===me.it.id})[0]||me.it,ids=cu.photos.filter(function(x){return okId(x)&&!isTmp(x)&&x.indexOf('st_')!==0});
+        if(ids.indexOf(r.id)<0){ids.push(r.id);saveMeta(me.it,{photos:ids});renderAll()}
+      }
+    }catch(e){
+      fail++;var ix2=me.photos.indexOf(jb.tid);if(ix2>=0)me.photos.splice(ix2,1);
+      if(window.BKKLocal)BKKLocal.del(jb.tid);if(cur===me)paintAlbum();
+    }
+    upN--;busy=upN>0;
+  }
   if(cur===me)pme.textContent=fail?'Có '+fail+' ảnh không tải được.':over?'Tối đa '+MAXP+' ảnh mỗi mục.':'';
 }
 
 /* tải một ảnh, thử lại tối đa 3 lần (mạng yếu / Apps Script bận khi tải nhiều ảnh) */
-async function upRetry(file){
+async function upRetry(file,onp){
   var b=await shrink(file),last=null;
   for(var t=0;t<3;t++){
-    try{var r=await AS.upload(b,{from:'lich'});if(r&&r.id)return r;last=new Error('noid')}catch(e){last=e}
+    try{var r=await AS.upload(b,{from:'lich'},onp);if(r&&r.id)return r;last=new Error('noid')}catch(e){last=e}
     await new Promise(function(res){setTimeout(res,700*(t+1))});
   }
   throw last||new Error('upload');
@@ -1720,20 +1741,34 @@ function quickMenu(btn,it){
 document.addEventListener('pointerdown',function(ev){if(!qm.hidden&&!qm.contains(ev.target)&&!(ev.target.closest&&ev.target.closest('.qadd')))qClose()},true);
 document.addEventListener('keydown',function(ev){if(ev.key==='Escape'&&!qm.hidden)qClose()});
 window.addEventListener('scroll',function(){if(!qm.hidden)qClose()},true);
-async function quickUpload(it,files){
+var qChain=Promise.resolve();
+function quickUpload(it,files){
   if(!AS||!it)return;
-  if(qBusy){say('Đang tải ảnh khác, đợi xong rồi thêm tiếp.');return}
-  qBusy=true;var ok=0,fail=0,over=0,total=files.length;
-  /* giữ danh sách ảnh cục bộ suốt lượt tải: không đọc lại từ dữ liệu đồng bộ giữa chừng (có thể bị ghi đè) */
-  var base=(itemsFor(it.day).filter(function(x){return x.id===it.id})[0]||it),ids=(base.photos||[]).filter(okId).slice();
-  for(var k=0;k<total;k++){
-    if(ids.length>=MAXP){over=total-k;break}
-    say('Đang tải ảnh '+(k+1)+'/'+total+'…');
-    try{var r=await upRetry(files[k]);ids.push(r.id);saveMeta(base,{photos:ids.slice()});ok++;renderAll()}
-    catch(e){fail++}
-  }
-  qBusy=false;
-  say(fail?('Đã thêm '+ok+'/'+total+' ảnh, '+fail+' ảnh không tải được.'):over?'Đã thêm '+ok+' ảnh, tối đa '+MAXP+' ảnh mỗi mục.':'Đã thêm '+ok+'/'+total+' ảnh vào mục.');
+  /* hiện ảnh ngay trên thẻ (từ bản trên máy), tải lên nền; nhiều lượt chụp xếp hàng nối tiếp */
+  var have=((itemsFor(it.day).filter(function(x){return x.id===it.id})[0]||it).photos||[]).filter(okId).length,list=[],over=0;
+  files.forEach(function(f){if(have+list.length>=MAXP){over++;return}list.push({f:f,tid:mkTmp(f)})});
+  if(!list.length){say('Tối đa '+MAXP+' ảnh mỗi mục.');return}
+  PEND[it.id]=(PEND[it.id]||[]).concat(list.map(function(j){return j.tid}));
+  renderAll();upN+=list.length;busy=upN>0;
+  qChain=qChain.then(async function(){
+    var ok=0,fail=0,total=list.length;
+    for(var k=0;k<total;k++){
+      var jb=list[k],lastq=-1;
+      say('Đang tải ảnh '+(k+1)+'/'+total+'…');
+      try{
+        var r=await upRetry(jb.f,function(p){var z=Math.floor(p*10);if(z!==lastq){lastq=z;say('Đang tải ảnh '+(k+1)+'/'+total+' · '+z*10+'%')}});
+        if(window.BKKLocal)BKKLocal.set(r.id,BKKLocal.get(jb.tid));
+        var cu=itemsFor(it.day).filter(function(x){return x.id===it.id})[0]||it,ids=(cu.photos||[]).filter(function(x){return okId(x)&&!isTmp(x)});
+        PEND[it.id]=(PEND[it.id]||[]).filter(function(t){return t!==jb.tid});
+        if(ids.indexOf(r.id)<0)ids.push(r.id);
+        saveMeta(it,{photos:ids});ok++;
+      }catch(e){
+        fail++;PEND[it.id]=(PEND[it.id]||[]).filter(function(t){return t!==jb.tid});if(window.BKKLocal)BKKLocal.del(jb.tid);
+      }
+      upN--;busy=upN>0;renderAll();
+    }
+    say(fail?('Đã thêm '+ok+'/'+total+' ảnh, '+fail+' ảnh không tải được.'):over?'Đã thêm '+ok+' ảnh, tối đa '+MAXP+' ảnh mỗi mục.':'Đã thêm '+ok+'/'+total+' ảnh vào mục.');
+  }).catch(function(){});
 }
 [qCam,qLib].forEach(function(i){i.addEventListener('change',function(){var t=qPick;qPick=null;if(t&&i.files&&i.files.length)quickUpload(t,Array.prototype.slice.call(i.files))})});
 
@@ -1749,13 +1784,13 @@ bs.addEventListener('click',function(){
   if(!text){pme.textContent='Nhập nội dung mục này.';fText.focus();return}
   if(tk&&!okUrl(tk)){pme.textContent='Link phải bắt đầu bằng https://';fTk.focus();return}
   if(gm&&!okUrl(gm)){pme.textContent='Link GMaps phải bắt đầu bằng https://';fGm.focus();return}
-  if(busy){pme.textContent='Ảnh đang tải, đợi vài giây.';return}
+  if(busy&&!cur.it){pme.textContent='Ảnh đang tải, đợi vài giây (mục mới cần đợi xong).';return}
   if(!ready){pme.textContent='Đang kết nối, đợi vài giây.';return}
   var it=cur.it,id=it?it.id:'n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
   var prev=ov[id]||{};
-  if(it)mdrop((it.photos||[]).filter(function(x){return cur.photos.indexOf(x)<0}),'lich');
+  if(it)mdrop((it.photos||[]).filter(function(x){return cur.photos.indexOf(x)<0&&!isTmp(x)}),'lich');
   var nd=+fDay.value||cur.d;
-  var o={day:nd,lbl:fLbl.value.trim(),text:text,note:fNote.value.trim(),tiktok:tk,gmaps:gm,type:curType,photos:cur.photos.filter(function(x){return x.indexOf('st_')!==0}),t:prev.t||Date.now()};
+  var o={day:nd,lbl:fLbl.value.trim(),text:text,note:fNote.value.trim(),tiktok:tk,gmaps:gm,type:curType,photos:cur.photos.filter(function(x){return x.indexOf('st_')!==0&&!isTmp(x)}),t:prev.t||Date.now()};
   if(it&&it.base&&!o.photos.length&&((cur.seeded&&!cur.photos.length)||(prev.nodef&&!cur.photos.length)))o.nodef=1;
   Object.keys(cur.pm).forEach(function(k){if(k.indexOf('st_')===0)delete cur.pm[k]});
   if(Object.keys(cur.pm).length)o.pm=cur.pm;
@@ -2902,9 +2937,9 @@ function shrink(file){
     var u=URL.createObjectURL(file),im=new Image();
     im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
     im.onload=function(){
-      var M=2000,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
+      var M=1280,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
       var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
-      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.86);
+      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.74);
     };
     im.src=u;
   });
@@ -3491,9 +3526,9 @@ function shrink(file){
     var u=URL.createObjectURL(file),im=new Image();
     im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
     im.onload=function(){
-      var M=2000,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
+      var M=1280,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
       var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
-      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.86);
+      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.74);
     };
     im.src=u;
   });

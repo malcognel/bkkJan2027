@@ -407,7 +407,9 @@ if(window.claude&&window.claude.use)return;
 var cfg=window.APP_CONFIG||{},URL=String(cfg.scriptUrl||'').trim();
 window.STANDALONE=true;
 if(!/^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_-]+\/exec$/.test(URL))return;   // không cấu hình: chế độ lưu trên máy
-window.blobUrl=function(id,w){return 'https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||1200)};
+var LOCALB={};/* ảnh vừa chọn/tải lên: dùng luôn bản trên máy, khỏi chờ Drive tạo ảnh nhỏ */
+window.BKKLocal={set:function(id,u){LOCALB[id]=u},get:function(id){return LOCALB[id]},del:function(id){var u=LOCALB[id];delete LOCALB[id];try{if(u)URL.revokeObjectURL(u)}catch(e){}}};
+window.blobUrl=function(id,w){return LOCALB[id]||('https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w'+(w||1200))};
 
 window.aiPlace=function(qs){return api('?action=place&'+qs,90000)};
 window.aiReceipt=function(id){return api('?action=ocr&id='+encodeURIComponent(id))};
@@ -565,16 +567,20 @@ function post(body){
   else q='action=del&col='+encodeURIComponent(body.c)+'&id='+encodeURIComponent(body.i);
   return jsonp(q).then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},function(e){inflight--;throw e});
 }
-function upload(mime,b64){
-  var d=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),CH=7500,tot=Math.ceil(d.length/CH);
-  var nm='u'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),i=0;
-  function next(){
-    if(i>=tot)return jsonp('action=fin&nm='+nm+'&n='+tot+'&mime='+encodeURIComponent(mime)).then(function(r){if(!r||!r.ok)throw new Error((r&&r.err)||'fin');return r});
-    var ps=[];for(var j=i;j<Math.min(tot,i+6);j++)ps.push(jsonp('action=chunk&nm='+nm+'&i='+j+'&p='+d.slice(j*CH,(j+1)*CH)));
-    i+=6;
-    return Promise.all(ps).then(function(rs){rs.forEach(function(r){if(!r||!r.ok)throw new Error('chunk')});return next()});
+function upload(mime,b64,onp){
+  var d=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),CH=7500,tot=Math.ceil(d.length/CH),PAR=12;
+  var nm='u'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),nxt=0,done=0,fail=null;
+  /* mỗi chunk thử lại 3 lần; 12 chunk chạy song song, chunk nào xong thì lấy chunk tiếp (không đợi cả lượt) */
+  function one(j,t){
+    return jsonp('action=chunk&nm='+nm+'&i='+j+'&p='+d.slice(j*CH,(j+1)*CH),20000).then(function(r){if(!r||!r.ok)throw new Error('chunk')}).catch(function(e){if(t>=2)throw e;return new Promise(function(ok){setTimeout(ok,400*(t+1))}).then(function(){return one(j,t+1)})});
   }
-  return next();
+  function worker(){
+    if(fail||nxt>=tot)return Promise.resolve();
+    var j=nxt++;
+    return one(j,0).then(function(){done++;if(onp){try{onp(done/tot)}catch(e){}}return worker()},function(e){fail=fail||e;throw e});
+  }
+  var ws=[];for(var k=0;k<Math.min(PAR,tot);k++)ws.push(worker());
+  return Promise.all(ws).then(function(){return jsonp('action=fin&nm='+nm+'&n='+tot+'&mime='+encodeURIComponent(mime),40000)}).then(function(r){if(!r||!r.ok)throw new Error((r&&r.err)||'fin');return r});
 }
 function docsOf(c){return Object.keys(data[c]||{}).map(function(id){var o=data[c][id];return {id:id,data:function(){return o},exists:true}})}
 function fire(c){
@@ -624,8 +630,8 @@ var db={
   }}
 };
 function blobToB64(b){return new Promise(function(res,rej){var r=new FileReader();r.onload=function(){res(String(r.result).split(',')[1]||'')};r.onerror=function(){rej(new Error('read'))};r.readAsDataURL(b)})}
-var assets={upload:function(b,meta){
-  return blobToB64(b).then(function(b64){inflight++;return upload(b.type||'image/jpeg',b64).then(function(r){inflight--;lastWrite=Date.now();if(r&&r.id){try{if(window.BKKMedia)window.BKKMedia.register(r.id,meta||{from:'khac'})}catch(e){}}return r},function(e){inflight--;throw e})}).then(function(r){if(!r.id)throw new Error('noid');return {id:r.id}});
+var assets={upload:function(b,meta,onp){
+  return blobToB64(b).then(function(b64){inflight++;return upload(b.type||'image/jpeg',b64,onp).then(function(r){inflight--;lastWrite=Date.now();if(r&&r.id){try{LOCALB[r.id]=URL.createObjectURL(b)}catch(e){}try{if(window.BKKMedia)window.BKKMedia.register(r.id,meta||{from:'khac'})}catch(e){}}return r},function(e){inflight--;throw e})}).then(function(r){if(!r.id)throw new Error('noid');return {id:r.id}});
 }};
 var ready=null;
 window.claude={use:function(k){

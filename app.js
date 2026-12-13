@@ -1671,10 +1671,10 @@ document.addEventListener('keydown',function(ev){
 function shrink(file){return new Promise(function(res,rej){
   var u=URL.createObjectURL(file),im=new Image();
   im.onload=function(){
-    var m=1280,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
+    var m=1080,s=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');
     c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
     c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
-    c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.74)};
+    c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',0.72)};
   im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
   im.src=u})}
 function pasteImgs(ev){var it=(ev.clipboardData&&ev.clipboardData.items)||[],fs=[];for(var i=0;i<it.length;i++){if(it[i].kind==='file'&&/^image\//.test(it[i].type)){var f=it[i].getAsFile();if(f)fs.push(f)}}return fs}
@@ -2937,9 +2937,9 @@ function shrink(file){
     var u=URL.createObjectURL(file),im=new Image();
     im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
     im.onload=function(){
-      var M=1280,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
+      var M=1080,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
       var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
-      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.74);
+      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.72);
     };
     im.src=u;
   });
@@ -3526,9 +3526,9 @@ function shrink(file){
     var u=URL.createObjectURL(file),im=new Image();
     im.onerror=function(){URL.revokeObjectURL(u);rej(new Error('img'))};
     im.onload=function(){
-      var M=1280,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
+      var M=1080,s=Math.min(1,M/Math.max(im.width,im.height)),w=Math.round(im.width*s),h=Math.round(im.height*s);
       var c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(im,0,0,w,h);URL.revokeObjectURL(u);
-      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.74);
+      c.toBlob(function(b){b?res(b):rej(new Error('blob'))},'image/jpeg',.72);
     };
     im.src=u;
   });

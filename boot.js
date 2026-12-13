@@ -567,7 +567,7 @@ function post(body){
   else q='action=del&col='+encodeURIComponent(body.c)+'&id='+encodeURIComponent(body.i);
   return jsonp(q).then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},function(e){inflight--;throw e});
 }
-var postOK=true;
+var postOK=false;/* POST qua iframe không chạy được trên Apps Script này (đã đo): tắt */
 /* gửi cả ảnh trong 1 request POST (form + iframe ẩn) — nhanh hơn nhiều so với hàng trăm request nhỏ */
 function upPost(mime,b64){
   return new Promise(function(res,rej){
@@ -588,7 +588,7 @@ function upload(mime,b64,onp){
   return upPost(mime,b64).then(function(r){if(onp){try{onp(1)}catch(e){}}return r},function(){postOK=false;return upChunks(mime,b64,onp)});
 }
 function upChunks(mime,b64,onp){
-  var d=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),CH=7500,tot=Math.ceil(d.length/CH),PAR=12;
+  var d=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),CH=7500,tot=Math.ceil(d.length/CH),PAR=48;
   var nm='u'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),nxt=0,done=0,fail=null;
   /* mỗi chunk thử lại 3 lần; 12 chunk chạy song song, chunk nào xong thì lấy chunk tiếp (không đợi cả lượt) */
   function one(j,t){

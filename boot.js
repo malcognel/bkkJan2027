@@ -567,7 +567,27 @@ function post(body){
   else q='action=del&col='+encodeURIComponent(body.c)+'&id='+encodeURIComponent(body.i);
   return jsonp(q).then(function(r){inflight--;lastWrite=Date.now();if(!r||!r.ok)throw new Error((r&&r.err)||'fail');if(r.ver)ver=r.ver;return r},function(e){inflight--;throw e});
 }
+var postOK=true;
+/* gửi cả ảnh trong 1 request POST (form + iframe ẩn) — nhanh hơn nhiều so với hàng trăm request nhỏ */
+function upPost(mime,b64){
+  return new Promise(function(res,rej){
+    var tok='t'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),fr=document.createElement('iframe'),fm=document.createElement('form'),done=false;
+    fr.name='bkkf'+tok;fr.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';fr.setAttribute('aria-hidden','true');fr.tabIndex=-1;
+    fm.method='POST';fm.action=URL;fm.target=fr.name;fm.acceptCharset='utf-8';fm.style.display='none';
+    var f={a:'up',mime:mime,b64:b64,name:tok+'.jpg',tok:tok};if(KEY)f.k=KEY;
+    Object.keys(f).forEach(function(k){var i=document.createElement('input');i.type='hidden';i.name=k;i.value=f[k];fm.appendChild(i)});
+    var to=setTimeout(function(){end();rej(new Error('timeout'))},30000);
+    function end(){done=true;clearTimeout(to);window.removeEventListener('message',on);setTimeout(function(){if(fr.parentNode)fr.parentNode.removeChild(fr);if(fm.parentNode)fm.parentNode.removeChild(fm)},50)}
+    function on(ev){var d=ev.data;if(done||!d||typeof d!=='object'||d.bkk!==tok)return;end();var r=d.r;if(r&&r.ok&&r.id)res(r);else rej(new Error((r&&r.err)||'post'))}
+    window.addEventListener('message',on);
+    document.body.appendChild(fr);document.body.appendChild(fm);fm.submit();
+  });
+}
 function upload(mime,b64,onp){
+  if(!postOK)return upChunks(mime,b64,onp);
+  return upPost(mime,b64).then(function(r){if(onp){try{onp(1)}catch(e){}}return r},function(){postOK=false;return upChunks(mime,b64,onp)});
+}
+function upChunks(mime,b64,onp){
   var d=b64.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''),CH=7500,tot=Math.ceil(d.length/CH),PAR=12;
   var nm='u'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36),nxt=0,done=0,fail=null;
   /* mỗi chunk thử lại 3 lần; 12 chunk chạy song song, chunk nào xong thì lấy chunk tiếp (không đợi cả lượt) */

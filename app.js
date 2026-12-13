@@ -1775,13 +1775,13 @@ bd.addEventListener('click',function(){if(!cur||!cur.it)return;askRemove(cur.it,
 
 /* ---------- giao diện kiểu planner: tiêu đề, thanh tuần, banner "tiếp theo", tiến độ ---------- */
 var vN=document.getElementById('v-ngay'),stripEl=document.getElementById('strip');
-var BG=['bangkok','thailand','golden','hoang-hon','song','sawasdee','cho-mau'],skipN={},pall=false;
+var BG=['bangkok','thailand','golden','hoang-hon','song','sawasdee','cho-mau'],skipN={},pall=true;
 function curDayN(){var m=(location.hash||'').match(/^#ngay-(\d{1,2})$/);return m&&D[+m[1]]?+m[1]:+Object.keys(D)[0]}
 function toggleDone(it){if(!ready)return;saveMeta(it,{done:it.done?0:1});renderAll()}
 var ph2=el('div','ph2'),phT=el('h2',null,'Lịch'),phS=el('p','phs'),phTg=el('div','pseg');
 phTg.setAttribute('role','tablist');
-['Timeline','Địa điểm'].forEach(function(n,i){var b=el('button',i===0?'on':'',n);b.type='button';b.setAttribute('role','tab');b.addEventListener('click',function(){pall=i===1;[].forEach.call(phTg.children,function(x,j){x.classList.toggle('on',j===i);x.setAttribute('aria-selected',j===i?'true':'false')});vN.classList.toggle('pall',pall);renderPlaces();planner()});b.setAttribute('aria-selected',i===0?'true':'false');phTg.appendChild(b)});
-var phA=el('p','pha');phA.hidden=true;
+['Địa điểm','Timeline'].forEach(function(n,i){var b=el('button',i===0?'on':'',n);b.type='button';b.setAttribute('role','tab');b.addEventListener('click',function(){pall=i===0;[].forEach.call(phTg.children,function(x,j){x.classList.toggle('on',j===i);x.setAttribute('aria-selected',j===i?'true':'false')});vN.classList.toggle('pall',pall);renderPlaces();planner()});b.setAttribute('aria-selected',i===0?'true':'false');phTg.appendChild(b)});
+var phA=el('p','pha');phA.hidden=true;if(vN)vN.classList.add('pall');
 var phL=el('div','phl');phL.appendChild(phT);phL.appendChild(phS);phL.appendChild(phA);ph2.appendChild(phL);ph2.appendChild(phTg);
 var hero=el('section','phero'),sum=el('div','psum');
 if(vN&&stripEl){vN.insertBefore(ph2,stripEl);stripEl.parentNode.insertBefore(hero,pst);stripEl.parentNode.insertBefore(sum,pst)}

@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="app.css?v=d2c28e80">
+<script src="theme-toggle.js?v=f604f1fa"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>BKK TRIP 01/27</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3">
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png?v=3">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
+<link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<noscript><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap"></noscript>
+</head>
+<body>
+
+<div class="app">
+<header class="bar">
+  <div>
+    <b>BKK TRIP 01/27</b>
+    <small id="pv-route"></small>
+  </div>
+  <span class="dt" id="pv-range"></span>
+</header>
+
+<main class="views" id="views">
+
+<section class="view" id="v-lich">
+  <nav class="hnav" id="hnav" aria-label="Chuyển nhanh trong Trang chủ">
+    <button type="button" data-to="home-cal">Lịch tháng</button>
+    <button type="button" data-to="home-stay">Lưu trú</button>
+    <button type="button" data-to="trip-map">Bản đồ</button>
+    <button type="button" data-to="home-todo">To do</button>
+  </nav>
+  <div class="cal" id="home-cal">
+    <div class="cal-h"><div class="cal-t"><b>Tháng 1</b><i>2027</i></div><span>Bấm vào ngày để mở Lịch</span></div>
+    <div class="grid" id="grid"></div>
+    <div class="stay" id="home-stay">
+      <div class="stay-t" id="pv-stay-t"></div>
+      <div class="bar2" id="pv-stay"></div>
+    </div>
+  </div>
+  <section class="trip-map" id="trip-map" aria-label="Bản đồ lưu trú"></section>
+  <section class="home-todo" id="home-todo" aria-label="To do">
+    <div class="vt">To do</div>
+    <div class="todo" id="todo"></div>
+    <p class="foot" id="todo-st"></p>
+  </section>
+</section>
+
+<section class="view" id="v-ngay" hidden>
+  <div class="strip" id="strip" role="tablist" aria-label="Chọn ngày"></div>
+  <div id="days"></div>
+</section>
+
+<section class="view" id="v-tien" hidden>
+  <div class="vt">Chi tiêu</div>
+  <div id="split-root"></div>
+</section>
+
+</main>
+
+<nav class="tabs" aria-label="Menu chính">
+  <button class="tab" data-t="lich" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v9a1 1 0 0 0 1 1H10v-5.5h4V20h3.5a1 1 0 0 0 1-1v-9"/></svg>Trang chủ</button>
+  <button class="tab" data-t="ngay" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8" cy="14.5" r=".9" fill="currentColor"/><circle cx="12" cy="14.5" r=".9" fill="currentColor"/><circle cx="16" cy="14.5" r=".9" fill="currentColor"/><circle cx="8" cy="18" r=".9" fill="currentColor"/><circle cx="12" cy="18" r=".9" fill="currentColor"/></svg>Lịch</button>
+  <button class="tab" data-t="tien" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.6" y="13.6" width="3.4" height="7" rx="1"/><path d="M6 15.2l3.1-1.3h4.6a1.5 1.5 0 0 1 0 3H10.4"/><path d="M6 19.6l4.4 1.2 8.6-3.5a1.4 1.4 0 0 0-1-2.6l-3.9 1"/><circle cx="16" cy="7" r="4.6"/><path d="M17.6 5.6c-.3-.5-.9-.8-1.6-.8-.9 0-1.6.4-1.6 1.2s.7 1 1.6 1.1 1.6.4 1.6 1.2-.7 1.3-1.6 1.3c-.7 0-1.3-.3-1.6-.8M16 3.9v.9M16 9.2v.9"/></svg>Chi tiêu</button>
+  <button class="tabadd" type="button" aria-label="Thêm nhanh khoản chi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="tabadd-b" aria-hidden="true">$</span></button>
+</nav>
+</div>
+
+<script src="boot.js?v=47cb02e0"></script>
+<script>
+if(window.PRIVATE){
+var DAYS=PRIVATE.days;
+document.getElementById('pv-route').textContent=PRIVATE.route;
+document.getElementById('pv-range').textContent=PRIVATE.range;
+document.getElementById('pv-stay-t').textContent=PRIVATE.stayTitle;
+PRIVATE.stayBar.forEach(function(s){var e=document.createElement('div'),m=document.createElement('small');e.className='seg '+s[0];e.style.flex=s[1];e.textContent=s[2];m.textContent=s[3];e.appendChild(m);document.getElementById('pv-stay').appendChild(e)});
+var AREAS=PRIVATE.areas;
+var WEEKS=PRIVATE.weeks;
+var NAMES=['T2','T3','T4','T5','T6','T7','CN'];
+var SHORT={'Thứ Hai':'T2','Thứ Ba':'T3','Thứ Tư':'T4','Thứ Năm':'T5','Thứ Sáu':'T6','Thứ Bảy':'T7','Chủ Nhật':'CN'};
+var DOT={bkk:'var(--bkk)',kl:'var(--kl)',mixa:'linear-gradient(90deg,var(--bkk),var(--kl))',mixb:'linear-gradient(90deg,var(--kl),var(--bkk))'};
+var TABS=['lich','ngay','tien'];
+var views={},tabs={},curDay=PRIVATE.first;
+TABS.forEach(function(t){views[t]=document.getElementById('v-'+t);tabs[t]=document.querySelector('.tab[data-t="'+t+'"]')});
+(function(){var n=new Date(),p=function(x){return (x<10?'0':'')+x},s=n.getFullYear()+'-'+p(n.getMonth()+1)+'-'+p(n.getDate());if(s>=PRIVATE.from&&s<=PRIVATE.to)curDay=+s.slice(8)})();
+
+var g=document.getElementById('grid');
+NAMES.forEach(function(n){var e=document.createElement('div');e.className='dow';e.textContent=n;g.appendChild(e)});
+WEEKS.forEach(function(w){w.forEach(function(d){
+  var D=DAYS[d],b=document.createElement(D?'button':'div');
+  if(!D){b.className='cell off';b.innerHTML='<span class="n">'+d+'</span>';g.appendChild(b);return}
+  b.className='cell on '+D.cls;b.dataset.d=d;
+  b.setAttribute('aria-label',D.dow+' '+d+'/01: '+D.title);
+  b.innerHTML='<span class="n">'+d+'</span><span class="loc">'+D.loc.replace(/ /g,'\u00A0').replace(/→/g,'→\u200B')+'</span>'+
+    D.chips.map(function(c){var q=splitIc(c[1]);return '<span class="chip '+c[0]+'">'+(q[0]?icoSvg(q[0],12)+' ':'')+stripEmo(q[1])+'</span>'}).join('');
+  b.addEventListener('click',function(){location.hash='ngay-'+d});
+  g.appendChild(b);
+})});
+
+var C=document.getElementById('days'),S=document.getElementById('strip');
+Object.keys(DAYS).forEach(function(d){
+  var D=DAYS[d],s=document.createElement('article');
+  s.className='day '+D.cls;s.id='d'+d;
+  s.innerHTML='<div class="day-h"><b>'+D.dow+' '+d+'/01 · '+D.title+'</b><span>'+D.loc+'</span></div>';
+  C.appendChild(s);
+  var p=document.createElement('button');p.type='button';p.className='pill';p.dataset.d=d;
+  p.setAttribute('aria-label',D.dow+' '+d+'/01');
+  p.innerHTML=SHORT[D.dow]+'<b>'+d+'</b><i style="background:'+DOT[D.cls]+'"></i>';
+  p.addEventListener('click',function(){location.hash='ngay-'+d});
+  S.appendChild(p);
+});
+
+function drawDay(){
+  Array.prototype.forEach.call(document.querySelectorAll('.day'),function(c){c.classList.toggle('cur',c.id==='d'+curDay)});
+  Array.prototype.forEach.call(document.querySelectorAll('.pill'),function(p){var on=+p.dataset.d===curDay;p.classList.toggle('on',on);p.setAttribute('aria-current',on?'true':'false')});
+}
+function route(){
+  var h=(location.hash||'').slice(1),m=h.match(/^ngay(?:-(\d{1,2}))?$/),t='lich';
+  if(m){t='ngay';if(m[1]&&DAYS[+m[1]])curDay=+m[1]}
+  else if(TABS.indexOf(h)>=0)t=h;
+  var gotoTodo=h==='chot';
+  TABS.forEach(function(k){var on=k===t;views[k].hidden=!on;tabs[k].classList.toggle('on',on);tabs[k].setAttribute('aria-current',on?'page':'false')});
+  drawDay();
+  document.getElementById('views').scrollTop=0;
+  if(gotoTodo){var ht=document.getElementById('home-todo');if(ht)ht.scrollIntoView({block:'start'})}
+}
+TABS.forEach(function(t){tabs[t].addEventListener('click',function(){location.hash=t==='ngay'?'ngay-'+curDay:t})});
+window.addEventListener('hashchange',route);
+route();
+
+
+}
+</script>
+<script src="app.js?v=f20920b6"></script>
+</body>
+</html>
